@@ -43,7 +43,8 @@ What an uncoached tester needs before the session counts:
 - [x] The HUD names the place from the Region file (was hard-coded "Sioux Country")
 - [ ] The Oto and Missouria cast look like themselves: today they are dark mannequins carrying the Corps' rifles and kit (ADR-0013; needs the cultural review)
 - [ ] Choices say why they're being asked: the 1 Aug prompt reads "Send the hunters out for his dinner" with no sign it is Clark's birthday
-- [ ] The `--slice` autopilot finishes every time: 3 of 4 runs on 2026-10-21 shot all 7 beats; the one where Trail Moments (floyd_pain, thunderstorm) fired on 1 Aug stalled before the dinner and never finished. Moments are unseeded, so it is random — find what holds it, then seed the director for repeatable runs
+- [x] The `--slice` autopilot always finishes (#33): the elk herd is placed only where the Leader can walk to, and a `walk_to` that has not arrived in 90 s is logged as `GAVE UP` and skipped. 5 of 5 runs shot all 7 beats on 2026-10-29
+- [ ] No `GAVE UP` in a `--slice` report. One of those 5 runs had two (herd 202 m short, council_awning 39 m short), and the Leader was seen at a standstill on open ground beside camp with forward held. Not yet known whether that is the autopilot's steering or a snag a player would hit too; the first stall, on 2026-10-21, logged no elk Moment, so it may have been this and not the herd
 - [ ] The first five minutes point the player at something to do (hunters, Clark's birthday) without a coach
 - [ ] Nothing debug on screen (fps counter off by default)
 - [ ] A short feedback form: where were you lost, what did you want to do and couldn't, what did you remember
