@@ -123,3 +123,11 @@ func _physics_process(delta: float) -> void:
 
 func camera_forward() -> Vector3:
 	return -Basis(Vector3.UP, deg_to_rad(_yaw)).z
+
+
+func _look_toward(_delta: float) -> float:
+	## The Leader looks where the player is looking, as far as a neck will go;
+	## at the camera behind him he does not crane round, he looks ahead.
+	var view := camera_forward()
+	var off := angle_difference(atan2(_face_dir.x, _face_dir.z), atan2(view.x, view.z))
+	return clampf(off, -1.0, 1.0) * (1.0 - smoothstep(1.7, 2.4, absf(off)))

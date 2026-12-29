@@ -27,7 +27,10 @@ var morning_report: MorningReportScreen
 ## Scenarios (ADR-0005) staged in the world: the one running, its stage, and
 ## the prompt its choices come up on.
 var scenarios: Array[Scenario] = []
-var scenario: Scenario
+var scenario: Scenario:
+	set(to):
+		scenario = to
+		_show_spirits()
 var stage: ScenarioStage
 var scenario_prompt: ScenarioPrompt
 var _scenario_waiting := false
@@ -583,6 +586,7 @@ func _start_scenario(s: Scenario) -> void:
 		else:
 			stage = ScenarioStage.stage(s, terrain, leader)
 			add_child(stage)
+		_show_spirits()
 	_advance_scenario()
 
 
@@ -635,6 +639,24 @@ func _count_the_corps() -> void:
 	state.men = the_corps.eating()
 	state.fit = the_corps.fit_count()
 	state.morale = roundi(the_corps.mean_morale())
+	_show_spirits()
+
+
+func _show_spirits() -> void:
+	## The men's faces: each his own spirits, a sick man his sickness, and all of
+	## them sober while a grave matter is before the captain.
+	if the_corps == null:
+		return
+	var sober := float(scenario.def.get("mood", 1.0)) if scenario != null else 1.0
+	for n in get_tree().get_nodes_in_group("figures"):
+		var f := n as CorpsFigure
+		var cheer := 0.9
+		if f._outfit().get("kit", true) and f.key != "trader":
+			var m: Dictionary = the_corps.man(f.key)
+			cheer = smoothstep(25.0, 62.0, float(m["morale"]) if m.has("morale") else the_corps.mean_morale())
+			if not m.is_empty() and m["status"] == "present" and not the_corps.is_fit(m):
+				cheer = -0.35
+		f.set_cheer(minf(cheer, sober))
 
 
 func _date_key() -> String:

@@ -81,6 +81,7 @@ func _build(terrain: Terrain, here: Vector3) -> void:
 		crate.rotation_degrees.y = _rng.randf_range(-12, 12)
 		add_child(crate)
 	_post_men(terrain)
+	add_child(_stacked_arms())
 	# A rack of drying meat, and the woodpile.
 	add_child(_rack())
 	for i in 9:
@@ -97,10 +98,29 @@ func _post_men(terrain: Terrain) -> void:
 		man.name = str(w["key"])
 		man.setup(str(w["key"]), str(w["name"]), w["coat"], bool(w["hat"]))
 		man.position = w["pos"]
+		# Only the sentry has his rifle on him; the rest are stacked by the fire.
+		man.unarmed = str(w["key"]) != "camp_watch"
 		var face: Vector3 = w["face"]
 		man.rotation.y = atan2(face.x - man.position.x, face.z - man.position.z)
 		add_child(man)
 		_men.append({"node": man, "anim": str(w["anim"])})
+
+
+func _stacked_arms() -> Node3D:
+	## Four rifles leaned together, muzzles up, as men stack them off duty.
+	var stack := Node3D.new()
+	stack.name = "StackedArms"
+	stack.position = Vector3(-4.4, 0.0, 0.2)
+	for i in 4:
+		var rifle := MeshInstance3D.new()
+		rifle.mesh = LongRifle.build()
+		var a := TAU * i / 4.0 + 0.3
+		var foot := Vector3(cos(a), 0.0, sin(a)) * 0.40
+		var along := (Vector3(cos(a + 0.5), 0.0, sin(a + 0.5)) * 0.03 + Vector3(0, 1.22, 0) - foot).normalized()
+		var side := along.cross(foot.normalized()).normalized()
+		rifle.transform = Transform3D(Basis(side, along, side.cross(along)), foot)
+		stack.add_child(rifle)
+	return stack
 
 
 func _build_fire() -> void:

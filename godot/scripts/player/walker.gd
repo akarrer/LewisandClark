@@ -29,5 +29,4 @@ func _physics_process(delta: float) -> void:
 		var look := face_toward - global_position
 		look.y = 0.0
 		if look.length() > 0.1:
-			_face_dir = _face_dir.slerp(look.normalized(), clampf(delta * 3.0, 0.0, 1.0)).normalized()
-			model.look_at(model.global_position - _face_dir, Vector3.UP)
+			turn_toward(look, delta, 3.0)
