@@ -15,7 +15,7 @@ step 2): `python godot/tools/build_heightmap.py` — this also writes a shaded-r
 ## Run
 
 - Play: `godot --path godot`
-- Tests: `godot --headless --path godot -s tests/run_tests.gd`
+- Tests: `sh tests/run_all.sh` from `godot/` (three at once, and it opens the game), or `godot --headless --path godot -s tests/run_tests.gd`
 - Hands-free playthrough with screenshots and frame times:
   `godot --path godot -- --autopilot --fast-moments --shots=<dir>`
 

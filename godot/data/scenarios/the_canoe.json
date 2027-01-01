@@ -1,0 +1,426 @@
+{
+ "id": "the_canoe",
+ "title": "One canoe short",
+ "note": "17 and 18 March 1806. All the merchandise left would have gone into two handkerchiefs, and the Corps was short of canoes. The Clatsop prized theirs next to their wives, and would not sell. Drouillard got one from the Kathlamet for Lewis's laced uniform coat and half a carrot of tobacco. For another, they took one from the Clatsop, in return, as they told themselves, for the elk stolen in the winter; and hid it in the woods while the chief, Coboway, sat in the fort as their guest. It can be worse than that here.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1806-03-17",
+  "after_hour": 9
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Coboway",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 6
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 13.0,
+  "prompt": "Go down to the canoes"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/17-mar-1806/",
+  "https://lewis-clark.org/day-by-day/18-mar-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "short",
+ "nodes": {
+  "short": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "We can't all go in what we've got, sir. One more, and it has to be one of theirs. Ours would drown us."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Everything we have left to buy with would tie up in two handkerchiefs."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go and look at what they have",
+     "next": "beach"
+    }
+   ]
+  },
+  "beach": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "That one? My wife's father made that one. You would want to give me your fort for it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Lewis's laced coat, and tobacco with it",
+     "note": "The dress uniform. He has carried it since Pittsburgh.",
+     "cost": [
+      [
+       "tobacco",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "sold_the_coat"
+      }
+     ],
+     "check": {
+      "base": 0.8,
+      "mods": [
+       {
+        "when": {
+         "flag": "elk_settled"
+        },
+        "add": 0.15,
+        "why": "the elk were settled"
+       },
+       {
+        "when": {
+         "standing_below": [
+          "clatsop_chinook",
+          -9
+         ]
+        },
+        "add": -0.35,
+        "why": "they do not like us"
+       }
+      ]
+     },
+     "pass": "coat",
+     "fail": "nocoat"
+    },
+    {
+     "label": "Give him the fort, then",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       20
+      ]
+     },
+     "effects": [
+      {
+       "flag": "fort_for_canoe"
+      }
+     ],
+     "next": "fort"
+    },
+    {
+     "label": "Say nothing. Send four men for it after dark",
+     "note": "What was done, over six elk.",
+     "effects": [
+      {
+       "deed": [
+        "theft",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "next": "taken"
+    },
+    {
+     "label": "Take it now, with rifles",
+     "note": "In front of the man whose canoe it is.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "next": "rifles"
+    },
+    {
+     "label": "Go without. Load what we have deep",
+     "effects": [
+      {
+       "flag": "loaded_deep"
+      },
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "deep"
+    }
+   ]
+  },
+  "coat": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      6
+     ]
+    },
+    {
+     "flag": "canoe_bought"
+    },
+    {
+     "journal": "Obtained a canoe, and gave for it my uniform laced coat and nearly half a carrot of tobacco. It seems that nothing except this coat would induce them to dispose of a canoe."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I think that the United States owes me another uniform coat."
+    },
+    {
+     "speaker": "Coboway",
+     "text": "It is a very good coat. It is tight."
+    }
+   ],
+   "end": true
+  },
+  "nocoat": {
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "No. What would I do in it? I would have to stand like you."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go without, then",
+     "effects": [
+      {
+       "flag": "loaded_deep"
+      }
+     ],
+     "next": "deep"
+    },
+    {
+     "label": "Send four men for it after dark",
+     "effects": [
+      {
+       "deed": [
+        "theft",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "next": "taken"
+    }
+   ]
+  },
+  "fort": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      10
+     ]
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "flag": "canoe_bought"
+    },
+    {
+     "journal": "The chief takes our houses and furniture, and we a canoe. He asks that we leave the gates open. I believe it the best bargain that either of us has made."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "The houses, and the beds? And the wall?"
+    },
+    {
+     "speaker": "Coboway",
+     "text": "I do not want the wall. But yes."
+    }
+   ],
+   "end": true
+  },
+  "taken": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "It's in the brush, sir, a mile off. He's in there now, by your fire. He's brought you some fish."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him a certificate of good conduct, and say nothing",
+     "note": "What was done.",
+     "effects": [
+      {
+       "hearten": -6
+      },
+      {
+       "flag": "canoe_stolen"
+      }
+     ],
+     "next": "certificate"
+    },
+    {
+     "label": "Have it put back tonight",
+     "effects": [
+      {
+       "hearten": 4
+      },
+      {
+       "standing": [
+        "clatsop_chinook",
+        8
+       ]
+      },
+      {
+       "flag": "loaded_deep"
+      }
+     ],
+     "next": "back"
+    }
+   ]
+  },
+  "certificate": {
+   "effects": [
+    {
+     "journal": "Sent four men for a canoe which we had need of, and took it in lieu of the six elk which they stole from us in the winter. Comowool was with us, and stayed the night. He has been more kind and hospitable to us than any other Indian in this neighbourhood."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "What does it say?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "It says that you have been good and honest neighbours to us."
+    }
+   ],
+   "end": true
+  },
+  "back": {
+   "effects": [
+    {
+     "journal": "There was a canoe borrowed, and it has been returned."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "It's back, sir. He'd have known. He asked me, was the paddle dry."
+    }
+   ],
+   "end": true
+  },
+  "deep": {
+   "effects": [
+    {
+     "journal": "We go with what canoes we have, and they very deep. There was one to be had, and we had not the price of it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "There's three inches of side out of the water. We'll bail."
+    }
+   ],
+   "end": true
+  },
+  "rifles": {
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "You ate at my house."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Captain. There are men coming out of every door."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put up the rifles",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        6
+       ]
+      },
+      {
+       "flag": "loaded_deep"
+      }
+     ],
+     "next": "putup"
+    },
+    {
+     "label": "Get it into the water",
+     "note": "They will not let you.",
+     "effects": [
+      {
+       "hearten": -12
+      },
+      {
+       "flag": "fought_the_clatsop"
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "putup": {
+   "effects": [
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "Came near to doing a thing today that I should not have known how to write down."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "I will go in now. I do not want to see you any more this year."
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:clatsop_beach",
+   "hint": "Shots! Call the men off",
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Into the canoe! Get into the canoe!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bring the men off",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "effects": [
+    {
+     "flag": "canoe_stolen"
+    },
+    {
+     "hearten": -16
+    },
+    {
+     "journal": "We have a canoe. I have put down in this book what was paid for every thing that we have had of these people, and do not know what to put here."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "All winter they came to that gate with something in their hands."
+    }
+   ],
+   "end": true
+  }
+ }
+}

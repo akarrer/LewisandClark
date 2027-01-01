@@ -7,8 +7,10 @@
   "arrive": "1805-09-20",
   "arrival": "Level ground. Grass, and smoke, and people. I had begun to think that the mountains went on to the sea.",
   "leg": {
-    "note": "Fort Clatsop is not built yet. Give this a 'to', 'arrive' and 'days' when it is.",
-    "says": "Down the Clearwater, the Snake and the Columbia, October 1805. The water tastes of salt."
+    "to": "fort_clatsop",
+    "arrive": "1805-12-07",
+    "days": 55,
+    "says": "Down the Clearwater, the Snake and the Columbia, October 1805. One morning the water tasted of salt."
   },
   "points": [
     {

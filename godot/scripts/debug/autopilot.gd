@@ -794,8 +794,8 @@ func _process(delta: float) -> void:
 			l.trail.append(pos)
 			main.state.minute_of_day = int(float(s[6]) * 60.0)
 			main._clock = 0.0
-			main.sky._storm_target = s[7]
-			main.sky.storm = s[7]
+			main.sky._storm_target = 1.0 if "--wet" in OS.get_cmdline_user_args() else s[7]
+			main.sky.storm = 1.0 if "--wet" in OS.get_cmdline_user_args() else s[7]
 			main.sky._storm_hold = 999.0 if s[7] > 0.0 else 0.0
 			_log.append("view " + str(s[1]))
 			_next()

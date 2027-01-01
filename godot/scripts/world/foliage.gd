@@ -299,6 +299,9 @@ func _grass_ok(p: Vector3) -> bool:
 
 
 func _bush_ok(p: Vector3) -> bool:
+	if terrain.region.data.has("ocean"):
+		# Salal and fern all through the woods, and none of it on the sand.
+		return p.y > 2.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) and rng.randf() < 0.45
 	var d := _dist_to_river(p)
 	return d > 10.0 and (d < 90.0 or _in_draw(p)) and rng.randf() < 0.6 and not _near_point(p, 10.0)
 
@@ -683,6 +686,8 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		if far.get_noise_2d(x, z) < (fr.randf_range(-0.55, 0.0) if pines else fr.randf_range(-0.1, 0.45)):
 			continue
 		var h := terrain.skirt_height(x, z)
+		if h < Terrain.WATER_Y + 0.6 and terrain.region.data.has("ocean"):
+			continue   # the sea
 		# In the draws and hollows, not sprinkled over the ridges: the timber
 		# here kept to the ravines, out of the wind and the prairie fires, and
 		# the ridges were open grass. Kept where the ground lies below the

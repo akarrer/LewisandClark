@@ -1,0 +1,175 @@
+{
+ "id": "days_at_fort_clatsop",
+ "title": "The rain goes on",
+ "note": "The Corps was at Fort Clatsop from 7 December 1805 until 23 March 1806. By general report there were twelve days without rain. This passes some of it: each day is lived, eaten and hunted behind the curtain, up to the next thing that happened.",
+ "errand": {
+  "at": "camp",
+  "label": "Let some days go by",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "after_hour": 6,
+  "requires": {
+   "before_date": "1806-03-22"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/6-jan-1806/",
+  "https://lewis-clark.org/day-by-day/23-mar-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "It's raining, Captain."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until the chief comes",
+     "when": {
+      "before_date": "1805-12-12"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-12-12"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until Christmas",
+     "when": {
+      "from_date": "1805-12-12",
+      "before_date": "1805-12-25"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-12-25"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the gates are hung",
+     "when": {
+      "from_date": "1805-12-25",
+      "before_date": "1805-12-30"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-12-30"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until there is news from the beach",
+     "when": {
+      "from_date": "1805-12-30",
+      "before_date": "1806-01-06"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-01-06"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until they are at the whale",
+     "when": {
+      "from_date": "1806-01-06",
+      "before_date": "1806-01-08"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-01-08"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the middle of February",
+     "when": {
+      "from_date": "1806-01-08",
+      "before_date": "1806-02-12"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-02-12"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the hats are finished",
+     "when": {
+      "from_date": "1806-02-12",
+      "before_date": "1806-02-22"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-02-22"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until it is time to think of canoes",
+     "when": {
+      "from_date": "1806-02-22",
+      "before_date": "1806-03-17"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-03-17"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the day before we go",
+     "when": {
+      "from_date": "1806-03-17"
+     },
+     "effects": [
+      {
+       "pass_to": "1806-03-22"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Not yet",
+     "next": "stay"
+    }
+   ]
+  },
+  "on": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  },
+  "stay": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  }
+ }
+}

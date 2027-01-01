@@ -32,6 +32,7 @@ uniform float map_res = 256.0;
 
 varying vec3 v_world;
 varying vec3 v_normal;
+uniform float wet_coast = 0.0;   // as grass_blades.gdshader has it
 #include "res://scripts/world/prairie.gdshaderinc"
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
 #include "res://scripts/world/snow.gdshaderinc"
@@ -251,6 +252,7 @@ void fragment() {
 	vec3 blades = mix(gold, green, patch * 0.8);
 	// The floodplain sits low (~y 1-3); above it the prairie proper.
 	blades = prairie_species(p, blades, smoothstep(2.0, 5.0, hgt));
+	blades = mix(blades, vec3(0.085, 0.155, 0.045), wet_coast * 0.8);
 	// Past the blades the ground has to be the blades, seen from afar: their
 	// tips and the shade between them, which averages a little darker than a
 	// tip. Half-way to the blade colour left the far prairie a pale green field

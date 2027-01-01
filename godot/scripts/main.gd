@@ -84,6 +84,7 @@ func _ready() -> void:
 			snow = float(a.substr(7))
 	RenderingServer.global_shader_parameter_set("snow", snow)
 	sky.winter = snow > 0.0
+	Weather.own = terrain.region.data.get("climate", {})
 	CorpsFigure.winter = snow > 0.4
 	sky.name = "Sky"
 	add_child(sky)
@@ -144,10 +145,11 @@ func _add_summer() -> void:
 	mist.build(terrain)
 	mist.follow = leader.camera
 	add_child(mist)
-	var butterflies := Butterflies.new()
-	butterflies.build(terrain)
-	butterflies.follow = leader.camera
-	add_child(butterflies)
+	if not sky.winter and not terrain.region.data.has("ocean"):   # a winter coast
+		var butterflies := Butterflies.new()
+		butterflies.build(terrain)
+		butterflies.follow = leader.camera
+		add_child(butterflies)
 	var motes := Motes.new()
 	motes.build(terrain)
 	motes.follow = leader.camera
@@ -235,7 +237,7 @@ func _place_world_features() -> void:
 	if region.has_feature("fleet"):
 		add_child(Boats.fleet(terrain, bool(region.feature("fleet").get("canoes", false))))
 	if region.has_feature("fort"):
-		add_child(Buildings.fort(terrain, region.feature("fort")))
+		add_child(Buildings.fort(terrain, region.feature("fort"), state.day_number()))
 	if region.has_feature("earth_lodges"):
 		add_child(Buildings.town(terrain, region.feature("earth_lodges")))
 	if region.has_feature("portage"):
@@ -304,6 +306,12 @@ func _place_world_features() -> void:
 
 	# Fires standing over the far country, so the land reads as inhabited before
 	# anyone is met. Where and how many is the Region's business.
+	if region.data.has("ocean"):
+		add_child(Shore.surf(terrain))
+	var shore := region.feature("shore")
+	if not shore.is_empty():
+		add_child(Shore.build(terrain, shore))
+
 	var lodges := region.feature("lodges")
 	if not lodges.is_empty():
 		add_child(Lodges.camp_circle(terrain, lodges))
@@ -765,6 +773,15 @@ func _set_out() -> void:
 	## opens with what is left.
 	_leaving = true
 	var leg: Dictionary = terrain.region.data["leg"]
+	if bool(leg.get("home", false)):
+		# The Pacific behind them: the rest is told (ADR-0011).
+		leader.input_enabled = false
+		hud.curtain(str(leg["says"]))
+		await get_tree().create_timer(4.0).timeout
+		var book := EpilogueView.new(Epilogue.pages(_world()))
+		book.closed.connect(get_tree().quit)
+		add_child(book)
+		return
 	if not leg.has("to"):
 		# The last Region built so far. Say so, and how the Corps stands.
 		var told: Array[String] = [str(leg["says"]), "", "This is as far as the river goes for now.", "",

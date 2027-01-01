@@ -39,6 +39,13 @@ static func add(f: CorpsFigure, skeleton: Skeleton3D) -> void:
 
 
 static func hair(f: CorpsFigure, head: Node3D) -> void:
+	if f._outfit().get("cone hat", false):
+		var cone := MeshInstance3D.new()
+		cone.name = "ConeHat"
+		cone.mesh = _kept("cone", _cone_hat)
+		cone.position = Vector3(0, 0.168, -0.014)
+		cone.rotation.x = -0.16
+		head.add_child(cone)
 	## Long and black and never cut, hanging down his back. The Teton shaved all
 	## but a tuft at the crown, grown long and worn in plaits over the shoulders.
 	if f.nation() == "teton":
@@ -71,7 +78,7 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 		head.add_child(cut)
 		_feathers(f, head)
 		return
-	if f.woman() or f.nation() == "nimiipuu" or (f.nation() == "shoshone" and absi(hash(f.key + "queues")) % 2 == 0):
+	if (f.woman() and f.nation() != "clatsop") or f.nation() == "nimiipuu" or (f.nation() == "shoshone" and absi(hash(f.key + "queues")) % 2 == 0):
 		# Two plaits, one behind each ear, brought forward over the shoulder.
 		for side in [-1.0, 1.0]:
 			var braid := MeshInstance3D.new()
@@ -487,3 +494,33 @@ static func _bead_strings() -> ArrayMesh:
 			var c := Color(0.20, 0.36, 0.62) if (i + ring) % 4 else Color(0.92, 0.91, 0.87)
 			_tube(st, [[at.x, at.y - 0.006, at.z, 0.0], [at.x, at.y, at.z, 0.0065], [at.x, at.y + 0.006, at.z, 0.0]], c, c)
 	return _done(st, 0.35)
+
+
+static func _cone_hat() -> ArrayMesh:
+	## Cedar bark and beargrass woven watertight: a cone with a knob, and round it
+	## canoes and whales in black on white.
+	var st := _start()
+	const SEG := 40
+	const ROWS := 12
+	var straw := Color(0.74, 0.64, 0.43)
+	var black := Color(0.13, 0.10, 0.08)
+	var at := func(a: float, t: float) -> Vector3:
+		var r := lerpf(0.158, 0.028, pow(t, 0.86))
+		return Vector3(sin(a) * r, t * 0.185, cos(a) * r * 1.04)
+	for row in ROWS:
+		for k in SEG:
+			var t0 := float(row) / ROWS
+			var t1 := float(row + 1) / ROWS
+			var a := TAU * k / SEG
+			var b := TAU * (k + 1) / SEG
+			var c := straw.darkened(0.06 * ((row + k) % 2))
+			if row in [1, 7]:
+				c = black
+			elif row in [3, 4] and (k % 10) in ([1, 2, 3, 4, 5, 6] if row == 3 else [1, 6, 4]):
+				c = black   # a canoe, high at both ends, and a man in it
+			var q := [at.call(a, t0), at.call(b, t0), at.call(b, t1), at.call(a, t1)]
+			for i in [0, 1, 2, 0, 2, 3]:
+				st.set_color(c)
+				st.add_vertex(q[i])
+	_tube(st, [[0, 0.180, 0, 0.030], [0, 0.196, 0, 0.018], [0, 0.216, 0, 0.026], [0, 0.236, 0, 0.0]], straw.darkened(0.15), straw)
+	return _done(st, 0.8)

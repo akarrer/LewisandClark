@@ -128,7 +128,7 @@ func test_hands_are_whole():
 
 
 func test_the_nations_wear_what_was_written_of_them():
-	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0, "shoshone": 0, "nimiipuu": 0}
+	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0, "shoshone": 0, "nimiipuu": 0, "clatsop": 0}
 	var claws := 0
 	var soldiers := 0
 	for who in robes:

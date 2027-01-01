@@ -1,0 +1,154 @@
+{
+ "id": "the_last_candle",
+ "title": "The last of the candles",
+ "note": "13 January 1806. The last candles were burned that evening. Lewis had brought moulds and wick from St. Louis against just this, and the men made more from elk tallow, which was poor stuff: the elk had very little fat on them. By their light he wrote most of what he set down about the coast, its people, plants and animals.",
+ "errand": {
+  "at": "camp",
+  "label": "Find a light for Lewis",
+  "offset": [
+   0,
+   9
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-01-13",
+   16
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "dark",
+ "nodes": {
+  "dark": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "That's the last. I have forty pages of salmon, and the sage-cock, and a thing like a fir cone. And it is dark at four."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "There's tallow, sir. There's a bit of tallow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Mould candles out of it",
+     "note": "What was done.",
+     "effects": [
+      {
+       "give": [
+        "candles",
+        6
+       ]
+      },
+      {
+       "take": [
+        "lard",
+        1
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "flag": "lewis_writes"
+      }
+     ],
+     "next": "light"
+    },
+    {
+     "label": "Use the whale oil",
+     "when": {
+      "flag": "ate_whale"
+     },
+     "effects": [
+      {
+       "give": [
+        "candles",
+        10
+       ]
+      },
+      {
+       "take": [
+        "lard",
+        2
+       ]
+      },
+      {
+       "flag": "lewis_writes"
+      }
+     ],
+     "next": "oil"
+    },
+    {
+     "label": "Keep the tallow to eat",
+     "effects": [
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "none"
+    }
+   ]
+  },
+  "light": {
+   "effects": [
+    {
+     "discovery": [
+      "fort_clatsop_notes",
+      "Set down: a winter's worth of plants, birds, beasts and people, by the light of an elk."
+     ]
+    },
+    {
+     "journal": "This evening we exhausted the last of our candles, but fortunately had taken the precaution to bring with us moulds and wick, by means of which, and some elk's tallow, we do not yet consider ourselves destitute."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "It stinks, and it spits, and I can see. Thank you."
+    }
+   ],
+   "end": true
+  },
+  "oil": {
+   "effects": [
+    {
+     "discovery": [
+      "fort_clatsop_notes",
+      "Set down: a winter's worth of plants, birds, beasts and people, by the light of a whale."
+     ]
+    },
+    {
+     "journal": "Have been writing since dark. Six species of pine, and one of them thirty-six feet round."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I am writing about a whale, by the light of it."
+    }
+   ],
+   "end": true
+  },
+  "none": {
+   "effects": [
+    {
+     "journal": "No candles. Went to bed at five."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Then I shall write it large."
+    }
+   ],
+   "end": true
+  }
+ }
+}

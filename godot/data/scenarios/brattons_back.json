@@ -1,0 +1,140 @@
+{
+ "id": "brattons_back",
+ "title": "Bratton's back",
+ "note": "William Bratton came in from the salt works in February hardly able to stand, and was no better in March: a pain in the small of the back that nothing touched. Lewis tried flannel and a liniment of spirits of wine, camphor, castile soap and laudanum. He was still being carried in May, when Shields suggested sweating him, and a Nez Perce steam bath cured him.",
+ "errand": {
+  "at": "water_gate",
+  "label": "See what can be done for Bratton",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-03-06",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1806-03-07",
+  "https://lewis-clark.org/day-by-day/15-feb-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "back",
+ "nodes": {
+  "back": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Bratton can't rise this morning, sir. He can't rise, and he can't lie. He's sort of leaning."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Liniment, and flannel",
+     "note": "What was tried.",
+     "cost": [
+      [
+       "laudanum",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "health": [
+        "bratton",
+        6
+       ]
+      }
+     ],
+     "next": "some"
+    },
+    {
+     "label": "Ask the Clatsop what they do for a back",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       10
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        5
+       ]
+      },
+      {
+       "health": [
+        "bratton",
+        14
+       ]
+      },
+      {
+       "flag": "sweated_bratton"
+      }
+     ],
+     "next": "sweat"
+    },
+    {
+     "label": "Bark, and hope",
+     "cost": [
+      [
+       "peruvian_bark",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "health": [
+        "bratton",
+        1
+       ]
+      }
+     ],
+     "next": "some"
+    }
+   ]
+  },
+  "some": {
+   "effects": [
+    {
+     "journal": "Bratton complains of a violent pain in the small of his back, and is unable to sit up. We gave him one of our flannel shirts, and had the part rubbed well."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "He says that he's easier, sir. He'd say that if he was on fire."
+    }
+   ],
+   "end": true
+  },
+  "sweat": {
+   "effects": [
+    {
+     "hearten": 6
+    },
+    {
+     "discovery": [
+      "sweat_bath",
+      "Learned: to sweat a bad back over hot stones."
+     ]
+    },
+    {
+     "journal": "Bratton has been sweated by the natives, and walks. I have set down how it was done."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They dug a hole, sir, and put him in it, and poured water on hot rocks. Then they threw him in the river. He walked back."
+    }
+   ],
+   "end": true
+  }
+ }
+}

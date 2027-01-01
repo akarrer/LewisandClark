@@ -1,0 +1,128 @@
+{
+ "id": "the_marked_tree",
+ "title": "By land",
+ "note": "3 December 1805. Clark cut his name on a large pine: Captain William Clark, December 3rd 1805, by land, U. States in 1804 and 1805. Most of the men had cut theirs in trees along that shore. The tree has never been found. It is moved here from the camp before this one.",
+ "errand": {
+  "at": "marked_tree",
+  "label": "Cut a name in the bark",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-07",
+   12
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/3-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "bark",
+ "nodes": {
+  "bark": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Captain William Clark, December the third, 1805. By land."
+    },
+    {
+     "speaker": "York",
+     "text": "There's room under it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him the knife",
+     "note": "Not recorded.",
+     "effects": [
+      {
+       "hearten": 8
+      },
+      {
+       "flag": "york_cut_his_name"
+      }
+     ],
+     "next": "york"
+    },
+    {
+     "label": "Leave it at that",
+     "effects": [
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "left"
+    },
+    {
+     "label": "Put down everyone's",
+     "effects": [
+      {
+       "hearten": 7
+      },
+      {
+       "fatigue": [
+        "york",
+        4
+       ]
+      },
+      {
+       "flag": "york_cut_his_name"
+      }
+     ],
+     "next": "all"
+    }
+   ]
+  },
+  "york": {
+   "effects": [
+    {
+     "journal": "Marked my name on a large pine tree, and the day of the month and year. York has marked his."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Y, O, R, K."
+    },
+    {
+     "speaker": "York",
+     "text": "How long does a tree last?"
+    }
+   ],
+   "end": true
+  },
+  "left": {
+   "effects": [
+    {
+     "journal": "I marked my name on a large pine tree immediately on the isthmus. By land from the U. States in 1804 and 1805."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "By land. I'll say."
+    }
+   ],
+   "end": true
+  },
+  "all": {
+   "effects": [
+    {
+     "journal": "All our names are on a pine tree, where no one will read them but the Clatsop, who have been told what it says, and asked why."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's thirty-three, counting the baby. We've used up the tree."
+    }
+   ],
+   "end": true
+  }
+ }
+}

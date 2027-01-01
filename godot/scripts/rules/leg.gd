@@ -71,7 +71,9 @@ static func live_to(state: ExpeditionState, corps: Corps, stores: Stores, day: i
 	for stretch in [["1804-11-03", false], ["1805-04-07", true]]:
 		live_until(state, corps, stores, mini(day, ExpeditionState.day_of(str(stretch[0]))), bool(stretch[1]))
 	live_until(state, corps, stores, mini(day, ExpeditionState.day_of("1805-08-30")))
-	live_until(state, corps, stores, day, false, true)   # over the mountains
+	live_until(state, corps, stores, mini(day, ExpeditionState.day_of("1805-10-07")), false, true)   # over the mountains
+	live_until(state, corps, stores, mini(day, ExpeditionState.day_of("1805-12-07")))   # down to the sea
+	live_until(state, corps, stores, day, true)
 
 
 static func carry(region_id: String, state: ExpeditionState, corps: Corps, stores: Stores) -> void:
@@ -90,6 +92,8 @@ static func hard_road(state: ExpeditionState, corps: Corps, stores: Stores, road
 		var it := stores.find(str(id))
 		if not it.is_empty():
 			it["qty"] = minf(float(it["qty"]), float(road["keep"][id]))
+	if road.has("horses"):
+		corps.horses = mini(corps.horses, int(road["horses"]))   # left where the boats were built
 	var share := 1.0
 	for flag in road.get("with", {}):
 		if state.flags.has(flag):

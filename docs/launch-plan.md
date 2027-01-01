@@ -13,9 +13,9 @@ Written 31 December 2026: 76 days. One developer, one PC, one Claude Pro plan.
 | 5 | The Great Falls | III, 13 June - 15 July 1805 | none met | Which fork; the portage | The white bear; Sacagawea's fever and the sulphur spring; the iron boat; the cloudburst; the cache | Playable on drawn ground |
 | 6 | Camp Fortunate | IV, 12-30 Aug 1805 | Lemhi Shoshone | Horses, and Cameahwait | McNeal astride the river; the hungry hunters' deer; the sunk canoes; the map in the sand; a mule's price | Playable on drawn ground |
 | 7 | Weippe Prairie | IV, 20 Sept - 7 Oct 1805 | Nez Perce | Starving in; the canoes | Camas and sickness; burnt-out canoes; branding and leaving the horses; Watkuweis; the colt | Playable on drawn ground |
-| 8 | Fort Clatsop | V, Nov 1805 - Mar 1806 | Clatsop and Chinook | The vote; the winter; the canoe | The whale; the salt works; elk and rain; the blue-bead robe; moccasins by the hundred | |
+| 8 | Fort Clatsop | V, Nov 1805 - Mar 1806 | Clatsop and Chinook | The vote; the winter; the canoe | The whale; the salt works; elk and rain; the blue-bead robe; moccasins by the hundred | Playable on drawn ground |
 
-Then the Epilogue, told. Errands in Regions 3 to 8 are a list to start from, each to be checked against the journals as it is written.
+Then the Epilogue, told: nine pages in `data/epilogue.json`, each paragraph kept or left by what the Corps did. Errands in Regions 3 to 8 are a list to start from, each to be checked against the journals as it is written.
 
 ## Org chart
 

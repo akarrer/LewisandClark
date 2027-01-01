@@ -1,0 +1,144 @@
+{
+ "id": "the_canoe_dead",
+ "title": "Canoes in the trees",
+ "note": "The Clatsop and Chinook laid their dead in canoes, raised on posts, with a smaller canoe over the body, and the paddle, kettle and things that had been theirs. The captains described such places carefully. In 1805 people on this coast had already been through smallpox, more than once. The game shows no graves. It gives the place a wide berth, and a choice.",
+ "errand": {
+  "at": "head_path",
+  "label": "Ask which way the path goes",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-16",
+   9
+  ],
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-mar-1806/",
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1806-01-29",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "path",
+ "nodes": {
+  "path": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Not that way, Captain. There are canoes in there, up on posts. They are not being kept dry."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "I should like very much to draw one."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go round, and ask at the village what may be written down",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        9
+       ]
+      },
+      {
+       "flag": "asked_about_the_dead"
+      }
+     ],
+     "next": "asked"
+    },
+    {
+     "label": "Draw it from here, and touch nothing",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        1
+       ]
+      }
+     ],
+     "next": "drew"
+    },
+    {
+     "label": "Go in and look",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "next": "seen"
+    }
+   ]
+  },
+  "asked": {
+   "effects": [
+    {
+     "discovery": [
+      "ten_houses",
+      "Learned: from Coboway, that there had been ten more houses on that shore, before the sickness."
+     ]
+    },
+    {
+     "journal": "The smallpox has destroyed a great number of the natives in this quarter. I was told of a village of ten houses, by a man who remembered who had lived in each."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "There used to be ten houses there. You can write that. It was a sickness, from the ships. Write how many houses."
+    }
+   ],
+   "end": true
+  },
+  "drew": {
+   "effects": [
+    {
+     "journal": "The people of this coast deposit their dead in canoes. I did not go near."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I cannot make out the carving, from here."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "No."
+    }
+   ],
+   "end": true
+  },
+  "seen": {
+   "effects": [
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "Examined one of their canoes of the dead. There was a woman by, whom I had not seen."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Somebody is watching us. She has been there since before we came. I think that she was visiting."
+    }
+   ],
+   "end": true
+  }
+ }
+}

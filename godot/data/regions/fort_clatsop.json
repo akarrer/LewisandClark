@@ -1,0 +1,470 @@
+{
+  "id": "fort_clatsop",
+  "name": "Fort Clatsop",
+  "note": "7 December 1805 to 23 March 1806. The fort stood on the Netul, seven miles from the ocean by Clark's road, and the salt works and the whale were further down the coast. Here the sea is a walk through the woods (docs/research/fort-clatsop-winter.md).",
+  "terrain": "res://data/terrain/fort_clatsop",
+  "facing": 80,
+  "arrive": "1805-12-07",
+  "arrival": "Great joy. We are in view of the ocean, this great Pacific Ocean which we have been so long anxious to see. It has rained on us every day since.",
+  "points": [
+    {
+      "name": "start",
+      "note": "The landing on the Netul.",
+      "rule": "bank_stand",
+      "rect": [
+        690,
+        305,
+        70,
+        50
+      ],
+      "from_water": 72.0
+    },
+    {
+      "name": "fort",
+      "note": "Fort Clatsop, its gate to the river.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -46.0,
+      "along_bank": -10.0
+    },
+    {
+      "name": "camp",
+      "note": "The parade of the fort.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": 3.0
+    },
+    {
+      "name": "fort_gate",
+      "note": "Outside the main gate.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": 20.0
+    },
+    {
+      "name": "water_gate",
+      "note": "The spring, and the back way out.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": -19.0
+    },
+    {
+      "name": "landing_edge",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 10.0
+    },
+    {
+      "name": "canoe_landing",
+      "note": "Where visitors put in.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 12.0,
+      "along_bank": 30.0
+    },
+    {
+      "name": "elk_swamp",
+      "note": "Wet ground, and elk.",
+      "rule": "flat_upland",
+      "rect": [
+        560,
+        520,
+        80,
+        70
+      ],
+      "above_flood": 0.5
+    },
+    {
+      "name": "marked_tree",
+      "note": "A big spruce with writing on it.",
+      "rule": "flat_upland",
+      "rect": [
+        480,
+        440,
+        50,
+        40
+      ],
+      "above_flood": 0.5
+    },
+    {
+      "name": "shore_path",
+      "note": "Where the road from the fort comes out on the sand.",
+      "rule": "at",
+      "at": [
+        372,
+        560
+      ]
+    },
+    {
+      "name": "salt_camp",
+      "note": "The salt works, a hundred paces from the sea.",
+      "rule": "at",
+      "at": [
+        296,
+        470
+      ]
+    },
+    {
+      "name": "village",
+      "note": "Clatsop houses at the back of the beach.",
+      "rule": "at",
+      "at": [
+        318,
+        690
+      ]
+    },
+    {
+      "name": "village_edge",
+      "note": "Where a visitor is met.",
+      "rule": "at",
+      "at": [
+        288,
+        690
+      ]
+    },
+    {
+      "name": "village_approach",
+      "rule": "at",
+      "at": [
+        304,
+        722
+      ]
+    },
+    {
+      "name": "beached_canoes",
+      "rule": "at",
+      "at": [
+        274,
+        640
+      ]
+    },
+    {
+      "name": "tide_line",
+      "note": "The edge of the Pacific.",
+      "rule": "at",
+      "at": [
+        266,
+        600
+      ]
+    },
+    {
+      "name": "whale",
+      "note": "What was left of it.",
+      "rule": "at",
+      "at": [
+        272,
+        800
+      ]
+    },
+    {
+      "name": "whale_edge",
+      "rule": "at",
+      "at": [
+        300,
+        780
+      ]
+    },
+    {
+      "name": "head_path",
+      "note": "Up over the headland.",
+      "rule": "flat_upland",
+      "rect": [
+        400,
+        800,
+        60,
+        50
+      ],
+      "above_flood": 2.0
+    },
+    {
+      "name": "mooring_0",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 0.0,
+      "clearance": 4.5,
+      "draught": 0.55
+    },
+    {
+      "name": "mooring_1",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 18.0,
+      "clearance": 4.0,
+      "draught": 0.55
+    },
+    {
+      "name": "mooring_2",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 34.0,
+      "clearance": 4.0,
+      "draught": 0.55
+    }
+  ],
+  "features": {
+    "fleet": {
+      "canoes": true
+    },
+    "fort": {
+      "at": "fort",
+      "square": true,
+      "roofed": "1805-12-24",
+      "picketed": "1805-12-30"
+    },
+    "shore": {
+      "houses": {
+        "at": "village",
+        "count": 6
+      },
+      "canoes": [
+        "beached_canoes",
+        "canoe_landing"
+      ],
+      "salt_works": "salt_camp",
+      "whale": "whale"
+    },
+    "landmark": {
+      "at": "tide_line",
+      "name": "The Pacific",
+      "staff": false,
+      "journal": "Walked to the edge of it, and stood in it. There is nothing to do after that but turn round."
+    }
+  },
+  "wildlife": {
+    "note": "Elk, which fed them. Gulls.",
+    "seed": 1804,
+    "herds": [
+      {
+        "kind": "elk",
+        "groups": 2,
+        "size": [
+          5,
+          8
+        ],
+        "at": "elk_swamp"
+      },
+      {
+        "kind": "deer",
+        "groups": 1,
+        "size": [
+          2,
+          3
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 3
+    },
+    "waders": {
+      "count": 4
+    },
+    "soarers": {
+      "over": "tide_line",
+      "vultures": 1,
+      "hawks": 3
+    },
+    "river": {
+      "fish_rise_every": 4.0,
+      "drift_logs": 2
+    }
+  },
+  "foliage": {
+    "note": "Spruce and hemlock to the back of the dunes.",
+    "seed": 1804,
+    "stands": {
+      "cottonwoods": {
+        "canopy": 0,
+        "tries": 20,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "sandbar": {
+        "thickets": 0,
+        "margin": 26000,
+        "tufts": [
+          "grass_wispy_1",
+          "grass_wispy_2",
+          "tall_grass_1"
+        ],
+        "stones": [
+          "pebble_round_1",
+          "pebble_round_2",
+          "pebble_round_3",
+          "pebble_round_4",
+          "rock_path_round_small_1",
+          "rock_path_round_small_2"
+        ]
+      },
+      "far_country": {
+        "tries": 16000,
+        "pines": true
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 16000
+      },
+      "bushes": {
+        "tries": 5200,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 900,
+        "note": "Off the hills.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 9000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      },
+      "flowers": {
+        "tries": 0,
+        "variants": [
+          "flower_group_1",
+          "flower_single_1",
+          "clover_1"
+        ]
+      },
+      "pines": {
+        "note": "pine_2 stands in for spruce.",
+        "tries": 9000,
+        "variants": [
+          "pine_2"
+        ],
+        "open": [
+          [
+            225,
+            520,
+            150,
+            430
+          ],
+          [
+            715,
+            325,
+            62,
+            52
+          ],
+          [
+            605,
+            540,
+            55,
+            42
+          ],
+          [
+            420,
+            835,
+            40,
+            30
+          ]
+        ]
+      }
+    }
+  },
+  "clear": [
+    {
+      "at": "camp",
+      "radius": 17.0
+    },
+    {
+      "at": "fort_gate",
+      "radius": 10.0
+    },
+    {
+      "at": "village",
+      "radius": 46.0
+    },
+    {
+      "at": "start",
+      "radius": 9.0
+    }
+  ],
+  "stay": "at the fort",
+  "damp": 1.0,
+  "ocean": true,
+  "climate": {
+    "high": 49,
+    "low": 38,
+    "rain": 0.55,
+    "cover": 0.55,
+    "note": "Twelve days without rain in the whole winter, by general report."
+  },
+  "leg": {
+    "home": true,
+    "says": "Up the Columbia, March 1806, against the current, for home."
+  },
+  "alone": {
+    "horses": 0,
+    "flags": [
+      "horses_kept",
+      "twisted_hair_comes"
+    ]
+  },
+  "road": {
+    "note": "Two months of rapids and rain, on dog and dried salmon, and the last of the goods gone to buy them.",
+    "keep": {
+      "flour": 0,
+      "corn_hominy": 0.2,
+      "portable_soup": 4,
+      "lard": 1,
+      "salt": 0.5,
+      "candles": 2,
+      "blue_beads": 8,
+      "tobacco": 12,
+      "scarlet_cloth": 5,
+      "calico_shirts": 4,
+      "medals": 6,
+      "knives": 24,
+      "gift_kettles": 1,
+      "whiskey": 0,
+      "wine": 0
+    },
+    "horses": 0,
+    "fatigue": 12,
+    "health": 4,
+    "morale": 2,
+    "journal": [
+      "Passed the Great Falls of the Columbia, and ran the narrows in the canoes, with a crowd on the rocks above to see us drowned.",
+      "Ocean in view! O! the joy."
+    ]
+  }
+}

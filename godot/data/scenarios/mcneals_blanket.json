@@ -1,0 +1,202 @@
+{
+ "id": "mcneals_blanket",
+ "title": "McNeal is called out of the house",
+ "note": "8 January 1806. At the whale, about ten at night, a man from another band led Hugh McNeal off by the arm to a lodge, meaning to kill him for his blanket and what was in it. A Chinook woman who knew of it caught hold of the blanket to keep him back, and when he shook her off she ran out and raised the alarm. The man ran. Clark kept a guard all that night.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1806-01-08",
+  "after_hour": 19
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Killamook",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 5
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 13.0,
+  "prompt": "Get to the noise"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/8-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "shout",
+ "nodes": {
+  "shout": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Captain, that's a woman screaming, over the creek. Where's McNeal?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pryor, take four men. I will come behind you",
+     "next": "over"
+    },
+    {
+     "label": "Count heads first",
+     "effects": [
+      {
+       "flag": "slow_to_mcneal"
+      }
+     ],
+     "next": "over"
+    }
+   ]
+  },
+  "over": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "What? He was going to give me something to eat. He had his arm round me. Why is she pulling my blanket?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ask her what she saw",
+     "check": {
+      "base": 0.85,
+      "mods": [
+       {
+        "when": {
+         "flag": "slow_to_mcneal"
+        },
+        "add": -0.25,
+        "why": "you were slow in coming"
+       }
+      ]
+     },
+     "pass": "saved",
+     "fail": "hurt"
+    },
+    {
+     "label": "Seize the first man you see",
+     "note": "Any of them.",
+     "effects": [
+      {
+       "deed": [
+        "hostage",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "next": "wrong"
+    }
+   ]
+  },
+  "saved": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "She says he had a knife under his robe. He is not from here. She says, this one is a fool, but he is somebody's son."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give her whatever she would like best",
+     "cost": [
+      [
+       "blue_beads",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "clatsop_chinook"
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "thanks"
+    },
+    {
+     "label": "Thank her, and set a guard",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        3
+       ]
+      }
+     ],
+     "next": "thanks"
+    }
+   ]
+  },
+  "thanks": {
+   "effects": [
+    {
+     "journal": "One of the natives had laid a plan to assassinate McNeal for his blanket and what few articles he had about him, which was found out and prevented by a Chinook woman, an old acquaintance of his."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "I'd have gone in with him. I'd have said thank you."
+    }
+   ],
+   "end": true
+  },
+  "hurt": {
+   "effects": [
+    {
+     "health": [
+      "mcneal",
+      -25
+     ]
+    },
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "McNeal is cut in the arm, and has lost his blanket. He owes it to a woman of the place that it was no worse."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "He's cut, sir, and his blanket's gone. She got in between, or he'd be dead."
+    }
+   ],
+   "end": true
+  },
+  "wrong": {
+   "effects": [
+    {
+     "fatigue": [
+      "mcneal",
+      5
+     ]
+    },
+    {
+     "journal": "Seized a man who proved to have had no part in it. Released him. His family sat outside our fire until the morning and said nothing at all."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "This is the one who sold you the oil. He has been asleep. The other has run a mile by now."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Let him up, Captain."
+    }
+   ],
+   "end": true
+  }
+ }
+}

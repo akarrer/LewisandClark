@@ -301,6 +301,23 @@ static func moon_direction(position: Vector2) -> Vector3:
 	return Basis.from_euler(Vector3(deg_to_rad(-position.x), deg_to_rad(180.0 - position.y), 0.0)).z
 
 
+static func light_hour(month: int, day: int, hour: float) -> float:
+	## The hour of the sky's own day (sun up at 5.75, down at 19.5, which its
+	## colours are tuned to) that this hour of this date looks like.
+	const UP := 5.75
+	const DOWN := 19.5
+	var half := day_length(month, day) * 0.5
+	var b := deg_to_rad(360.0 / 365.0 * (day_of_year(month, day) - 81.0))
+	var noon := 12.0 - (4.0 * (LONGITUDE + 90.0) + 9.87 * sin(2.0 * b) - 7.53 * cos(b) - 1.5 * sin(b)) / 60.0
+	var rise := noon - half
+	var fall := noon + half
+	if hour < rise:
+		return hour / rise * UP
+	if hour > fall:
+		return DOWN + (hour - fall) / (24.0 - fall) * (24.0 - DOWN)
+	return UP + (hour - rise) / (fall - rise) * (DOWN - UP)
+
+
 static func day_length(month: int, day: int) -> float:
 	## Hours between sunrise and sunset, which is what a season feels like.
 	var n := float(day_of_year(month, day))
@@ -386,6 +403,10 @@ func update(hour: float, delta: float) -> void:
 	if _bolt:
 		_bolt.visible = _bolt_left > 0.0
 
+	# The light is tuned to one day's clock, and the day is as long as the date
+	# makes it: fifteen hours in June, nine at Fort Mandan and Fort Clatsop.
+	var by_the_clock := hour
+	hour = light_hour(month_now, day_now, hour)
 	# The sun's bearing is the almanac's: it rises north of east in August and
 	# south of east in December, so shadows fall differently by season. Its height
 	# keeps to the Day Clock's own arc, which the palette below is tuned to.
@@ -393,12 +414,12 @@ func update(hour: float, delta: float) -> void:
 	var elevation := sin(day_t * PI)
 	var is_day := elevation > 0.02
 	var pitch := -rad_to_deg(asin(clampf(elevation, -1.0, 1.0))) * 0.95
-	var bearing := solar_position(month_now, day_now, hour).y
+	var bearing := solar_position(month_now, day_now, by_the_clock).y
 	# The moon runs the sun's own path, lagging it by its phase: with the sun at
 	# new, opposite it at full, so a full moon rises as the sun goes down. It
 	# used to be pinned in one place all night, which was the plainest thing
 	# wrong with the night sky.
-	var moon := moon_position(month_now, day_now, hour, moon_phase)
+	var moon := moon_position(month_now, day_now, by_the_clock, moon_phase)
 	if is_day:
 		sun.rotation_degrees = Vector3(min(pitch, -1.5), 180.0 - bearing, 0.0)
 	elif moon.x > 2.0:

@@ -1,0 +1,109 @@
+{
+ "id": "set_out_fort_clatsop",
+ "title": "For home",
+ "note": "23 March 1806. The rain let up at noon, and at one o'clock they left Fort Clatsop, and started up the Columbia for home. The way out of this Region, and into the Epilogue.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Give the word to start for home",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-03-18",
+   10
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/23-mar-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "It has stopped. Listen. It has stopped."
+    },
+    {
+     "speaker": "York",
+     "text": "Don't say it so loud."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put the canoes in, and turn them round",
+     "note": "Anything left undone here stays undone. This is the last of the Regions.",
+     "when": {
+      "no_flags": [
+       "loaded_deep"
+      ]
+     },
+     "effects": [
+      {
+       "hearten": 12
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Load them deep, and go",
+     "note": "Anything left undone here stays undone. This is the last of the Regions.",
+     "when": {
+      "flag": "loaded_deep"
+     },
+     "effects": [
+      {
+       "hearten": 8
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "journal": "The rain ceased, and it became fair about meridian, at which time we loaded our canoes, and at one P.M. left Fort Clatsop on our homeward bound journey. At this place we had wintered, and had lived as well as we had any right to expect."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Which way, sir?"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Towards breakfast. East. Home."
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "There. It's started again."
+    }
+   ],
+   "end": true
+  }
+ }
+}

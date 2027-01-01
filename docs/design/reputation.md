@@ -23,6 +23,8 @@ Ask after it with `standing_at_least`, `standing_below`, `deed`, `no_deed`, as c
 | Mandan and Hidatsa below -14 | Shoshone riders watch the portage from across the river; what is done then is the first thing the Shoshone know of us |
 | Shoshone below -39 | The huts are empty. No trade, no guide, no council; horses only by theft or by one old man |
 | Nez Perce below -39 | The prairie is empty and the ovens hot. An old woman may still come out |
+| Clatsop and Chinook below -39 | No canoe comes to the gate, and the winter is lived on elk |
+| Clatsop and Chinook below -9 | The canoe is not for sale at nearly any price, and the chief does not come for the fort |
 | Nez Perce below -9 on 5 October | The great chief is home from war, and may refuse to keep the horses |
 | A rifle sold to the Shoshone | Four horses, and a Nation with a fourth gun |
 | Corn taken by threat at the forge | The Mandan bring it, and do not look at us |

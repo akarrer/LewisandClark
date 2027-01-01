@@ -134,7 +134,7 @@ func status() -> String:
 		"ceasing":
 			return "Cease fire!"
 	var load := "Loaded" if rules.reload <= 0.0 else "Loading, %d" % ceili(rules.reload)
-	return "%s   ·   [%s] fire   ·   [%s] cease fire   ·   or fall back to the boats" % [load,
+	return "%s   ·   [%s] fire   ·   [%s] cease fire   ·   or fall back" % [load,
 			GameInput.hint("fire"), GameInput.hint("cease_fire")]
 
 

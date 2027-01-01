@@ -40,6 +40,12 @@ static func build(terrain: Terrain, above_falls := false) -> Water:
 	mat.set_shader_parameter("flow_tex", GrassField._texture(terrain.flow_data()))  # the current follows the channel
 	mat.set_shader_parameter("map_size", Terrain.SIZE)
 	mat.set_shader_parameter("river_half", terrain.river_half_width())
+	if terrain.region != null and terrain.region.data.has("ocean"):
+		# Grey-green, and no silt to speak of.
+		mat.set_shader_parameter("deep_color", Color(0.10, 0.17, 0.18))
+		mat.set_shader_parameter("mid_color", Color(0.20, 0.29, 0.28))
+		mat.set_shader_parameter("shallow_color", Color(0.42, 0.46, 0.40))
+		mat.set_shader_parameter("foam_color", Color(0.86, 0.88, 0.86))
 	if above_falls:
 		w.level = float(terrain.meta["falls"]["drop"])
 		mat.set_shader_parameter("lip", float(terrain.meta["falls"]["x"]))

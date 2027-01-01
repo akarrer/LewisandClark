@@ -1,0 +1,143 @@
+{
+ "id": "nobody_comes",
+ "title": "Nobody comes",
+ "note": "Invented. The Corps lived that winter on elk, and on roots, fish and oil that the Clatsop sold at the gate. Word of it ran up the river ahead of them, good or bad. This is a winter in which nobody comes to the gate.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1805-12-12",
+  "after_hour": 12,
+  "requires": {
+   "standing_below": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/12-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "quiet",
+ "nodes": {
+  "quiet": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Five days, sir, and not one canoe. They go by. They go by on the far side."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "There was talk from up the river. It came down faster than we did."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take presents to the village, and go without rifles",
+     "cost": [
+      [
+       "knives",
+       6
+      ],
+      [
+       "fish_hooks",
+       200
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "clatsop_chinook"
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.25,
+        "why": "people have been killed"
+       }
+      ]
+     },
+     "pass": "heard",
+     "fail": "shut"
+    },
+    {
+     "label": "Then we live on elk",
+     "effects": [
+      {
+       "hearten": -5
+      }
+     ],
+     "next": "elk"
+    }
+   ]
+  },
+  "heard": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      18
+     ]
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Went to the Clatsop village with presents. They had heard of us. The chief will come and trade; he says that he will count his canoes first."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "I had heard that you take horses, and women's food. I do not have a horse. I thought that I would see for myself."
+    }
+   ],
+   "end": true
+  },
+  "shut": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      4
+     ]
+    },
+    {
+     "journal": "The Clatsop would not see us. Left the presents on the sand."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They took the door in. I have never seen that. They took the door in with them."
+    }
+   ],
+   "end": true
+  },
+  "elk": {
+   "effects": [
+    {
+     "flag": "elk_all_winter"
+    },
+    {
+     "journal": "No natives have visited us. We have elk."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Boiled, or spoiled?"
+    }
+   ],
+   "end": true
+  }
+ }
+}

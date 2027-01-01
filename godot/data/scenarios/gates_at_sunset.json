@@ -1,0 +1,190 @@
+{
+ "id": "gates_at_sunset",
+ "title": "The gates at sunset",
+ "note": "30 December 1805. The pickets and gates were finished, and with them came a rule: at sunset the gates were shut, and every visitor put outside them. Some Wahkiakum men, who had come to trade and expected to sleep by the fire as they would have at home, went out very reluctantly. A sentinel stood on the parade day and night.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1805-12-30",
+  "after_hour": 16,
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Visitor",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 4
+  }
+ ],
+ "stage": {
+  "from": "landing_edge",
+  "to": "fort_gate",
+  "radius": 11.0,
+  "prompt": "See to the gate"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/30-dec-1805/",
+  "https://lewis-clark.org/day-by-day/1-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "dusk",
+ "nodes": {
+  "dusk": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Gates are hung, sir, both of them, and they shut. Now there's four gentlemen sat by my fire with their feet out."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go and see to it",
+     "next": "ask"
+    }
+   ]
+  },
+  "ask": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Visitor",
+     "text": "It is dark. It rains. At my house I would not ask you to go."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "He's right. He wouldn't."
+    }
+   ],
+   "choices": [
+    {
+     "label": "The gate is shut to everyone, every night. Say it civilly, and give them a light",
+     "note": "What was done, without the light.",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        -3
+       ]
+      },
+      {
+       "flag": "gates_shut"
+      }
+     ],
+     "next": "out"
+    },
+    {
+     "label": "Let them stay, with a sentinel awake",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        8
+       ]
+      },
+      {
+       "flag": "guests_slept"
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": []
+     },
+     "pass": "morning",
+     "fail": "missing"
+    },
+    {
+     "label": "Put them out",
+     "note": "By the arm.",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "clatsop_chinook"
+       ]
+      },
+      {
+       "flag": "gates_shut"
+      }
+     ],
+     "next": "shoved"
+    }
+   ]
+  },
+  "out": {
+   "effects": [
+    {
+     "journal": "At sunset we let the natives know that our custom will be to shut the gates, at which time they must all go out. Those people, who are very forward, left the houses with reluctance."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Visitor",
+     "text": "You have very strong walls. What is it that you think is out here?"
+    }
+   ],
+   "end": true
+  },
+  "morning": {
+   "effects": [
+    {
+     "hearten": 5
+    },
+    {
+     "journal": "Suffered four of the natives to sleep in the fort. Nothing was missing. The roof does not leak on that side now."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They mended the roof, sir. In the night. They couldn't stand the noise of it dripping."
+    }
+   ],
+   "end": true
+  },
+  "missing": {
+   "effects": [
+    {
+     "take": [
+      "axes",
+      1
+     ]
+    },
+    {
+     "journal": "An axe is missing since the visitors slept here. I do not know that it was they."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Nothing gone but an axe, sir. One of four."
+    }
+   ],
+   "end": true
+  },
+  "shoved": {
+   "effects": [
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "Put the natives out of the fort at sunset. They made difficulty."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That last one was an old man."
+    }
+   ],
+   "end": true
+  }
+ }
+}

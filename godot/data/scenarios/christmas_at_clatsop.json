@@ -1,0 +1,166 @@
+{
+ "id": "christmas_at_clatsop",
+ "title": "Christmas, and spoiled elk",
+ "note": "25 December 1805. The men woke the captains with a volley, a shout and a song. What tobacco was left was halved, and one half given to the men who smoked; the others had a silk handkerchief each. There was no liquor of any kind. Dinner was elk so much spoiled that they ate it through mere necessity, some spoiled pounded fish, and a few roots. Sacagawea gave Clark two dozen white weasel tails.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1805-12-25",
+  "after_hour": 7
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/25-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "volley",
+ "nodes": {
+  "volley": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "All of you! Present! Fire!"
+    },
+    {
+     "speaker": "York",
+     "text": "Merry Christmas, Captain. That was every gun we've got, so if anybody's coming, now's the time."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go out to them",
+     "next": "out"
+    }
+   ]
+  },
+  "out": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "There's nothing to drink it in, sir, and nothing to drink. We thought we'd shout it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Half the tobacco, and a handkerchief for those who do not smoke",
+     "note": "What was done.",
+     "cost": [
+      [
+       "tobacco",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 12
+      },
+      {
+       "flag": "gave_christmas"
+      }
+     ],
+     "next": "dinner"
+    },
+    {
+     "label": "Keep the tobacco. There are four months to buy food in",
+     "effects": [
+      {
+       "hearten": -8
+      }
+     ],
+     "next": "dinner"
+    }
+   ]
+  },
+  "dinner": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's the elk. That one is the fish. You can tell, because the fish is worse."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Eat it with them, out of the same kettle",
+     "effects": [
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "tails"
+    },
+    {
+     "label": "Ask the Clatsop for roots to go with it",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "cost": [
+      [
+       "fish_hooks",
+       40
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        4
+       ]
+      },
+      {
+       "hearten": 7
+      }
+     ],
+     "next": "tails"
+    }
+   ]
+  },
+  "tails": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "She has given me two dozen weasel tails. White ones. She must have carried them from the mountains. I have nothing for her."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Then find something",
+     "cost": [
+      [
+       "scarlet_cloth",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "gave_sacagawea_cloth"
+      }
+     ],
+     "next": "end"
+    },
+    {
+     "label": "Write it down, at least",
+     "next": "end"
+    }
+   ]
+  },
+  "end": {
+   "effects": [
+    {
+     "journal": "At daylight we were awoke by the discharge of the fire arms of all our party, and a song. Our dinner was poor elk, so much spoiled that we ate it through mere necessity, some spoiled pounded fish, and a few roots."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "A bad dinner, the roof leaks, and every one of them is singing."
+    }
+   ],
+   "end": true
+  }
+ }
+}

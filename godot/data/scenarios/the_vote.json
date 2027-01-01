@@ -1,0 +1,123 @@
+{
+ "id": "the_vote",
+ "title": "Everyone is asked",
+ "note": "24 November 1805. Wet through on the north shore of the Columbia, the captains put it to the whole party where to winter: here, back up the river, or over on the south side, where the Clatsop said there were elk. Every name was taken down with its answer, York's and Sacagawea's among them. All but one were for crossing over to look. Here it is looked back on from the place that it chose.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1805-12-07",
+  "after_hour": 8
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/24-nov-1805/",
+  "https://lewis-clark.org/day-by-day/7-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "here",
+ "nodes": {
+  "here": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "This is it, then. Elk behind us, the river in front, and the ocean near enough to hear. It is what they voted for."
+    },
+    {
+     "speaker": "York",
+     "text": "I said the other side, and look for elk. You wrote it down. I saw you write it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Read it out again, every name",
+     "effects": [
+      {
+       "hearten": 6
+      },
+      {
+       "flag": "read_the_vote"
+      }
+     ],
+     "next": "names"
+    },
+    {
+     "label": "It was a question, not a vote",
+     "note": "He wrote down what was said all the same.",
+     "effects": [
+      {
+       "hearten": -4
+      }
+     ],
+     "next": "question"
+    },
+    {
+     "label": "Say that it was well chosen, and set them to cutting",
+     "effects": [
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "cut"
+    }
+   ]
+  },
+  "names": {
+   "effects": [
+    {
+     "discovery": [
+      "the_vote",
+      "Learned: that when it was to be settled where to winter, every one of the party was asked, York and Sacagawea with the rest, and the answers written down."
+     ]
+    },
+    {
+     "journal": "Fixed on a place for winter quarters, in a thick growth of pine, about two hundred yards from the river and thirty feet above the high tide. All had been asked, and most were for it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Sergeant Ordway, cross and examine. Sergeant Pryor, the same. York. Here's hers: Janey, in favour of a place where there is plenty of potatoes."
+    },
+    {
+     "speaker": "Clark",
+     "text": "She has not found them yet."
+    },
+    {
+     "speaker": "York",
+     "text": "I never was asked a thing before, and had it put in a book."
+    }
+   ],
+   "end": true
+  },
+  "question": {
+   "effects": [
+    {
+     "journal": "Fixed on a place for winter quarters. The opinions of the party had been asked."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Yes, sir."
+    },
+    {
+     "speaker": "York",
+     "text": "You wrote it down, though."
+    }
+   ],
+   "end": true
+  },
+  "cut": {
+   "effects": [
+    {
+     "journal": "Began to clear ground for our huts. It rains."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Pine that splits straight, Captain. Ten feet, and two wide, and never a knot. I could build you a town."
+    }
+   ],
+   "end": true
+  }
+ }
+}

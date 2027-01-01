@@ -7,6 +7,7 @@
   "teton_cable": {"nation": "teton", "at": "council_ground", "theirs": 15, "break_at": 6, "ours_break_at": 4, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse", "shields", "colter"]},
   "sled_horses": {"nation": "teton", "at": "wood_edge", "theirs": 14, "break_at": 5, "ours_break_at": 4, "party": ["ordway", "gass", "shields", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "hall"]},
   "lemhi_forks": {"nation": "shoshone", "at": "forks_meeting", "theirs": 14, "break_at": 4, "ours_break_at": 4, "party": ["shields", "mcneal", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor"]},
-  "camas_ground": {"nation": "nez_perce", "at": "village_edge", "theirs": 9, "break_at": 3, "ours_break_at": 4, "party": ["pryor", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "shields"]}
+  "camas_ground": {"nation": "nez_perce", "at": "village_edge", "theirs": 9, "break_at": 3, "ours_break_at": 4, "party": ["pryor", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "shields"]},
+  "clatsop_beach": {"nation": "clatsop_chinook", "at": "village_edge", "theirs": 12, "break_at": 4, "ours_break_at": 4, "party": ["pryor", "ordway", "colter", "j_field", "r_field", "shields", "windsor", "whitehouse"]}
  }
 }

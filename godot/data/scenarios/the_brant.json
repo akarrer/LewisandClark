@@ -1,0 +1,209 @@
+{
+ "id": "the_brant",
+ "title": "At one shot",
+ "note": "9 and 10 December 1805. Clark walked to the sea, met three Clatsop men coming home with salmon, and was taken to their village. They gave him clean mats to sit on, and fish and roots on neat platters of rushes. Next day, to show what the small rifle did, he shot the head off a duck. They all ran to pick it up, looked at the gun, looked at the ball, and talked about it a long time. He was badly bitten by fleas.",
+ "errand": {
+  "at": "village_edge",
+  "label": "Go in and sit down",
+  "offset": [
+   -6,
+   -14
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-09",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/9-dec-1805/",
+  "https://lewis-clark.org/day-by-day/10-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "house",
+ "nodes": {
+  "house": {
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "Sit there. That mat is new. Nobody has sat on it."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I have not sat on anything new since St. Louis."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Eat what is put in front of you, and praise it",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        7
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "ate"
+    },
+    {
+     "label": "Ask for more light",
+     "note": "It is a house full of smoke.",
+     "next": "ate"
+    }
+   ]
+  },
+  "ate": {
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "There is a duck out there. My son says that he could not reach it. Could you?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take its head off",
+     "cost": [
+      [
+       "powder",
+       0.2
+      ]
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": []
+     },
+     "pass": "head",
+     "fail": "splash"
+    },
+    {
+     "label": "Say that he could, if he waited",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        5
+       ]
+      }
+     ],
+     "next": "son"
+    },
+    {
+     "label": "Let him try the rifle",
+     "cost": [
+      [
+       "powder",
+       0.2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        10
+       ]
+      }
+     ],
+     "next": "tried"
+    }
+   ]
+  },
+  "head": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      6
+     ]
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "give": [
+      "fresh_meat",
+      3
+     ]
+    },
+    {
+     "journal": "Shot a brant at about thirty steps, and took its head off. They all ran for it, and examined the ball, which is small, and the gun, and said in their own language, do not understand this kind of musket."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "Do not know this gun. That is what he says. He says it again. Do not know this kind of gun!"
+    }
+   ],
+   "end": true
+  },
+  "splash": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      3
+     ]
+    },
+    {
+     "journal": "Shot at a duck before the whole village. The duck is very well."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "Ah. Like ours."
+    }
+   ],
+   "end": true
+  },
+  "son": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "Was hospitably used by the Clatsop, and would have slept well, but for the fleas."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Look at that. He waited."
+    }
+   ],
+   "end": true
+  },
+  "tried": {
+   "effects": [
+    {
+     "journal": "Let a boy of the Clatsop fire the small rifle. He hit the beach, and is thought highly of."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Shut one eye. No. The other one."
+    },
+    {
+     "speaker": "Clatsop",
+     "text": "He has hit the beach."
+    }
+   ],
+   "end": true
+  }
+ }
+}

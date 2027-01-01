@@ -19,6 +19,23 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # Fort Clatsop on the west bank of the Netul, with the ocean brought in from
+    # seven miles to a walk: the river runs west along the north into the sea, a
+    # long beach faces it, and a headland (Tillamook Head) closes the south.
+    "fort_clatsop": {
+        "seed": 1206,
+        "river": [(-40, 190), (110, 180), (280, 200), (440, 232), (600, 215), (760, 240), (920, 222), (1080, 200)],
+        "landing": (700.0, 320.0),
+        "south": True,
+        "islands": [(520.0, -6.0, 90.0, 15.0, 0.3)],
+        "upland": 7.0,
+        "rise_at": (600.0, 430.0),
+        "hills": [(880.0, 640.0, 110.0, 130.0, 24.0), (700.0, 900.0, 150.0, 90.0, 30.0), (960.0, 930.0, 90.0, 90.0, 34.0),
+                  (230.0, 960.0, 120.0, 75.0, 46.0), (430.0, 990.0, 110.0, 50.0, 34.0)],
+        "far_bank": 12.0,
+        "ocean": {"shore": 250.0, "wander": 24.0, "head": (845.0, 110.0, 190.0), "beach": 58.0},
+        "provenance": "Drawn by hand from the journals of the winter of 1805 to 1806; to be replaced by USGS 3DEP.",
+    },
     # Weippe Prairie, high and level and ringed with pines, with the Clearwater
     # brought up under it: three thousand feet down in fact, a slope here. The
     # creek that drains the camas ground runs down to the canoe camp.
@@ -164,6 +181,20 @@ def main() -> int:
         side = -0.35 + (game + 0.35) * smooth((off - half) / 15.0)
         game = np.where(off < half, np.minimum(game, bed), np.minimum(game, side))
     lie = np.zeros_like(game)
+    if "ocean" in lay:
+        # Everything west of a shore line is sea. A flat wet beach, a low dune
+        # behind it, and a headland where the land holds on.
+        o = lay["ocean"]
+        at, wide, out = o["head"]
+        line = o["shore"] + o["wander"] * np.sin(gz / 118.0 + 0.7) + 5.0 * np.sin(gz / 31.0) - out * smooth((gz - at) / wide)
+        rock = smooth((gz - at) / 70.0)
+        off = gx - line
+        bed = np.maximum(-0.35 + off * 0.021, -6.5) - 2.2 * smooth((-off - 70.0) / 90.0)
+        sand = -0.35 + 0.95 * (np.clip(off, 0, None) / o["beach"]) ** 0.55
+        dune = 2.4 * np.exp(-((off - o["beach"] - 30.0) / 17.0) ** 2) * (1.0 + 0.3 * bumps(rng, 26)) * (gz > 300)
+        inland = smooth((off - o["beach"] * (1 - 0.86 * rock)) / 34.0)
+        river_here = game < -0.35
+        game = np.where(off < 0, np.minimum(game, bed), np.where(river_here, game, np.minimum(sand, game) * (1 - inland) + game * inland + dune * (1 - rock)))
     if "falls" in lay:
         # Above the fall the river runs on top of the plain; below it, in a canyon
         # cut down through the plain, with a ravine or two to get down by.

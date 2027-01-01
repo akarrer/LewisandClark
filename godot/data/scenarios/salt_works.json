@@ -1,0 +1,176 @@
+{
+ "id": "salt_works",
+ "title": "Three quarts a day",
+ "note": "From 28 December 1805 until late February, Joseph Field, Bratton and Gibson kept five kettles of sea water boiling on the beach, a hundred paces from the ocean. They made from three quarts to a gallon a day, which Lewis called excellent, fine, strong and white. He had badly wanted it. Clark did not care whether he had any or not.",
+ "errand": {
+  "at": "salt_camp",
+  "label": "See how the salt comes on",
+  "offset": [
+   0,
+   8
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-29",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/5-jan-1806/",
+  "https://lewis-clark.org/day-by-day/28-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "kettles",
+ "nodes": {
+  "kettles": {
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Three quarts a day, sir, if nobody sleeps. Taste that."
+    },
+    {
+     "speaker": "Clark",
+     "text": "It's salt."
+    },
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Yes, sir. It is."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cut wood for them for the afternoon",
+     "effects": [
+      {
+       "give": [
+        "salt",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "j_field",
+        -14
+       ]
+      },
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "wood"
+    },
+    {
+     "label": "Ask the Clatsop where there is dry wood",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        4
+       ]
+      },
+      {
+       "give": [
+        "salt",
+        16
+       ]
+      },
+      {
+       "fatigue": [
+        "j_field",
+        -8
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "dry"
+    },
+    {
+     "label": "Keep them at it, day and night",
+     "effects": [
+      {
+       "give": [
+        "salt",
+        20
+       ]
+      },
+      {
+       "fatigue": [
+        "j_field",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "bratton",
+        16
+       ]
+      },
+      {
+       "fatigue": [
+        "gibson",
+        16
+       ]
+      },
+      {
+       "flag": "salt_makers_worn"
+      }
+     ],
+     "next": "on"
+    }
+   ]
+  },
+  "wood": {
+   "effects": [
+    {
+     "journal": "Visited the salt makers. They have made about a gallon, which was a great treat to myself and most of the party."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Nobody ever cut my wood before. I'll tell them that at home, and not be believed."
+    }
+   ],
+   "end": true
+  },
+  "dry": {
+   "effects": [
+    {
+     "journal": "The salt makers have been shown where to find dry wood by a woman of the neighbouring houses, who had been waiting for somebody to ask."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Under the log, she says. All this time. Under the log it's dry."
+    }
+   ],
+   "end": true
+  },
+  "on": {
+   "effects": [
+    {
+     "journal": "The salt makers work by watches. They make three quarts to a gallon a day."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Bratton's back is bad, sir. He says it isn't. He says it lying down."
+    }
+   ],
+   "end": true
+  }
+ }
+}

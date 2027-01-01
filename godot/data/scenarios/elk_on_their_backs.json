@@ -1,0 +1,189 @@
+{
+ "id": "elk_on_their_backs",
+ "title": "Elk, and the carrying of it",
+ "note": "The hunters killed 155 elk and 20 deer that winter, by Whitehouse's count of 20 March. It rained on all of it. What was not eaten in three or four days spoiled, and the herds went further off each week, so that the work was less in the shooting than in the carrying.",
+ "errand": {
+  "at": "elk_swamp",
+  "label": "Help with the elk",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-08",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-mar-1806/",
+  "https://lewis-clark.org/day-by-day/6-feb-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "swamp",
+ "nodes": {
+  "swamp": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Six, back in there. It is wet to the knee, and then it is wet to here. I can shoot them. Who is going to carry them?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Everybody who can walk",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        1300
+       ]
+      },
+      {
+       "hides": 6
+      },
+      {
+       "fatigue": [
+        "shields",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "colter",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "whitehouse",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "windsor",
+        12
+       ]
+      }
+     ],
+     "next": "all"
+    },
+    {
+     "label": "Shoot two, and carry two",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        480
+       ]
+      },
+      {
+       "hides": 2
+      },
+      {
+       "fatigue": [
+        "colter",
+        5
+       ]
+      }
+     ],
+     "next": "two"
+    },
+    {
+     "label": "Leave what we cannot carry for the Clatsop, and tell them where",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        800
+       ]
+      },
+      {
+       "hides": 4
+      },
+      {
+       "standing": [
+        "clatsop_chinook",
+        10
+       ]
+      },
+      {
+       "flag": "shared_the_elk"
+      },
+      {
+       "fatigue": [
+        "colter",
+        8
+       ]
+      },
+      {
+       "fatigue": [
+        "windsor",
+        8
+       ]
+      }
+     ],
+     "next": "shared"
+    }
+   ]
+  },
+  "all": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "All hands employed in bringing in elk. The rain continues, and what we do not jerk today will be spoiled by Thursday."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Colter",
+     "text": "I've had an elk on my back since the daylight. We're friends now."
+    }
+   ],
+   "end": true
+  },
+  "two": {
+   "effects": [
+    {
+     "journal": "Drouillard killed two elk. I scarcely know how we should subsist without the exertions of this excellent hunter."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Good. They will still be here next week."
+    }
+   ],
+   "end": true
+  },
+  "shared": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "Let the Clatsop have the meat that we could not bring off. It saves their having to steal it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They were there before I was. They must have been standing behind the tree."
+    }
+   ],
+   "end": true
+  }
+ }
+}

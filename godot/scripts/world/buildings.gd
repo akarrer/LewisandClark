@@ -22,9 +22,11 @@ const PICKET := 4.4
 static var _made := {}
 
 
-static func fort(terrain: Terrain, spec: Dictionary) -> Node3D:
+static func fort(terrain: Terrain, spec: Dictionary, today := 1 << 30) -> Node3D:
 	## Two rows of four huts meeting at the back, a picket and gate across the
 	## open side toward the river, a storeroom in the angle and a flagstaff.
+	if bool(spec.get("square", false)):
+		return _square_fort(terrain, spec, today)
 	var at: Vector3 = terrain.points[str(spec["at"])]
 	var n := Node3D.new()
 	n.name = "FortMandan"
@@ -76,7 +78,7 @@ static func fort(terrain: Terrain, spec: Dictionary) -> Node3D:
 	return n
 
 
-static func _row(st: SurfaceTool, o: Vector3, u: Vector3, v: Vector3) -> void:
+static func _row(st: SurfaceTool, o: Vector3, u: Vector3, v: Vector3, roofed := true) -> void:
 	const R := 0.16
 	var up := Vector3.UP
 	# The yard wall, low, with a door to each room; the outer wall, high and blind.
@@ -109,6 +111,8 @@ static func _row(st: SurfaceTool, o: Vector3, u: Vector3, v: Vector3) -> void:
 		var mid := o + u * (k + 0.5) * room
 		_slab(st, mid - u * 0.5 + v * 0.12, mid + u * 0.5 + v * 0.12, 1.85, DARK, 0.0)
 		_slab(st, mid - u * 0.46 - v * 0.02, mid + u * 0.10 - v * 0.14, 1.78, PLANK, 0.0)
+	if not roofed:
+		return
 	# The roof: split puncheons laid up the slope, out over the eave.
 	var lo := o - v * 0.55 + up * (EAVE - 0.18)
 	var hi := o + v * (DEEP + 0.35) + up * (BACK + 0.20)
@@ -333,3 +337,51 @@ static func _body(n: Node3D, mid: Vector3, size: Vector3, turn: float) -> void:
 	shape.shape = b
 	body.add_child(shape)
 	n.add_child(body)
+
+
+static func _square_fort(terrain: Terrain, spec: Dictionary, today: int) -> Node3D:
+	# Walls on 12 December, roofs by Christmas Eve, pickets and gates on the 30th.
+	var roofed := today >= ExpeditionState.day_of(str(spec.get("roofed", "1800-01-01")))
+	var shut := today >= ExpeditionState.day_of(str(spec.get("picketed", "1800-01-01")))
+	## Fort Clatsop: two rows of huts facing each other over a narrow parade, and
+	## pickets across both ends, with the main gate at one and the water gate at
+	## the other (docs/research/fort-clatsop-winter.md).
+	var at: Vector3 = terrain.points[str(spec["at"])]
+	var n := Node3D.new()
+	n.name = "FortClatsop"
+	n.position = at - Vector3(0, 0.12, 0)
+	var to_water := terrain.toward_river(at.x, at.z)
+	n.rotation.y = atan2(to_water.x, to_water.z)
+	var st := _start()
+	const PARADE := 3.6     # half its width
+	for side in [-1.0, 1.0]:
+		var o := Vector3(side * PARADE, 0, -ROW * 0.5)
+		_row(st, o, Vector3.BACK, Vector3(side, 0, 0), roofed)
+		_body(n, Vector3(side * (PARADE + DEEP * 0.5), 0, 0), Vector3(DEEP, 6.0, ROW), 0.0)
+		for k in ([1, 3] if roofed else []):
+			var smoke := Props.hearth_smoke(1.3)
+			smoke.position = Vector3(side * (PARADE + DEEP * 0.55), 5.5, -ROW * 0.5 + ROW * k * 0.25)
+			n.add_child(smoke)
+	if not shut:
+		# The pickets, cut and lying ready.
+		for i in 30:
+			var x := 11.0 + 0.36 * (i % 10)
+			var y := 0.18 + 0.32 * (i / 10)
+			_log(st, Vector3(x, y, -2.0), Vector3(x, y, 2.6), 0.16, LOG)
+	for end in ([-1.0, 1.0] if shut else []):
+		var gate := 1.5 if end > 0.0 else 0.75
+		var z: float = end * (ROW * 0.5 + 0.5)
+		for side in [-1.0, 1.0]:
+			var count := int((PARADE - gate) / 0.32)
+			for i in count + 1:
+				_post(st, Vector3(side * lerpf(gate, PARADE + 0.1, float(i) / count), 0, z), 0.16, PICKET + 0.14 * sin(i * 2.3 + end))
+			_body(n, Vector3(side * (gate + PARADE) * 0.5, 0, z), Vector3(PARADE - gate, 6.0, 0.5), 0.0)
+			for i in 4:
+				_post(st, Vector3(side * (gate + 0.05 * i), 0, z - end * (0.3 + i * 0.28)), 0.14, PICKET - 0.5)
+		_log(st, Vector3(-gate - 0.2, PICKET - 0.3, z), Vector3(gate + 0.2, PICKET - 0.3, z), 0.14, LOG)
+	n.add_child(_finish(st, 0.10))
+	n.add_child(Props.cylinder(0.06, 8.0, Color(0.42, 0.33, 0.23), Vector3(2.6, 4.0, ROW * 0.5 + 2.4), 0.04))
+	var flag := Props.flag(1.9, 1.1)
+	flag.position = Vector3(2.6, 7.2, ROW * 0.5 + 2.4)
+	n.add_child(flag)
+	return n

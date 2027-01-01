@@ -86,6 +86,7 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://scripts/world/grass_blades.gdshader")
 	mat.set_shader_parameter("floodplain_y", float(terrain.meta["floodplain_y"]))
+	mat.set_shader_parameter("damp", terrain.damp())
 	mesh.surface_set_material(0, mat)
 	draw_pass_1 = mesh
 

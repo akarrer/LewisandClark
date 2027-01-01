@@ -74,6 +74,7 @@ func build() -> void:
 	mat.set_shader_parameter("ground_normal_tex", ground_normal_tex)
 	mat.set_shader_parameter("ground_lie_tex", ground_lie_tex)
 	mat.set_shader_parameter("map_size", SIZE)
+	mat.set_shader_parameter("wet_coast", damp())
 	mat.set_shader_parameter("map_res", float(RES))
 	var camp: Vector3 = points.get("camp", Vector3(-1000, 0, -1000))
 	mat.set_shader_parameter("camp", Vector2(camp.x, camp.z))
@@ -378,6 +379,7 @@ func _color_at(x: float, z: float, h: float, n: Vector3) -> Color:
 	var grass := Color(0.62, 0.58, 0.30).lerp(Color(0.42, 0.50, 0.24), t * 0.7)
 	if is_bottomland(x, z):
 		grass = grass.lerp(Color(0.34, 0.46, 0.22), 0.5)
+	grass = grass.lerp(Color(0.21, 0.28, 0.15), damp())
 	# Alpha marks prairie, which the ground shader dresses as grass.
 	var c := grass
 	if d < 0.0:
@@ -485,6 +487,12 @@ func skirt_height(x: float, z: float) -> float:
 		var ridge := 1.0 - absf(_skirt_noise.get_noise_2d(x * 0.9 + 900.0, z * 0.9))
 		var spur := 1.0 - absf(_skirt_noise.get_noise_2d(x * 3.1, z * 3.1 + 300.0))
 		h += tall * (pow(ridge, 3.0) * 0.72 + pow(spur, 2.0) * 0.28) * smoothstep(250.0, 1500.0, out)
+	if region != null and region.data.has("ocean") and out > 0.0:
+		# The sea goes on being the sea.
+		var sea := smoothstep(300.0, 120.0, x)
+		h = lerpf(h, minf(h, -7.0), sea * smoothstep(0.0, 50.0, out + maxf(0.0, -x)))
+		if sea >= 1.0 and out > 60.0:
+			h = -7.0
 	if out > 0.0 and out < 1.0:
 		h -= 0.4  # meet the playable edge just below it
 	return h
@@ -547,3 +555,8 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 func _build_water() -> MeshInstance3D:
 	## See water.gd: a ring grid centred on the camera, not a plane over the map.
 	return Water.build(self)
+
+
+func damp() -> float:
+	## How far the Region's grass is green and wet and not cured to straw ("damp").
+	return float(region.data.get("damp", 0.0)) if region != null else 0.0

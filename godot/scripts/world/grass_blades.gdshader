@@ -6,6 +6,7 @@ render_mode cull_disabled;
 uniform vec3 gold : source_color = vec3(0.72, 0.62, 0.30);
 uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
 uniform vec3 bottom_green : source_color = vec3(0.30, 0.46, 0.20);
+uniform float damp = 0.0;            // a wet coast: nothing cures
 uniform vec3 root : source_color = vec3(0.30, 0.30, 0.16);
 uniform float floodplain_y = 1.2;
 uniform float wind = 0.22;
@@ -46,6 +47,7 @@ void vertex() {
 	base = mix(base, bottom_green, bottom * 0.6);
 	// Species patchwork, sampled at the clump's root so a clump is one kind of grass.
 	base = prairie_species(origin.xz, base, 1.0 - bottom);
+	base = mix(base, vec3(0.085, 0.155, 0.045), damp * 0.8);
 	v_col = base;
 	v_t = t;
 	v_tone = UV.x;

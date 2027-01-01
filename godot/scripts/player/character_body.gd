@@ -47,6 +47,7 @@ const OUTFITS := {
 	"mandan": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.63, 0.45, 0.33)},
 	"shoshone": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.60, 0.43, 0.31)},
 	"nimiipuu": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.62, 0.44, 0.32)},
+	"clatsop": {"cut": "robe", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.055, 0.045, 0.040), "skin": Color(0.66, 0.48, 0.36)},
 	# Hired at the fort in November 1804: a trader of the Hidatsa towns, in a blanket coat.
 	"charbonneau": {"cut": "capote", "queue": false, "hair": Color(0.25, 0.20, 0.16), "coat": Color(0.62, 0.56, 0.45), "facing": Color(0.17, 0.20, 0.30), "waistcoat": null, "breeches": Color(0.46, 0.37, 0.25), "legs": Color(0.42, 0.33, 0.22), "skin": Color(0.74, 0.54, 0.41)},
 }
@@ -54,7 +55,7 @@ const OUTFITS := {
 
 ## The Nations whose dress is known here: a key "<nation>_<n>" is a man of one.
 ## The Nez Perce go by their own name for themselves.
-const NATIONS := ["oto", "yankton", "teton", "mandan", "shoshone", "nimiipuu"]
+const NATIONS := ["oto", "yankton", "teton", "mandan", "shoshone", "nimiipuu", "clatsop"]
 
 ## Winter: the men in blanket coats, caps and mittens (main.gd, from the Region's snow).
 static var winter := false
@@ -112,7 +113,7 @@ func _nation_dress() -> Dictionary:
 		d["polecat"] = not d["soldier"] and absi(hash(key + "polecat")) % 3 == 0
 		if d["soldier"]:
 			d["cut"] = "clout"
-	if winter and not of in ["mandan", "shoshone", "nimiipuu"]:
+	if winter and not of in ["mandan", "shoshone", "nimiipuu", "clatsop"]:
 		# Nobody goes bare to the waist in February.
 		d["coat"] = (d["breeches"] as Color).darkened(0.06)
 		d["facing"] = (d["coat"] as Color).darkened(0.15)
@@ -142,6 +143,28 @@ func _nation_dress() -> Dictionary:
 			d["coat"] = Color(0.72, 0.60, 0.43)
 			d["hair"] = Color(0.05, 0.04, 0.04)
 			d["skin"] = Color(0.66, 0.47, 0.35)
+	if of == "clatsop":
+		# A small robe of fur tied across the breast, a hat of cedar bark and
+		# beargrass, and bare legs in any weather. Women the robe and a skirt of
+		# shredded cedar bark to the knee. What the game covers that they did not
+		# is its own choice, and noted in the research.
+		var bare: Color = OUTFITS["clatsop"]["skin"]
+		var mat_brown: Color = _of("tan", [Color(0.42, 0.31, 0.21), Color(0.50, 0.38, 0.25), Color(0.36, 0.27, 0.20)])
+		d["coat"] = mat_brown
+		d["facing"] = mat_brown.darkened(0.2)
+		d["breeches"] = bare
+		d["legs"] = bare.darkened(0.03)
+		d["cut"] = "robe"
+		d["robe"] = _of("robe colour", [Color(0.24, 0.17, 0.12), Color(0.36, 0.27, 0.19), Color(0.50, 0.40, 0.28), Color(0.30, 0.25, 0.22)])
+		d["paint"] = 0
+		d["feathers"] = 0
+		d["claws"] = false
+		d["cone hat"] = absi(hash("hat" + key)) % 4 > 0
+		d["beads"] = absi(hash("beads" + key)) % 2 == 0
+		if woman():
+			d["cut"] = "dress_robe"
+			d["beads"] = true
+			d["cone hat"] = absi(hash("hat" + key)) % 2 == 0
 	if of == "nimiipuu":
 		# "Dressy in their way": robes of white buffalo or elk skin sewn with white
 		# beads, otter and mother-of-pearl at the neck, the hair in two parcels
@@ -293,7 +316,7 @@ func _armed() -> bool:
 		return false
 	# The Oto came in firing a salute. Of the Yankton Clark saw "some few" guns.
 	var of := nation()
-	if of in ["mandan", "shoshone", "nimiipuu"]:   # three guns among sixty of the Shoshone
+	if of in ["mandan", "shoshone", "nimiipuu", "clatsop"]:   # three guns among sixty of the Shoshone
 		return false
 	return of == "" or absi(hash(key)) % (3 if of == "oto" else 7) == 0 and of != "teton"
 

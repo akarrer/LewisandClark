@@ -1,0 +1,132 @@
+{
+ "id": "moccasins_by_the_hundred",
+ "title": "Moccasins by the hundred",
+ "note": "All that winter the men dressed elk skins, with brains and smoke, and sewed them. They had no soap to clean skins with, and not brains enough. When they left the fort Gass counted 338 pair of moccasins, a good stock for the walk home.",
+ "errand": {
+  "at": "camp",
+  "label": "Look in on the sewing",
+  "offset": [
+   0,
+   -9
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-01-02",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-jan-1806/",
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1806-03-20",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "sewing",
+ "nodes": {
+  "sewing": {
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "That's a hundred and forty. Gass says ten pair a man, to get home on."
+    },
+    {
+     "speaker": "Pvt. Shields",
+     "text": "Each of these elk had one set of brains, sir, and it takes two."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give them needles, and the driest hut",
+     "cost": [
+      [
+       "needles_thread",
+       6
+      ]
+     ],
+     "effects": [
+      {
+       "hides": 4
+      },
+      {
+       "hearten": 4
+      },
+      {
+       "flag": "moccasins_made"
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Ask for a song to do it to",
+     "when": {
+      "present": "cruzatte"
+     },
+     "effects": [
+      {
+       "hearten": 7
+      },
+      {
+       "flag": "moccasins_made"
+      }
+     ],
+     "next": "song"
+    },
+    {
+     "label": "Show me how",
+     "effects": [
+      {
+       "hearten": 5
+      },
+      {
+       "flag": "moccasins_made"
+      }
+     ],
+     "next": "learn"
+    }
+   ]
+  },
+  "done": {
+   "effects": [
+    {
+     "journal": "The men are employed in dressing skins and making moccasins. We are better provided with these than at any former period of our journey."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "Good needles. I'd been using a bone."
+    }
+   ],
+   "end": true
+  },
+  "song": {
+   "effects": [
+    {
+     "journal": "The party sewing, to the violin. I have seen worse winters, in houses."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "It goes, one stitch, two stitch, and then you swear. You will soon have it."
+    }
+   ],
+   "end": true
+  },
+  "learn": {
+   "effects": [
+    {
+     "journal": "Made a pair of moccasins. They have been admired."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "That's... Well, it's a shoe, sir. It's a left one. So is that."
+    }
+   ],
+   "end": true
+  }
+ }
+}

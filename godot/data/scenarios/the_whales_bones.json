@@ -1,0 +1,193 @@
+{
+ "id": "the_whales_bones",
+ "title": "A hundred and five feet",
+ "note": "8 January 1806. By the time Clark had climbed over the headland to the whale, there was nothing of it but bones. He paced it at a hundred and five feet. The people of the place had it all in troughs, boiling it with hot stones, and would part with very little. He came away with about three hundred pounds of blubber and a few gallons of oil, and thanked Providence for having sent the monster to be swallowed by us, instead of swallowing us as Jonah's did.",
+ "errand": {
+  "at": "whale_edge",
+  "label": "Measure what is left of it",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-01-07",
+   9
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/8-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "bones",
+ "nodes": {
+  "bones": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Pace it, somebody. I make it a hundred and five feet."
+    },
+    {
+     "speaker": "York",
+     "text": "That's all there is? That's the fence. Where's the fish?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Buy what they will sell",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "cost": [
+      [
+       "fish_hooks",
+       200
+      ],
+      [
+       "brooches",
+       20
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "lard",
+        12
+       ]
+      },
+      {
+       "give": [
+        "fresh_meat",
+        300
+       ]
+      },
+      {
+       "standing": [
+        "clatsop_chinook",
+        3
+       ]
+      },
+      {
+       "hearten": 6
+      },
+      {
+       "flag": "ate_whale"
+      }
+     ],
+     "next": "bought"
+    },
+    {
+     "label": "Ask how it is boiled, before you ask the price",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "cost": [
+      [
+       "fish_hooks",
+       120
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "lard",
+        14
+       ]
+      },
+      {
+       "give": [
+        "fresh_meat",
+        340
+       ]
+      },
+      {
+       "standing": [
+        "clatsop_chinook",
+        8
+       ]
+      },
+      {
+       "hearten": 6
+      },
+      {
+       "flag": "ate_whale"
+      }
+     ],
+     "next": "how"
+    },
+    {
+     "label": "Only look at it",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "looked"
+    }
+   ]
+  },
+  "how": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Hot stones, in a trough, and then skim it. The bag it goes in was part of him too. She says, take this also, you look as if you would waste it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Carry it home over the mountain",
+     "next": "bought"
+    }
+   ]
+  },
+  "bought": {
+   "effects": [
+    {
+     "discovery": [
+      "whale",
+      "Measured: a whale thrown up by the sea, one hundred and five feet long."
+     ]
+    },
+    {
+     "journal": "The whale is already pillaged of every valuable part by the Killamook. Found only the skeleton of this monster on the sand. I thank providence for directing the whale to us, and think him much more kind to us than he was to Jonah."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "It's like pork. It is! It's like the fat off of pork, if the pig could swim."
+    }
+   ],
+   "end": true
+  },
+  "looked": {
+   "effects": [
+    {
+     "discovery": [
+      "whale",
+      "Measured: a whale thrown up by the sea, one hundred and five feet long."
+     ]
+    },
+    {
+     "journal": "Measured the bones of a whale. Came away."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "You could put the whole fort in there."
+    }
+   ],
+   "end": true
+  }
+ }
+}

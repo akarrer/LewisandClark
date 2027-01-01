@@ -1,0 +1,244 @@
+{
+ "_note": "The Epilogue (ADR-0011): the journey home, told. Every paragraph whose 'when' is met is shown, in order; conditions are those of Scenarios. It is never softer than what happened. From general knowledge of the journals and later history, and to be checked line by line against docs/research/fort-clatsop-winter.md's list of sources before release. Invented: York asking after the old woman, the landings where someone waited with a fish, and what follows from choices that the Corps did not make in history.",
+ "pages": [
+  {
+   "title": "Up the Columbia",
+   "date": "March to May 1806",
+   "tell": [
+    {
+     "text": "Against the current now, and against the spring flood, with two handkerchiefs of goods to buy food for thirty-three people."
+    },
+    {
+     "text": "At the great falls of the Columbia the fishing had not begun, and everyone there was as hungry as they were. Things went missing. Lewis lost his temper, more than once, and wrote it down."
+    },
+    {
+     "text": "They had been good neighbours at Fort Clatsop, and word of it had gone up the river. At some of the landings there was somebody waiting with a fish.",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       20
+      ]
+     }
+    },
+    {
+     "text": "Nobody would trade with them below the falls. A canoe had been talked about all the way up the river, and it got there first.",
+     "when": {
+      "flag": "canoe_stolen",
+      "no_flags": [
+       "told_coboway"
+      ]
+     }
+    },
+    {
+     "text": "Coboway took the fort as he had said he would, and hunted from it, and let it fall down.",
+     "when": {
+      "flag": "fort_given"
+     }
+    }
+   ]
+  },
+  {
+   "title": "The horses",
+   "date": "May and June 1806",
+   "tell": [
+    {
+     "text": "The Nez Perce had kept the horses. There had been a quarrel over who was to have the care of them, and some had been ridden hard, but most of them came in, thin and alive, to where they had been left.",
+     "when": {
+      "flag": "horses_kept",
+      "not_flag": "robbed_weippe"
+     }
+    },
+    {
+     "text": "Two guns had been promised for the keeping, and two guns were paid.",
+     "when": {
+      "flag": "promised_keepers_guns",
+      "not_flag": "robbed_weippe"
+     }
+    },
+    {
+     "text": "Nobody had kept any horses. They bought what they could, with the buttons off their coats, and walked.",
+     "when": {
+      "no_flags": [
+       "horses_kept",
+       "robbed_weippe"
+      ]
+     }
+    },
+    {
+     "text": "They had robbed these people in the autumn, and now they had to go through their country again. They were let through. They were watched the whole way, and no one brought them anything to eat. That was all that was done to them.",
+     "when": {
+      "flag": "robbed_weippe"
+     }
+    },
+    {
+     "text": "There was snow over the camas on the mountain until the end of June. They waited a month on the Clearwater, ran foot races with the young men, and doctored a line of sick people every morning. Then they went up too soon, and had to come down: the first time on the whole road that they had turned back.",
+     "when": {
+      "not_flag": "robbed_weippe"
+     }
+    },
+    {
+     "text": "York asked after the old woman who had spoken for them. She had died in the winter.",
+     "when": {
+      "flag": "knows_watkuweis"
+     }
+    },
+    {
+     "text": "Three young men took them over the Bitterroots in six days, over the top of the snow, and never once looked for the trail.",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -9
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "Two roads",
+   "date": "July 1806",
+   "tell": [
+    {
+     "text": "At Travelers' Rest they parted, to see more country. Clark took most of the party down the Yellowstone. Lewis took nine men for the falls of the Missouri, and went on from there with three, to find how far north the Marias ran."
+    },
+    {
+     "text": "On the Yellowstone Clark cut his name in a tower of rock, and named it for Sacagawea's boy. It is there still."
+    },
+    {
+     "text": "York's name was on a pine tree by the Pacific. He had not been asked about this one.",
+     "when": {
+      "flag": "york_cut_his_name"
+     }
+    },
+    {
+     "text": "Most of Clark's horses were gone one morning. He thought that it was the Crow. He never saw them, which is how he knew."
+    }
+   ]
+  },
+  {
+   "title": "Two Medicine",
+   "date": "26 and 27 July 1806",
+   "tell": [
+    {
+     "text": "Lewis met eight young Piegan Blackfeet on the Two Medicine River. He was uneasy, and they may have been. They camped together in the cottonwoods, and smoked, and he told them through Drouillard that he had made peace among their enemies, and would be sending those people guns."
+    },
+    {
+     "text": "He had told every Nation on the river that his government wanted peace. By now there were people on that river who could have told these boys what else he had done.",
+     "when": {
+      "deed": "hard"
+     }
+    },
+    {
+     "text": "At daylight they tried for the rifles, and then the horses. Reubin Field ran one of them down and stabbed him in the heart. Lewis shot another in the belly, and felt the answering ball go past his bare head."
+    },
+    {
+     "text": "The Blackfeet remember the one whom Field killed as He-that-looks-at-the-calf. They say that the eight were boys."
+    },
+    {
+     "text": "Lewis burned what they had left, and hung a peace medal on the neck of the dead man, so that they might be informed who we were. He rode a hundred miles by the next night. It was the only killing of the whole journey.",
+     "when": {
+      "no_deed": "blood"
+     }
+    },
+    {
+     "text": "Lewis burned what they had left, and hung a peace medal on the neck of the dead man, so that they might be informed who we were. He rode a hundred miles by the next night. In his own journal he did not set it beside the others.",
+     "when": {
+      "deed": "blood"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Down the Missouri",
+   "date": "August and September 1806",
+   "tell": [
+    {
+     "text": "Cruzatte, who had one eye and was hunting elk in the willows, shot Lewis through the seat of his breeches. He said at first that it was not he. They were all together again the next day, with Lewis lying on his face in the boat."
+    },
+    {
+     "text": "At the Mandan towns Colter asked for leave to go back up the river, and was the first to do it. Charbonneau was paid five hundred dollars and some cents. Sacagawea was paid nothing. Clark offered to bring up the boy."
+    },
+    {
+     "text": "Sheheke came with them, to see the President. It was three years before he could be got home."
+    },
+    {
+     "text": "The Teton came down to the bank and called to them to land. They did not land.",
+     "when": {
+      "standing_below": [
+       "teton",
+       0
+      ]
+     }
+    },
+    {
+     "text": "The Teton came down to the bank. They had not forgotten how they had been used, which was well. Clark put in, for once, and smoked.",
+     "when": {
+      "standing_at_least": [
+       "teton",
+       0
+      ]
+     }
+    },
+    {
+     "text": "They stopped at Floyd's bluff. The grave had been opened, and they filled it in again.",
+     "when": {
+      "status": [
+       "floyd",
+       "dead"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "St. Louis",
+   "date": "23 September 1806",
+   "tell": [
+    {
+     "text": "They had been given up for dead. They came down to the town about noon, and fired three rounds, and the whole place was on the bank. Ordway wrote that they were much rejoiced to have the Expedition completed, and would now look for boarding in town, and wait for their settlement, and then go and see their parents once more."
+    },
+    {
+     "text": "The list that Coboway had been given was handed to the captain of a ship, and went to China, and from there to Boston. It got home after they did.",
+     "when": {
+      "flag": "list_sent"
+     }
+    },
+    {
+     "text": "The men had double pay, and three hundred and twenty acres each. The captains had sixteen hundred."
+    }
+   ]
+  },
+  {
+   "title": "Afterwards",
+   "date": "",
+   "tell": [
+    {
+     "text": "York asked for his freedom, or to be hired out near his wife. Clark refused him, and was angry, and wrote to his brother about it. It was years before he let him go."
+    },
+    {
+     "text": "He had voted, once. It was written down.",
+     "when": {
+      "flag": "read_the_vote"
+     }
+    },
+    {
+     "text": "Sacagawea died on the Missouri six years later, at about twenty-five. Clark did bring up the boy."
+    },
+    {
+     "text": "Lewis was dead in three years, by his own hand as most believe, with the book not written."
+    }
+   ]
+  },
+  {
+   "title": "The country",
+   "date": "",
+   "tell": [
+    {
+     "text": "What they wrote down was the first that the people of the United States knew of that country. It was read by everyone who wanted it. Smallpox came up the river by steamboat in 1837, and the Mandan towns were all but emptied. The Nez Perce were driven from Weippe and the Wallowa in 1877. The Clatsop signed a treaty in 1851 that was never ratified."
+    },
+    {
+     "text": "The Nations that the Corps met are all still here. They tell it too."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "id": "coboway_comes",
+ "title": "The chief from the near village",
+ "note": "12 December 1805. Coboway, whom the captains wrote Comowool, came with others of the Clatsop from the near village. They brought wapato, a sweet black root, and a small sea otter skin, and took fish hooks and some tobacco for them. He was given a medal. Clark found them close dealers, who bargained a long time and never took more than they wanted. He came back through the whole winter.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1805-12-12",
+  "after_hour": 10,
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Coboway",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 3
+  }
+ ],
+ "stage": {
+  "from": "canoe_landing",
+  "to": "landing_edge",
+  "radius": 11.0,
+  "prompt": "Go down to the canoe"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/12-dec-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "canoe",
+ "nodes": {
+  "canoe": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "A canoe, sir. It came over that chop like a gull. There's a chief in it, sitting as dry as you please."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go down and meet him",
+     "next": "meet"
+    }
+   ]
+  },
+  "meet": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "You have built in the wet part. It is all wet, but that is the wet part."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "He has roots, and a skin. He wants to know who taught you to cut trees so short."
+    }
+   ],
+   "choices": [
+    {
+     "label": "A medal, and a place by the fire",
+     "cost": [
+      [
+       "medals",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "clatsop_chinook"
+       ]
+      },
+      {
+       "flag": "coboway_has_medal"
+      }
+     ],
+     "next": "trade"
+    },
+    {
+     "label": "Ask what he would like for the roots",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        4
+       ]
+      }
+     ],
+     "next": "trade"
+    },
+    {
+     "label": "Tell him about his new great father",
+     "note": "It has been said at every village for eighteen months.",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        -2
+       ]
+      }
+     ],
+     "next": "father"
+    }
+   ]
+  },
+  "father": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He asks, does your great father trade for otter? He says that Mr. Haley does."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Talk about the roots, then",
+     "next": "trade"
+    }
+   ]
+  },
+  "trade": {
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "Hooks. The small ones. Or blue beads. Not the white. I have seen the white."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hooks, and as many as he says",
+     "cost": [
+      [
+       "fish_hooks",
+       60
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        6
+       ]
+      },
+      {
+       "give": [
+        "corn_hominy",
+        1
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Blue beads",
+     "note": "There are very few left.",
+     "cost": [
+      [
+       "blue_beads",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        8
+       ]
+      },
+      {
+       "give": [
+        "corn_hominy",
+        1
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Hold out for a better price",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        -2
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.35,
+      "mods": [
+       {
+        "when": {
+         "flag": "coboway_has_medal"
+        },
+        "add": 0.15,
+        "why": "he has a medal on"
+       }
+      ]
+     },
+     "pass": "better",
+     "fail": "waits"
+    }
+   ]
+  },
+  "better": {
+   "effects": [
+    {
+     "give": [
+      "corn_hominy",
+      1
+     ]
+    },
+    {
+     "take": [
+      "fish_hooks",
+      20
+     ]
+    },
+    {
+     "standing": [
+      "clatsop_chinook",
+      4
+     ]
+    },
+    {
+     "journal": "Bought roots of the Clatsop chief, after an hour. He seemed to enjoy it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "Good. You are learning. The ones with ships are quicker."
+    }
+   ],
+   "end": true
+  },
+  "waits": {
+   "effects": [
+    {
+     "journal": "The Clatsop ask a high price for what they bring, and are in no hurry. They deal as merchants do who have all winter."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says it is no matter. He will come tomorrow. He says that he lives here."
+    }
+   ],
+   "end": true
+  },
+  "done": {
+   "effects": [
+    {
+     "journal": "Visited by the chief of the near village, Comowool, and given roots, for which we paid in hooks. Gave him a medal. They appear close dealers, and stickle for a very little."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Potatoes! Somebody tell her. There's potatoes!"
+    }
+   ],
+   "end": true
+  }
+ }
+}

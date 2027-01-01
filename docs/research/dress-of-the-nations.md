@@ -81,6 +81,15 @@ From Clark's entry for 10 October 1805 (lewisandclarkresearch.org) and lewis-cla
 - Women: a shirt of bighorn or goat skin to the ankles, with a girdle; brass, beads, shells and bone on it; nothing on the head that autumn. Plaits are from May 1806.
 - Not made yet: the single shell in the nose, the beads on the robes, the grass collar, the basket cap of 1806, and a dress quite to the ankle.
 
+## Clatsop and Chinook (winter 1805 to 1806)
+
+From Lewis's entries of 29 January and 19 March 1806 in the Nebraska edition.
+
+- Men: a small robe of fur to mid-thigh, tied by a string across the breast, and nothing else in any weather; no leggings or moccasins. The game adds a flap. Hair loose, parted at the crown. A cone of a hat, of cedar bark and beargrass, held by a chin string, with whales, canoes and harpooners on it in black and white.
+- Women: a robe not below the waist, a fringed skirt of cedar bark to the knee, and the breasts mostly bare. The game gives them a long plain dress under the robe instead, by choice, and the skirt is still to be made.
+- Blue and white beads at neck, wrists and ankles.
+- Not made: the shell through the nose, tattooed dots, tight ankle cords, bear-claw collars, woven blankets, and the flattened forehead, which was the mark of a free person* and ought not to be done badly.
+
 ## Not done yet
 
 Porcupine quillwork: the journals name it but describe no design, and one should not be made up. Musicians and their shields. Women and children. A chief in the coat and hat the captains gave him.
