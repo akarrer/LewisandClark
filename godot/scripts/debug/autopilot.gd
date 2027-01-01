@@ -119,7 +119,7 @@ func begin(p_main) -> void:
 						_steps.append_array([["set_hour", float(wait.substr(5)) - 0.05], ["wait", 5.0], ["shot", nid], ["wait", 14.0]])
 				_steps.append_array([["shot", "the_end"], ["report"]])
 				return
-			var fight := sc.def["nodes"].values().any(func(nd): return str(nd.get("wait", "")).begins_with("skirmish:"))
+			var fight: bool = sc.def["nodes"].values().any(func(nd): return str(nd.get("wait", "")).begins_with("skirmish:"))
 			if sc.def.has("stage") and fight and "--fight" in OS.get_cmdline_user_args():
 				# Talk until the choices given lead to a fight, then see it out.
 				_steps = [["wait", 12.0], ["walk_to", meet, 7.0], ["wait", 50.0], ["shot", "gathered"], ["fight", 75.0], ["wait", 5.0], ["foes"], ["shot", "after"], ["report"]]

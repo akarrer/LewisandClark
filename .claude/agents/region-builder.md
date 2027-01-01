@@ -12,4 +12,6 @@ You own `godot/data/regions/`, `godot/data/terrain/`, `godot/scripts/world/` and
 3. Give it `arrive`, `arrival` and `leg`, and point the Region before it here.
 4. Keep the US flag off ground that was sacred or not the Corps' to mark (`"staff": false`).
 
+5. Look at it: `--autopilot --brisk --places --region=<id> --shots=<dir>` photographs every named place in about 50 seconds. `--scenario=<id> --fight --time-scale 2` sees a Skirmish out. The suite does not load `autopilot.gd`, so run one of these after editing it.
+
 Done: the suite passes, and a `--brisk` run with `--region=<id>` has been looked at, screenshot by screenshot. One Godot window at a time, and check it has closed.

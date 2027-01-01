@@ -66,6 +66,8 @@ func live(delta: float) -> void:
 			man.rise_to_fire()
 			if man._armed():
 				ScenarioStage.gunshot(self, _muzzle(man), 0.5)
+			else:
+				_arrow(man)
 	_show()
 	_shift -= delta
 	if _shift <= 0.0 and rules.phase == "fighting":
@@ -188,3 +190,33 @@ func _cover(from: Vector3) -> Vector3:
 
 func _muzzle(f: CorpsFigure) -> Vector3:
 	return f.global_position + Vector3(0, 1.45, 0) + f._face_dir * 0.9
+
+
+func _arrow(man: CorpsFigure) -> void:
+	## Most of them carry bows: an arrow comes over, and stands in the ground by
+	## whoever it was meant for. Who is hit is settled by Skirmish, not by this.
+	var from := man.global_position + Vector3(0, 1.45, 0)
+	var at: CorpsFigure = leader
+	if not followers.is_empty() and randf() > 0.4:
+		at = followers[randi() % followers.size()]
+	var to := terrain.on_ground(at.global_position.x + randf_range(-1.8, 1.8), at.global_position.z + randf_range(-1.8, 1.8))
+	var arrow := Node3D.new()
+	var shaft := Props.cylinder(0.006, 0.72, Color(0.62, 0.48, 0.32))
+	shaft.rotation_degrees.x = 90.0
+	arrow.add_child(shaft)
+	for side in 2:
+		var vane := Props.box(Vector3(0.045, 0.003, 0.13), Color(0.82, 0.78, 0.70), Vector3(0, 0, 0.29))
+		vane.rotation_degrees.z = 90.0 * side
+		arrow.add_child(vane)
+	add_child(arrow)
+	var rise := from.distance_to(to) * 0.07
+	var place := func(t: float) -> void:
+		var p := from.lerp(to, t) + Vector3(0, rise * 4.0 * t * (1.0 - t), 0)
+		var ahead := (to - from) + Vector3(0, rise * 4.0 * (1.0 - 2.0 * t), 0)
+		if ahead.length() > 0.01 and absf(ahead.normalized().y) < 0.99:
+			arrow.global_transform = Transform3D(Basis.looking_at(ahead.normalized()), p)
+	place.call(0.0)
+	var fly := create_tween()
+	fly.tween_method(place, 0.0, 1.0, maxf(0.15, from.distance_to(to) / 48.0))
+	fly.tween_interval(40.0)
+	fly.tween_callback(arrow.queue_free)
