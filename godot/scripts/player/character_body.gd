@@ -104,6 +104,11 @@ func _nation_dress() -> Dictionary:
 		d["polecat"] = not d["soldier"] and absi(hash(key + "polecat")) % 3 == 0
 		if d["soldier"]:
 			d["cut"] = "clout"
+	if winter and of != "mandan":
+		# Nobody goes bare to the waist in February.
+		d["coat"] = (d["breeches"] as Color).darkened(0.06)
+		d["facing"] = (d["coat"] as Color).darkened(0.15)
+		d["cut"] = "skins" if d["soldier"] else "skins_robe"
 	if of == "mandan":
 		# A skin shirt and leggings, and in winter a robe over them. Women in a
 		# long dress of two skins, the top of it turned down and fringed.

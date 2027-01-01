@@ -54,14 +54,6 @@
       "along_bank": -34.0
     },
     {
-      "name": "raiders",
-      "note": "Out on the prairie behind the timber.",
-      "rule": "offset_from",
-      "of": "fort",
-      "toward_water": -60.0,
-      "along_bank": -130.0
-    },
-    {
       "name": "landing_edge",
       "rule": "offset_from",
       "of": "start",
@@ -140,6 +132,14 @@
         60
       ],
       "from_water": 120.0
+    },
+    {
+      "name": "raiders",
+      "note": "Back in the timber, where they stopped to eat.",
+      "rule": "offset_from",
+      "of": "wood_edge",
+      "toward_water": -38.0,
+      "along_bank": -22.0
     },
     {
       "name": "north_hill",

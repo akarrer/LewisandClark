@@ -15,3 +15,10 @@ You own `godot/data/regions/`, `godot/data/terrain/`, `godot/scripts/world/` and
 5. Look at it: `--autopilot --brisk --places --region=<id> --shots=<dir>` photographs every named place in about 50 seconds. `--scenario=<id> --fight --time-scale 2` sees a Skirmish out. The suite does not load `autopilot.gd`, so run one of these after editing it.
 
 Done: the suite passes, and a `--brisk` run with `--region=<id>` has been looked at, screenshot by screenshot. One Godot window at a time, and check it has closed.
+
+## Winter and buildings
+
+- `"snow": 0.85` lays snow on everything, takes the leaves off and puts the Corps in blanket coats; `"frozen": true` makes the river ice that can be walked on. `--snow=0.85` tries the snow anywhere.
+- `"seasons": [{"from": "1805-03-29", ...}]` replaces the Region's own fields from that date. `--date=1805-04-01` opens a Region then.
+- `"fort": {"at"}` and `"earth_lodges": {"at", "rings"}` build `scripts/world/buildings.gd`. Put each in `"clear": [{"at", "radius"}]` or trees grow through it.
+- `--places --only=fort,camp` and `--look=x,z,tx,tz,arm;...` photograph a few spots instead of every one.

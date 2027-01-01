@@ -69,7 +69,7 @@ void fragment() {
 	if (snow > 0.001) {
 		// Dead stems standing out of it, buried at the foot and capped here and there.
 		vec3 dead = mix(vec3(0.50, 0.42, 0.28), vec3(0.66, 0.57, 0.40), v_tone) * mix(1.0, 0.5, moonlit);
-		c = mix(c, dead, min(1.0, snow * 1.6));
+		c = mix(c, dead, smoothstep(0.0, 0.25, snow));
 		c = mix(c, vec3(0.84, 0.87, 0.92) * mix(1.0, 0.45, moonlit), snow * max(1.0 - smoothstep(0.10, 0.42, v_t), 0.35 * step(0.72, v_tone) * smoothstep(0.5, 0.8, v_t)));
 	}
 	ALBEDO = c * cloud_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * mix(1.0, 0.78, wetness);

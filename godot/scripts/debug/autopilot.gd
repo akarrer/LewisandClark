@@ -53,6 +53,11 @@ func begin(p_main) -> void:
 	if "--scenery" in OS.get_cmdline_user_args():
 		_steps = _scenery_steps()
 		return
+	if main._stayed:
+		# The same Region again after weeks in quarters: show that it came back.
+		_log.append("in quarters until %s, %.0f days of food, %d fit" % [main._date_key(), main.stores.days_of_provisions(44), main.state.fit])
+		_steps = [["wait", 2.5], ["shot", "after_the_weeks"], ["report"]]
+		return
 	if "--places" in OS.get_cmdline_user_args():
 		# Each named place of the Region in turn, from a little way off.
 		main.hud.visible = false
@@ -97,12 +102,16 @@ func begin(p_main) -> void:
 			var sc := Scenario.load_scenario(a.substr(11))
 			var when: Dictionary = sc.def.get("when", {})
 			var ymd := str(when.get("date", "1804-08-01")).split("-")
+			main.state.current_year = int(ymd[0])
 			main.state.current_month = int(ymd[1])
 			main.state.current_day = int(ymd[2])
 			if when.has("day") or not when.has("date"):
 				# Counted from the day the Corps came in, not one of history's.
 				main.state.set_date(str(main.terrain.region.data.get("arrive", "1804-08-01")))
-				main.state.advance_date(int(when.get("day", when.get("from_day", [1])[0])) - 1)
+				if Region.asked_date() != "":
+					main.state.set_date(Region.asked_date())
+				else:
+					main.state.advance_date(int(when.get("day", when.get("from_day", [1])[0])) - 1)
 				if when.has("from"):
 					# The day after, clear of whatever else that day holds.
 					main.state.set_date(str(when["from"][0]))
@@ -705,7 +714,7 @@ func _process(delta: float) -> void:
 				offer.interact()
 			_next()
 		"foes":
-			_log.append("fight: nearest of theirs still standing is %.0f m off" % main.field.nearest_m())
+			_log.append("fight: nearest of theirs still standing is %.0f m off" % main.field.nearest_m() if main.field != null else "fight: there was none")
 			_next()
 		"fight":
 			# Lay the sights on the nearest of them and fire when loaded. With

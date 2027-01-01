@@ -471,6 +471,8 @@ void fragment() {
 	float glaze = 0.0;
 	if (snow > 0.001) {
 		vec2 at = v_world.xz;
+		// Last year's grass, laid flat and brown, wherever the snow is off it.
+		c = mix(c, vec3(0.34, 0.27, 0.17) * (0.55 + 1.3 * dot(c, vec3(0.3, 0.59, 0.11))), smoothstep(0.0, 0.25, snow) * 0.85);
 		vec2 on_map = clamp(at, vec2(0.0), vec2(map_size));
 		float off_ice = texture(ice_tex, (on_map / map_size * map_res + 0.5) / (map_res + 1.0)).r - ice_edge;
 		float ice = frozen * (1.0 - smoothstep(-1.5, 1.0, off_ice));
