@@ -165,6 +165,10 @@ func _come_into_the_region() -> void:
 		Leg.carried = {}
 	elif terrain.region.data.has("arrive"):
 		Leg.live_to(state, the_corps, stores, ExpeditionState.day_of(Region.asked_date() if Region.asked_date() != "" else str(terrain.region.data["arrive"])))
+		var alone: Dictionary = terrain.region.data.get("alone", {})   # what history would have brought here
+		the_corps.horses = int(alone.get("horses", the_corps.horses))
+		for flag in alone.get("flags", []):
+			state.flags[flag] = true
 	# `--standing=oto_missouria:-40` opens with a Nation already thinking so, to
 	# see what becomes of a council when the Corps has behaved badly.
 	for a in OS.get_cmdline_user_args():
@@ -173,6 +177,7 @@ func _come_into_the_region() -> void:
 			state.standing[said[0]] = int(said[1])
 	state.region_day_one = state.day_number()
 	state.current_region = terrain.region.id
+	Leg.hard_road(state, the_corps, stores, terrain.region.data.get("road", {}))
 
 
 func _spawn_corps() -> void:
@@ -769,7 +774,7 @@ func _set_out() -> void:
 		hud.curtain("\n".join(told))
 		return
 	var arrives := Leg.arrival(state, leg)
-	hud.curtain("%s\n\n%d days on the river." % [leg["says"], arrives - state.day_number()])
+	hud.curtain("%s\n\n%d days on the %s." % [leg["says"], arrives - state.day_number(), str(leg.get("by", "river"))])
 	# One frame for the curtain to be drawn before the days are worked through.
 	await get_tree().create_timer(3.0).timeout
 	state.journal_added.disconnect(hud.toast)
@@ -778,7 +783,7 @@ func _set_out() -> void:
 		Leg.live_until(state, the_corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])))
 		Leg.live_until(state, the_corps, stores, arrives, true)
 	else:
-		Leg.live_until(state, the_corps, stores, arrives)
+		Leg.live_until(state, the_corps, stores, arrives, false, str(leg.get("by", "river")) != "river")
 	Leg.carry(str(leg["to"]), state, the_corps, stores)
 	get_tree().reload_current_scene()
 

@@ -17,7 +17,7 @@ const CONDITIONS := ["present", "absent", "status", "sick_with", "flag", "not_fl
 		"item", "fit_at_least", "horses_at_least", "horses_below", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date"]
 ## What an outcome may do.
 const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "give", "hides", "fatigue", "cue",
-		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest", "pass_to"]
+		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest", "pass_to", "sicken"]
 ## What a node may wait on before it plays: "arrival" (the cast is in and the
 ## Leader has gone to them), "hour:<h>" (the Day Clock), "at:<place>" (the
 ## Leader has walked there), "skirmish:<id>" (a fight, until it is over).
@@ -351,6 +351,11 @@ func apply(effects: Array, world: Dictionary) -> void:
 						state.add_journal(said)
 				"excuse":
 					corps.excuse(str(v))
+				"sicken":
+					# Something they all ate: so many of those still well, not the Leader.
+					var well := corps.present().filter(func(m): return m["id"] != "lewis" and m["id"] != "clark" and m["conditions"].is_empty())
+					for i in mini(int(v[1]), well.size()):
+						corps.add_condition(well.pop_at(corps.rng.randi() % well.size()), str(v[0]))
 				"health":
 					var m := corps.man(str(v[0]))
 					m["health"] = clampf(float(m["health"]) + float(v[1]), 0.0, 100.0)

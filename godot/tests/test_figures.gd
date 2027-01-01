@@ -128,7 +128,7 @@ func test_hands_are_whole():
 
 
 func test_the_nations_wear_what_was_written_of_them():
-	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0, "shoshone": 0}
+	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0, "shoshone": 0, "nimiipuu": 0}
 	var claws := 0
 	var soldiers := 0
 	for who in robes:
@@ -138,7 +138,7 @@ func test_the_nations_wear_what_was_written_of_them():
 			var o := f._outfit()
 			t.eq(f.nation(), who, "he is of his Nation")
 			t.check(not o.get("kit", true), "and carries none of the Corps' kit")
-			t.check(Clothes.CUTS[o["cut"]].has("clout") or (who in ["mandan", "shoshone"] and str(o["cut"]).begins_with("skins")), "nor wears a soldier's frock")
+			t.check(Clothes.CUTS[o["cut"]].has("clout") or (who in ["mandan", "shoshone", "nimiipuu"] and str(o["cut"]).begins_with("skins")), "nor wears a soldier's frock")
 			robes[who] += 1 if o["cut"] == "robe" else 0
 			claws += 1 if o["claws"] else 0
 			t.check(o["claws"] == false or who in ["yankton", "shoshone"], "the claws were seen on the Yankton, and the Shoshone prized them")
@@ -159,3 +159,15 @@ func test_no_two_of_the_messes_share_a_skull():
 	for m in Corps.load_corps().men:
 		shapes[Faces.traits_for(str(m["id"]))["shape"]] = true
 	t.eq(shapes.size(), Faces.SHAPES.size(), "every shape of head is in the Corps")
+
+
+func test_a_man_in_a_crowd_does_not_walk_against_a_wall_for_ever():
+	var w := Walker.new()
+	var far := 10.0
+	for i in 100:
+		far -= 0.03
+		t.check(not w.balked(far, 0.1), "walking, he keeps on")
+	for i in 25:
+		t.check(not w.balked(far, 0.1), "held up, he tries a while")
+	t.check(w.balked(far, 0.6), "then stands where he is")
+	w.free()

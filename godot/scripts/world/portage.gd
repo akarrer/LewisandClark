@@ -40,6 +40,8 @@ static func build(terrain: Terrain, spec: Dictionary) -> Node3D:
 		n.add_child(s)
 	if spec.has("spring"):
 		n.add_child(_spring(terrain, str(spec["spring"])))
+	if spec.has("canoe_yard"):
+		n.add_child(_canoe_yard(terrain, str(spec["canoe_yard"])))
 	if spec.has("lodge"):
 		var l := _lodge()
 		_stand(terrain, l, str(spec["lodge"]), 0.0)
@@ -219,3 +221,57 @@ static func _lodge() -> Node3D:
 	# Brush and dry sticks where the fire was.
 	n.add_child(Props.cylinder(1.1, 0.06, Color(0.16, 0.14, 0.12), Vector3(0, 0.03, 0)))
 	return n
+
+
+static func _canoe_yard(terrain: Terrain, at: String) -> Node3D:
+	## Canoe Camp, October 1805: five pines down, and a fire kept along the top
+	## of each, the way the Nez Perce showed them, to save tired men and small axes.
+	var yard := Node3D.new()
+	yard.name = "CanoeYard"
+	var p: Vector3 = terrain.points[at]
+	var down := terrain.downriver(p.x, p.z)
+	var back := Vector3(-down.z, 0, down.x)
+	if terrain.river_distance(p.x + back.x * 5.0, p.z + back.z * 5.0) < terrain.river_distance(p.x, p.z):
+		back = -back
+	for i in 5:
+		var q := p + back * (i - 2) * 3.4 + down * (1.6 if i % 2 else -1.6)
+		var log := Node3D.new()
+		log.position = terrain.on_ground(q.x, q.z)
+		log.rotation.y = atan2(down.z, -down.x)
+		if i < 2:   # done, and turned right side up
+			log.add_child(Boats.hull_mesh(9.4, 1.0, 0.58, ROUND.darkened(0.12), ROUND.darkened(0.3), Color(0.13, 0.10, 0.08)))
+			for x in [-3.0, 3.0]:
+				log.add_child(Props.cylinder(0.12, 0.3, BARK, Vector3(x, 0.0, 0)))
+		else:
+			var trunk := Props.cylinder(0.46, 9.6, BARK if i == 4 else ROUND.darkened(0.15), Vector3(0, 0.42, 0), 0.38)
+			trunk.rotation.z = PI / 2.0
+			log.add_child(trunk)
+			for x in [-4.81, 4.81]:
+				var end := Props.cylinder(0.37, 0.02, ROUND.lightened(0.1), Vector3(x, 0.42, 0))
+				end.rotation.z = PI / 2.0
+				log.add_child(end)
+			if i < 4:
+				log.add_child(Props.box(Vector3(7.6, 0.10, 0.50), Color(0.05, 0.045, 0.04), Vector3(0, 0.82, 0)))
+				for k in 16:
+					var coal := Props.sphere(0.09, Color(0.08, 0.05, 0.04), Vector3(-3.5 + k * 0.47, 0.88, 0.14 * sin(k * 2.3)), Vector3(1.4, 0.6, 1))
+					if k % 2 == 0:
+						coal.material_override = Props.mat(Color(0.95, 0.34, 0.08), 0.9, 1.6)
+					log.add_child(coal)
+				var smoke := Props.hearth_smoke(1.0)
+				smoke.position = Vector3(0, 0.9, 0)
+				log.add_child(smoke)
+		_solid(log, Vector3(9.2, 0.9, 1.0))
+		yard.add_child(log)
+	for i in 4:   # where they stood
+		var q := p + back * (11.0 + 2.5 * (i % 2)) + down * (i * 5.0 - 8.0)
+		var g := terrain.on_ground(q.x, q.z)
+		yard.add_child(Props.cylinder(0.48, 0.7, BARK, g + Vector3(0, 0.25, 0), 0.43))
+		yard.add_child(Props.cylinder(0.42, 0.02, ROUND, g + Vector3(0, 0.61, 0)))
+	var chips := RandomNumberGenerator.new()
+	chips.seed = 5
+	for i in 70:
+		var q := p + back * chips.randf_range(-9.0, 9.0) + down * chips.randf_range(-7.0, 7.0)
+		var c := Props.box(Vector3(0.16, 0.02, 0.09), ROUND.lightened(chips.randf() * 0.25), terrain.on_ground(q.x, q.z) + Vector3(0, 0.02, 0))
+		c.rotation.y = chips.randf() * TAU
+		yard.add_child(c)
+	return yard

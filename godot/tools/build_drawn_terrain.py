@@ -19,6 +19,23 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # Weippe Prairie, high and level and ringed with pines, with the Clearwater
+    # brought up under it: three thousand feet down in fact, a slope here. The
+    # creek that drains the camas ground runs down to the canoe camp.
+    "weippe": {
+        "seed": 2009,
+        "river": [(-40, 760), (110, 790), (280, 770), (440, 800), (600, 775), (760, 810), (920, 790), (1080, 830)],
+        "landing": (560.0, 705.0),
+        "islands": [(330.0, -4.0, 80.0, 13.0, 0.3)],
+        "upland": 17.0,
+        "rise_at": (640.0, 480.0),
+        "hills": [(90.0, 120.0, 110.0, 90.0, 30.0), (330.0, 30.0, 140.0, 60.0, 26.0), (640.0, 20.0, 150.0, 60.0, 34.0),
+                  (930.0, 130.0, 110.0, 110.0, 32.0), (970.0, 420.0, 70.0, 100.0, 22.0), (50.0, 430.0, 60.0, 90.0, 18.0)],
+        "far_bank": 38.0,
+        "creek": [(700, 790), (690, 720), (715, 640), (690, 560), (660, 480), (690, 400), (650, 320), (610, 250)],
+        "creek_half": 2.6,
+        "provenance": "Drawn by hand from the journals of September and October 1805; to be replaced by USGS 3DEP.",
+    },
     # The forks of the Jefferson (now under Clark Canyon reservoir) in a wide
     # level valley with hardly a tree, a small stream coming down from the west,
     # and the dividing ridge closed in from thirty miles to a walk.

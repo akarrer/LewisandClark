@@ -1,0 +1,225 @@
+{
+ "id": "the_warriors_come_home",
+ "title": "The great chief comes home",
+ "note": "The villages had told Clark that the great chief would be back from war in fifteen or eighteen days: between the 5th and the 8th of October. He did not come before the Corps had gone. Invented: what it might have been to be still there, and in the wrong, when he did.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-10-05",
+  "after_hour": 15,
+  "requires": {
+   "standing_below": [
+    "nez_perce",
+    -9
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "cast": [
+  {
+   "id": "nimiipuu",
+   "name": "Broken Arm",
+   "outfit": "nimiipuu",
+   "hat": false,
+   "count": 12
+  }
+ ],
+ "stage": {
+  "from": "slope_road",
+  "to": "yard_edge",
+  "radius": 13.0,
+  "prompt": "Go up to meet him"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "dust",
+ "nodes": {
+  "dust": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Horses, sir, coming down off the prairie. That's not boys."
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "That is the great chief. He has been home. They have told him everything. He rode here without eating."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go up and meet him, without a rifle",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      }
+     ],
+     "next": "meet"
+    },
+    {
+     "label": "Put the men behind the logs",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "meet"
+    }
+   ]
+  },
+  "meet": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Broken Arm",
+     "text": "I went to war, and it was my own house that I should have been watching."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give back everything, and the same again beside it",
+     "when": {
+      "flag": "robbed_weippe"
+     },
+     "cost": [
+      [
+       "knives",
+       12
+      ],
+      [
+       "blue_beads",
+       3
+      ],
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "horses": -5
+      },
+      {
+       "standing": [
+        "nez_perce",
+        16
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "flag": "she_spoke"
+        },
+        "add": 0.2,
+        "why": "an old woman spoke for you"
+       }
+      ]
+     },
+     "pass": "weighs",
+     "fail": "leaves"
+    },
+    {
+     "label": "Say what you did, and do not say why",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "flag": "she_spoke"
+        },
+        "add": 0.2,
+        "why": "an old woman spoke for you"
+       },
+       {
+        "when": {
+         "flag": "robbed_weippe"
+        },
+        "add": -0.25,
+        "why": "you robbed them"
+       }
+      ]
+     },
+     "pass": "weighs",
+     "fail": "leaves"
+    },
+    {
+     "label": "Tell him how many rifles you have",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "leaves"
+    }
+   ]
+  },
+  "weighs": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      10
+     ]
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "The great chief has come and gone. I would rather have fought him than been looked at so."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Broken Arm",
+     "text": "There was a woman here who knew your people. She said that some of you were good. She did not say all."
+    },
+    {
+     "speaker": "Broken Arm",
+     "text": "Finish your boats."
+    }
+   ],
+   "end": true
+  },
+  "leaves": {
+   "effects": [
+    {
+     "hearten": -8
+    },
+    {
+     "flag": "no_horses_kept"
+    },
+    {
+     "journal": "The chief will keep no horses for us. We have still to come back this way."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Broken Arm",
+     "text": "Your horses are in my country. So is the road home. Think about that, when you are at the ocean."
+    }
+   ],
+   "end": true
+  }
+ }
+}

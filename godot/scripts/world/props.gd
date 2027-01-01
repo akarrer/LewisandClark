@@ -180,6 +180,24 @@ static func village_smoke() -> GPUParticles3D:
 	return p
 
 
+static func hearth_smoke(size := 1.0) -> GPUParticles3D:
+	## A small fire seen from close by: a thin thread that leans off and is gone
+	## in a few yards. (Scaling village_smoke's node does not shrink its puffs.)
+	var p := village_smoke()
+	p.amount = 22
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.visibility_aabb = AABB(Vector3(-4, 0, -4), Vector3(16, 14, 12))
+	var sp := p.process_material as ParticleProcessMaterial
+	sp.emission_sphere_radius = 0.12 * size
+	sp.initial_velocity_min = 0.9
+	sp.initial_velocity_max = 1.3
+	sp.gravity = Vector3(0.14, 0.03, 0.05)
+	sp.scale_min = 0.5 * size
+	sp.scale_max = 0.9 * size
+	return p
+
+
 static func smoke_column() -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = 90

@@ -20,12 +20,18 @@ static func add(f: CorpsFigure, skeleton: Skeleton3D) -> void:
 		tippet.name = "Tippet"
 		tippet.mesh = _kept("tippet", _tippet)
 		f._hang(skeleton, "DEF-spine.003", Transform3D.IDENTITY, tippet)
+	for what in ["otter", "beads"]:
+		if f._outfit().get(what, false):
+			var worn := MeshInstance3D.new()
+			worn.name = what.capitalize()
+			worn.mesh = _kept(what, _otter if what == "otter" else _bead_strings)
+			f._hang(skeleton, "DEF-spine.003", Transform3D.IDENTITY, worn)
 	if f._outfit().get("shield", false):
 		var shield := MeshInstance3D.new()
 		shield.name = "Shield"
 		shield.mesh = _kept("shield", _shield)
 		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.2), Vector3(-0.02, 1.20, -0.215)), shield)
-	elif f.nation() in ["yankton", "teton", "shoshone"] and not f._armed() and not f.woman():
+	elif f.nation() in ["yankton", "teton", "shoshone", "nimiipuu"] and not f._armed() and not f.woman():
 		var bow := MeshInstance3D.new()
 		bow.name = "Bow"
 		bow.mesh = _kept("bow", _bow)
@@ -65,7 +71,7 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 		head.add_child(cut)
 		_feathers(f, head)
 		return
-	if f.woman() or (f.nation() == "shoshone" and absi(hash(f.key + "queues")) % 2 == 0):
+	if f.woman() or f.nation() == "nimiipuu" or (f.nation() == "shoshone" and absi(hash(f.key + "queues")) % 2 == 0):
 		# Two plaits, one behind each ear, brought forward over the shoulder.
 		for side in [-1.0, 1.0]:
 			var braid := MeshInstance3D.new()
@@ -73,6 +79,8 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 			braid.mesh = _kept("braid%d%s" % [int(side), grey], _braid.bind(side, grey))
 			head.add_child(braid)
 			f.gait.loose.append({"node": braid, "bone": -1, "at": Transform3D.IDENTITY, "pivot": Vector3(side * 0.085, 0.07, -0.03), "ease": 2.2})
+		if f.nation() == "nimiipuu":
+			_feathers(f, head)
 		return
 	var long := MeshInstance3D.new()
 	long.name = "LongHair"
@@ -445,3 +453,37 @@ static func _bow() -> ArrayMesh:
 		_quad(st, Vector3(x - 0.002, 0.10, z), Vector3(x + 0.002, 0.10, z), Vector3(x + 0.002, 0.33, z), Vector3(x - 0.002, 0.33, z), wood)
 		_quad(st, Vector3(x - 0.009, 0.27, z), Vector3(x + 0.009, 0.27, z), Vector3(x + 0.009, 0.325, z), Vector3(x - 0.009, 0.325, z), Color(0.82, 0.78, 0.70) if i % 2 else Color(0.24, 0.18, 0.14))
 	return _done(st)
+
+
+static func _otter() -> ArrayMesh:
+	## A strip of otter round the neck, its ends hanging, with mother-of-pearl sewn down it.
+	var st := _start()
+	const N := 30
+	var fur := Color(0.20, 0.13, 0.09)
+	var collar: Array = []
+	for i in N + 1:
+		var a := TAU * i / N
+		var front := 0.5 + 0.5 * cos(a)
+		collar.append([sin(a) * lerpf(0.090, 0.112, front), lerpf(1.512, 1.448, front), -0.006 + cos(a) * (0.112 if cos(a) > 0.0 else 0.098), 0.019])
+	_tube(st, collar, fur, fur)
+	for side in [-1.0, 1.0]:
+		_tube(st, [[side * 0.030, 1.450, 0.110, 0.018], [side * 0.042, 1.36, 0.150, 0.020], [side * 0.050, 1.24, 0.158, 0.018], [side * 0.050, 1.17, 0.156, 0.006]], fur, fur)
+		for i in 3:
+			var y := 1.38 - i * 0.065
+			_tube(st, [[side * 0.046, y, 0.158, 0.0], [side * 0.046, y, 0.166, 0.019], [side * 0.046, y, 0.176, 0.016], [side * 0.046, y, 0.179, 0.0]], Color(0.90, 0.89, 0.86), Color(0.86, 0.90, 0.90))
+	return _done(st, 0.6)
+
+
+static func _bead_strings() -> ArrayMesh:
+	## Strings of blue and white beads round the neck and lying on the breast.
+	var st := _start()
+	for ring in 3:
+		var drop := 0.035 * ring
+		const N := 44
+		for i in N:
+			var a := TAU * i / N
+			var front := 0.5 + 0.5 * cos(a)
+			var at := Vector3(sin(a) * lerpf(0.082, 0.098 + drop * 0.5, front), lerpf(1.510, 1.445 - drop, front), -0.006 + cos(a) * ((0.116 + drop * 0.45) if cos(a) > 0.0 else 0.094))
+			var c := Color(0.20, 0.36, 0.62) if (i + ring) % 4 else Color(0.92, 0.91, 0.87)
+			_tube(st, [[at.x, at.y - 0.006, at.z, 0.0], [at.x, at.y, at.z, 0.0065], [at.x, at.y + 0.006, at.z, 0.0]], c, c)
+	return _done(st, 0.35)

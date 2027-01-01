@@ -102,7 +102,7 @@ func test_every_scenario_can_be_played_to_an_end():
 		var s := Scenario.load_scenario(id)
 		for run in 40:
 			var w := _world(str(s.def["when"].get("region", "council_bluff")))
-			for nation in ["oto_missouria", "yankton", "teton", "mandan_hidatsa"]:
+			for nation in ["oto_missouria", "yankton", "teton", "mandan_hidatsa", "shoshone", "nez_perce"]:
 				w["state"].standing[nation] = rng.randi_range(-90, 60)
 			if rng.randf() < 0.5:
 				w["corps"].man("la_liberte")["status"] = "missing"
@@ -134,6 +134,10 @@ func _world(region: String) -> Dictionary:
 	elif region == "bad_river":
 		state.set_date("1804-09-25")
 		corps.man("floyd")["status"] = "dead"
+	elif region == "weippe":
+		state.set_date("1805-09-28")
+		corps.man("floyd")["status"] = "dead"
+		corps.horses = 27
 	elif region == "camp_fortunate":
 		state.set_date("1805-08-18")
 		corps.man("floyd")["status"] = "dead"

@@ -1,0 +1,413 @@
+{
+  "id": "weippe",
+  "name": "Weippe Prairie",
+  "note": "20 September to 7 October 1805. The camas ground of the Nez Perce, and Canoe Camp on the Clearwater, which was a hard day's ride below it and is brought in to a walk (docs/research/weippe-september-1805.md).",
+  "terrain": "res://data/terrain/weippe",
+  "facing": 28,
+  "arrive": "1805-09-20",
+  "arrival": "Level ground. Grass, and smoke, and people. I had begun to think that the mountains went on to the sea.",
+  "leg": {
+    "note": "Fort Clatsop is not built yet. Give this a 'to', 'arrive' and 'days' when it is.",
+    "says": "Down the Clearwater, the Snake and the Columbia, October 1805. The water tastes of salt."
+  },
+  "points": [
+    {
+      "name": "start",
+      "note": "Where the trail comes out of the trees.",
+      "rule": "flat_upland",
+      "rect": [
+        800,
+        330,
+        60,
+        70
+      ],
+      "above_flood": 3.0
+    },
+    {
+      "name": "trail_mouth",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -30.0,
+      "along_bank": 26.0
+    },
+    {
+      "name": "boys_grass",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 20.0,
+      "along_bank": -62.0
+    },
+    {
+      "name": "boys_from",
+      "rule": "offset_from",
+      "of": "boys_grass",
+      "toward_water": -16.0,
+      "along_bank": -24.0
+    },
+    {
+      "name": "village",
+      "note": "Of the two villages, this is one.",
+      "rule": "flat_upland",
+      "rect": [
+        400,
+        270,
+        90,
+        60
+      ],
+      "above_flood": 3.0
+    },
+    {
+      "name": "village_edge",
+      "note": "Where a visitor is met.",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 54.0
+    },
+    {
+      "name": "village_approach",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 24.0,
+      "along_bank": 16.0
+    },
+    {
+      "name": "ovens",
+      "note": "Camas, baking in the ground.",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 34.0,
+      "along_bank": 52.0
+    },
+    {
+      "name": "horse_herd",
+      "rule": "flat_upland",
+      "rect": [
+        270,
+        400,
+        80,
+        60
+      ],
+      "above_flood": 3.0
+    },
+    {
+      "name": "slope_road",
+      "rule": "flat_upland",
+      "rect": [
+        540,
+        560,
+        60,
+        40
+      ],
+      "above_flood": 2.0
+    },
+    {
+      "name": "canoe_yard",
+      "note": "Five pines, and a fire on each.",
+      "rule": "bank_stand",
+      "rect": [
+        530,
+        655,
+        60,
+        40
+      ],
+      "from_water": 72.0
+    },
+    {
+      "name": "camp",
+      "rule": "offset_from",
+      "of": "canoe_yard",
+      "toward_water": -24.0,
+      "along_bank": -22.0
+    },
+    {
+      "name": "yard_edge",
+      "rule": "offset_from",
+      "of": "canoe_yard",
+      "toward_water": -20.0,
+      "along_bank": 18.0
+    },
+    {
+      "name": "river_edge",
+      "rule": "offset_from",
+      "of": "canoe_yard",
+      "toward_water": 22.0
+    },
+    {
+      "name": "fishing_camp",
+      "note": "A fire, and someone out on the stones.",
+      "rule": "bank_stand",
+      "rect": [
+        300,
+        650,
+        70,
+        60
+      ],
+      "from_water": 58.0
+    },
+    {
+      "name": "cache_ground",
+      "note": "By a bend, below the camp.",
+      "rule": "bank_stand",
+      "rect": [
+        820,
+        690,
+        60,
+        40
+      ],
+      "from_water": 74.0
+    }
+  ],
+  "features": {
+    "camp": true,
+    "portage": {
+      "canoe_yard": "canoe_yard"
+    },
+    "lodges": {
+      "at": "village",
+      "count": 15,
+      "radius": 44.0,
+      "mats": true,
+      "ovens": 7,
+      "note": "About thirty double tents in two villages."
+    }
+  },
+  "wildlife": {
+    "note": "Hardly any game: the hunters got two deer in a week. Horses.",
+    "seed": 1804,
+    "herds": [
+      {
+        "kind": "horse",
+        "groups": 3,
+        "size": [
+          6,
+          9
+        ],
+        "at": "horse_herd"
+      },
+      {
+        "kind": "deer",
+        "groups": 1,
+        "size": [
+          2,
+          2
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 3
+    },
+    "waders": {
+      "count": 4
+    },
+    "soarers": {
+      "over": "village",
+      "vultures": 1,
+      "hawks": 1
+    },
+    "river": {
+      "fish_rise_every": 1.2,
+      "drift_logs": 1
+    }
+  },
+  "foliage": {
+    "note": "Pines, and an opening in them.",
+    "seed": 1804,
+    "stands": {
+      "cottonwoods": {
+        "canopy": 0,
+        "tries": 25,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "sandbar": {
+        "thickets": 9000,
+        "margin": 26000,
+        "tufts": [
+          "grass_wispy_1",
+          "grass_wispy_2",
+          "tall_grass_1"
+        ],
+        "stones": [
+          "pebble_round_1",
+          "pebble_round_2",
+          "pebble_round_3",
+          "pebble_round_4",
+          "rock_path_round_small_1",
+          "rock_path_round_small_2"
+        ]
+      },
+      "far_country": {
+        "tries": 16000,
+        "pines": true
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 9000
+      },
+      "bushes": {
+        "tries": 420,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 1200,
+        "note": "Off the hills.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 30000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      },
+      "flowers": {
+        "tries": 1400,
+        "variants": [
+          "flower_group_1",
+          "flower_single_1",
+          "clover_1"
+        ]
+      },
+      "pines": {
+        "tries": 9000,
+        "variants": [
+          "pine_2"
+        ],
+        "open": [
+          [
+            440,
+            350,
+            330,
+            175
+          ],
+          [
+            760,
+            370,
+            110,
+            80
+          ],
+          [
+            520,
+            690,
+            170,
+            45
+          ],
+          [
+            844,
+            435,
+            30,
+            30
+          ]
+        ],
+        "note": "pine_1 and pine_3 carry great low limbs that fill the view."
+      }
+    }
+  },
+  "clear": [
+    {
+      "at": "camp",
+      "radius": 15.0
+    },
+    {
+      "at": "village",
+      "radius": 54.0
+    },
+    {
+      "at": "canoe_yard",
+      "radius": 17.0
+    },
+    {
+      "at": "ovens",
+      "radius": 14.0
+    },
+    {
+      "at": "yard_edge",
+      "radius": 9.0
+    },
+    {
+      "at": "start",
+      "radius": 14.0
+    },
+    {
+      "at": "fishing_camp",
+      "radius": 9.0
+    },
+    {
+      "at": "trail_mouth",
+      "radius": 8.0
+    }
+  ],
+  "stay": "among the Nez Perce",
+  "mountains": 300.0,
+  "alone": {
+    "horses": 29,
+    "flags": [
+      "toby_guides"
+    ]
+  },
+  "road": {
+    "note": "Eleven days over the Bitterroots. The stores were cached at Camp Fortunate or eaten.",
+    "keep": {
+      "flour": 0.3,
+      "salt_pork": 0.0,
+      "corn_hominy": 0.2,
+      "biscuit": 0.0,
+      "fresh_meat": 0.0,
+      "lard": 1.0,
+      "portable_soup": 20,
+      "whiskey": 0.0,
+      "wine": 0.0
+    },
+    "fatigue": 34,
+    "health": 16,
+    "morale": 14,
+    "colts_eaten": 3,
+    "with": {
+      "toby_guides": 0.8,
+      "no_guide": 1.35,
+      "over_on_foot": 1.4
+    },
+    "journal": [
+      "Snow all day on the mountain. I have been wet and as cold in every part as I ever was in my life.",
+      "Killed a colt, and ate it, and were very glad of it. There is nothing left but soup out of a canister."
+    ]
+  }
+}

@@ -27,3 +27,4 @@ Done: the suite passes, and a `--brisk` run with `--region=<id>` has been looked
 - `"herds": [{"kind": "bear", "at": "place", ...}]` keeps animals about a named place.
 - `--points` lists where every place and bear stands; the last number in `--look` is the hour.
 - `"mountains": 330` raises ranges beyond the playable ground, pined, bare and snowed by height. `"lodges": {"brush": true}` builds brush huts with a horse staked at every other door. Herd kind `horse` does not run from people.
+- `"stands": {"pines": {"tries", "variants", "open": [[x, z, half width, half depth]]}}` grows forest round openings, with solid trunks; `"far_country": {"pines": true}` carries it to the horizon. `"lodges": {"mats": true, "ovens": n}` builds mat lodges. Small fires near the player use `Props.hearth_smoke`, never a scaled `village_smoke`.

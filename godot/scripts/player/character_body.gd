@@ -46,13 +46,15 @@ const OUTFITS := {
 	"teton": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.57, 0.39, 0.28)},
 	"mandan": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.63, 0.45, 0.33)},
 	"shoshone": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.60, 0.43, 0.31)},
+	"nimiipuu": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.62, 0.44, 0.32)},
 	# Hired at the fort in November 1804: a trader of the Hidatsa towns, in a blanket coat.
 	"charbonneau": {"cut": "capote", "queue": false, "hair": Color(0.25, 0.20, 0.16), "coat": Color(0.62, 0.56, 0.45), "facing": Color(0.17, 0.20, 0.30), "waistcoat": null, "breeches": Color(0.46, 0.37, 0.25), "legs": Color(0.42, 0.33, 0.22), "skin": Color(0.74, 0.54, 0.41)},
 }
 
 
 ## The Nations whose dress is known here: a key "<nation>_<n>" is a man of one.
-const NATIONS := ["oto", "yankton", "teton", "mandan", "shoshone"]
+## The Nez Perce go by their own name for themselves.
+const NATIONS := ["oto", "yankton", "teton", "mandan", "shoshone", "nimiipuu"]
 
 ## Winter: the men in blanket coats, caps and mittens (main.gd, from the Region's snow).
 static var winter := false
@@ -110,7 +112,7 @@ func _nation_dress() -> Dictionary:
 		d["polecat"] = not d["soldier"] and absi(hash(key + "polecat")) % 3 == 0
 		if d["soldier"]:
 			d["cut"] = "clout"
-	if winter and not of in ["mandan", "shoshone"]:
+	if winter and not of in ["mandan", "shoshone", "nimiipuu"]:
 		# Nobody goes bare to the waist in February.
 		d["coat"] = (d["breeches"] as Color).darkened(0.06)
 		d["facing"] = (d["coat"] as Color).darkened(0.15)
@@ -140,6 +142,29 @@ func _nation_dress() -> Dictionary:
 			d["coat"] = Color(0.72, 0.60, 0.43)
 			d["hair"] = Color(0.05, 0.04, 0.04)
 			d["skin"] = Color(0.66, 0.47, 0.35)
+	if of == "nimiipuu":
+		# "Dressy in their way": robes of white buffalo or elk skin sewn with white
+		# beads, otter and mother-of-pearl at the neck, the hair in two parcels
+		# forward over the shoulders, paint of white, green and light blue. The
+		# skin shirt was for winter, and it was a cold September.
+		var hide: Color = _of("tan", [Color(0.74, 0.66, 0.51), Color(0.68, 0.57, 0.40), Color(0.79, 0.73, 0.60)])
+		d["coat"] = hide
+		d["facing"] = hide.darkened(0.12)
+		d["breeches"] = hide.darkened(0.08)
+		d["legs"] = hide.darkened(0.14)
+		d["cut"] = ["robe", "robe", "skins_robe", "skins", "skins"][absi(hash("robe" + key)) % 5]
+		d["robe"] = _of("robe colour", [Color(0.90, 0.86, 0.77), Color(0.85, 0.79, 0.67), Color(0.80, 0.71, 0.55)])
+		d["paint"] = _of("paint", [0, 0, 1, 1])
+		d["paint colour"] = _of("paint colour", [Color(0.86, 0.85, 0.80), Color(0.24, 0.42, 0.27), Color(0.45, 0.64, 0.74)])
+		d["feathers"] = absi(hash("feathers" + key)) % 3
+		d["otter"] = absi(hash("otter" + key)) % 3 > 0
+		d["claws"] = false
+		if woman():
+			d["cut"] = "dress"
+			d["paint"] = 0
+			d["feathers"] = 0
+			d["otter"] = false
+			d["beads"] = true
 	if of == "shoshone":
 		# A quilled shirt halfway down the thigh, long leggings, a robe with the
 		# hair on, and for some the ermine tippet that Lewis thought the most
@@ -268,7 +293,7 @@ func _armed() -> bool:
 		return false
 	# The Oto came in firing a salute. Of the Yankton Clark saw "some few" guns.
 	var of := nation()
-	if of in ["mandan", "shoshone"]:   # three guns among sixty of them
+	if of in ["mandan", "shoshone", "nimiipuu"]:   # three guns among sixty of the Shoshone
 		return false
 	return of == "" or absi(hash(key)) % (3 if of == "oto" else 7) == 0 and of != "teton"
 
@@ -304,7 +329,7 @@ func _outfit_material() -> ShaderMaterial:
 	m.set_shader_parameter("has_kit", 1.0 if kit else 0.0)
 	m.set_shader_parameter("has_cuffs", 1.0 if kit else 0.0)
 	m.set_shader_parameter("mittens", 1.0 if winter and nation() == "" else 0.0)
-	m.set_shader_parameter("quilled", 1.0 if nation() in ["mandan", "shoshone"] else 0.0)
+	m.set_shader_parameter("quilled", 1.0 if nation() in ["mandan", "shoshone", "nimiipuu"] else 0.0)
 	m.set_shader_parameter("linen", 0.0 if stock == null else 1.0)
 	var cut: Dictionary = Clothes.CUTS.get(_cut(), Clothes.CUTS["frock"])
 	m.set_shader_parameter("hem", float(cut["hem"]))
@@ -431,7 +456,9 @@ func _add_head(skeleton: Skeleton3D) -> void:
 	on.add_child(head)
 	_face = head.material_override
 	_face.set_shader_parameter("painted", float(_outfit().get("paint", 0)))
-	if int(_outfit().get("paint", 0)) == 2:
+	if _outfit().has("paint colour"):
+		_face.set_shader_parameter("paint", _outfit()["paint colour"])
+	elif int(_outfit().get("paint", 0)) == 2:
 		_face.set_shader_parameter("paint", Color(0.88, 0.86, 0.80))
 	elif int(_outfit().get("paint", 0)) == 3:
 		_face.set_shader_parameter("painted", 1.0)

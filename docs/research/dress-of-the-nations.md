@@ -73,6 +73,14 @@ From the 1814 edition, pp. 424 to 432 (Gutenberg 16565), and lewis-clark.org's p
 - Shields of bull's hide, two feet and a half across, painted and feathered; short bows backed with sinew, in otter quivers. Three guns among sixty men.
 - No beards: this now holds for the men of every Nation in the game. Some had been given beards by chance.
 
+## Nez Perce (September and October 1805)
+
+From Clark's entry for 10 October 1805 (lewisandclarkresearch.org) and lewis-clark.org's page for 13 May 1806. In the code they go by their own name, `nimiipuu`.
+
+- Men: robes of white buffalo or dressed elk skin, sewn with beads, mostly white; a piece of otter about the neck, with mother-of-pearl; the hair in two parcels hanging forward; feathers; paint of white, green and light blue. In winter a skin shirt, long leggings and painted moccasins; worn by some here. Beards plucked.
+- Women: a shirt of bighorn or goat skin to the ankles, with a girdle; brass, beads, shells and bone on it; nothing on the head that autumn. Plaits are from May 1806.
+- Not made yet: the single shell in the nose, the beads on the robes, the grass collar, the basket cap of 1806, and a dress quite to the ankle.
+
 ## Not done yet
 
 Porcupine quillwork: the journals name it but describe no design, and one should not be made up. Musicians and their shields. Women and children. A chief in the coat and hat the captains gave him.

@@ -1,0 +1,135 @@
+{
+ "id": "days_at_canoe_camp",
+ "title": "The days go by",
+ "note": "The Corps was among the Nez Perce from 20 September to 7 October 1805, sick for most of it. This passes some of it: each day is lived, eaten and hunted behind the curtain, up to the next thing that happened.",
+ "errand": {
+  "at": "camp",
+  "label": "Let some days go by",
+  "offset": [
+   8,
+   2
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "after_hour": 6,
+  "requires": {
+   "before_date": "1805-10-07"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-oct-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "What's tomorrow, Captain?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until the others come down off the mountain",
+     "when": {
+      "before_date": "1805-09-22"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-09-22"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until we sit down with Twisted Hair",
+     "when": {
+      "from_date": "1805-09-22",
+      "before_date": "1805-09-23"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-09-23"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until we start for the river",
+     "when": {
+      "from_date": "1805-09-23",
+      "before_date": "1805-09-24"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-09-24"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the trees are down",
+     "when": {
+      "from_date": "1805-09-24",
+      "before_date": "1805-09-27"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-09-27"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until more of them can stand",
+     "when": {
+      "from_date": "1805-09-27",
+      "before_date": "1805-10-05"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-10-05"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the canoes are in the water",
+     "when": {
+      "from_date": "1805-10-05"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-10-07"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Not yet",
+     "next": "stay"
+    }
+   ]
+  },
+  "on": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  },
+  "stay": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  }
+ }
+}

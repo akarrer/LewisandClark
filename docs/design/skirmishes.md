@@ -27,6 +27,7 @@ Watch one: `-- --autopilot --brisk --scenario=empty_awning --standing=oto_missou
 - `teton_cable`, 25 or 28 September at Bad River, over the boat cable, or if the Teton have closed the river. The hardest: fifteen of them, and they stand longer.
 - `sled_horses`, from 14 February 1805 at Fort Mandan, if the Corps goes after the stolen horses and fires. Fourteen of them in the edge of the timber. In history Lewis never came up with them.
 - `lemhi_forks`, 16 August 1805, if the captain lays hands on Cameahwait and then gives the order. Invented, and the worst thing that can be done in the game: no horses follow, and the Corps goes over on foot.
+- `camas_ground`, 24 September 1805, if the captains search the lodges for a stolen knife and go on to rob them. Invented. Their warriors are away: it is old men and boys, and the game says so before the choice.
 
 ## Not yet
 

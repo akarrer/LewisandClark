@@ -1,0 +1,139 @@
+{
+ "id": "saddles_by_night",
+ "title": "Buried by the river",
+ "note": "6 October 1805. The saddles went into a hole near a bend of the river half a mile below the camp, at night, with a canister of powder and a bag of balls.",
+ "errand": {
+  "at": "cache_ground",
+  "label": "Bury the saddles",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-10-04",
+   18
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/6-oct-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "dig",
+ "nodes": {
+  "dig": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Saddles, sir, and a canister of powder, and balls. In the dark, same as always."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bury them, and tell nobody",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        8
+       ]
+      },
+      {
+       "flag": "saddles_buried"
+      }
+     ],
+     "check": {
+      "base": 0.8,
+      "mods": []
+     },
+     "pass": "done",
+     "fail": "wet"
+    },
+    {
+     "label": "Bury them high up, where the spring flood will not come",
+     "note": "A long carry, for sick men.",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        16
+       ]
+      },
+      {
+       "flag": "saddles_buried"
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Give them to Twisted Hair to keep",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        8
+       ]
+      },
+      {
+       "flag": "saddles_kept"
+      }
+     ],
+     "next": "gave"
+    }
+   ]
+  },
+  "done": {
+   "effects": [
+    {
+     "journal": "Had all our saddles collected, a hole dug, and in the night buried them, with a canister of powder and a bag of balls, near a bend of the river."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "That's the fourth hole we've dug across this country. I hope one of you is writing down where they are."
+    }
+   ],
+   "end": true
+  },
+  "wet": {
+   "effects": [
+    {
+     "flag": "saddles_wet"
+    },
+    {
+     "journal": "Buried the saddles. The ground was damper than I like."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "There's water coming in at the bottom, sir. It's the one place. I'd not like to dig another."
+    }
+   ],
+   "end": true
+  },
+  "gave": {
+   "effects": [
+    {
+     "journal": "The chief has our saddles in his keeping, and was polite about them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "These are very bad saddles. I will look after them as if they were good."
+    }
+   ],
+   "end": true
+  }
+ }
+}

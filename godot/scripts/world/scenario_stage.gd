@@ -32,6 +32,7 @@ static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> S
 			if key.get_slice("_", 0) in CorpsFigure.NATIONS:
 				key = "%s_%d" % [key, n]
 			w.setup(key, str(part["name"]), Color(0.45, 0.36, 0.25), bool(part.get("hat", false)))
+			w.scale = Vector3.ONE * float(part.get("size", 1.0))   # a boy
 			# A loose file coming in, then a loose knot standing, not a column.
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(scenario.id) + n

@@ -1,0 +1,155 @@
+{
+ "id": "the_ovens",
+ "title": "Three days in the ground",
+ "note": "September 1805. Quamash was dug all over the prairie and lay in heaps. The women laid the roots on grass over hot stones in a pit, covered them with grass and earth, kept a fire on top, and took them out black and sweet. The plant has a blue flower; the next June Lewis took a field of it for a lake.",
+ "errand": {
+  "at": "ovens",
+  "label": "Look at the smoking mounds",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-21",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-sep-1805/",
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "pit",
+ "nodes": {
+  "pit": {
+   "lines": [
+    {
+     "speaker": "Woman",
+     "text": "You are standing on my dinner."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Get off it, and ask how it is done",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      },
+      {
+       "flag": "learned_camas"
+      }
+     ],
+     "next": "how"
+    },
+    {
+     "label": "Offer to dig",
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        6
+       ]
+      },
+      {
+       "standing": [
+        "nez_perce",
+        9
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "dig"
+    },
+    {
+     "label": "Trade for a bag of it",
+     "cost": [
+      [
+       "blue_beads",
+       0.5
+      ],
+      [
+       "needles_thread",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        45
+       ]
+      },
+      {
+       "standing": [
+        "nez_perce",
+        3
+       ]
+      }
+     ],
+     "next": "bag"
+    }
+   ]
+  },
+  "how": {
+   "effects": [
+    {
+     "discovery": [
+      "quamash",
+      "Found: a root like an onion, sweet when baked three days in the ground, which feeds this whole nation, and another very like it that kills."
+     ]
+    },
+    {
+     "journal": "They bake it in a pit on heated stones. It is sweet, and agreeable, and I am told not to have any more for a week."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Woman",
+     "text": "Stones. Fire. Grass. Roots, grass, earth. Then you go away for three days and think about something else. That one is white. You do not eat a white one. Ever."
+    }
+   ],
+   "end": true
+  },
+  "dig": {
+   "effects": [
+    {
+     "journal": "Sergeant Ordway dug roots all morning with the women, and was given a stick of his own."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "That's my third, Captain. She's done thirty."
+    },
+    {
+     "speaker": "Woman",
+     "text": "He is slow, but he does not stop. I have sons who are not as good."
+    }
+   ],
+   "end": true
+  },
+  "bag": {
+   "lines": [
+    {
+     "speaker": "Woman",
+     "text": "That is enough for ten people. Or for one of yours."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "id": "a_brand_and_a_knife",
+ "title": "Thirty-eight horses",
+ "note": "5 October 1805. They collected thirty-eight horses, cropped their forelocks, and branded them on the near fore shoulder with a stirrup iron. Twisted Hair's two brothers and his son promised to look after them until the Corps came back, and had a knife each. Most of them were there in the spring.",
+ "errand": {
+  "at": "horse_herd",
+  "label": "See about the horses",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-30",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/5-oct-1805/",
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1805-10-05",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "herd",
+ "nodes": {
+  "herd": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "We can't eat them all, sir, and they can't swim to the Pacific."
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "My brothers will keep them. And my son. He is good with horses. He is not good with anything else."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Brand them, and a knife for each keeper now",
+     "when": {
+      "horses_at_least": 1
+     },
+     "cost": [
+      [
+       "knives",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        8
+       ]
+      },
+      {
+       "flag": "horses_kept"
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "kept"
+    },
+    {
+     "label": "Brand them, and promise two guns when we come back",
+     "when": {
+      "horses_at_least": 1
+     },
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        12
+       ]
+      },
+      {
+       "flag": "horses_kept"
+      },
+      {
+       "flag": "promised_keepers_guns"
+      }
+     ],
+     "next": "kept"
+    },
+    {
+     "label": "Sell them here, for food",
+     "when": {
+      "horses_at_least": 6
+     },
+     "effects": [
+      {
+       "horses": -20
+      },
+      {
+       "give": [
+        "fresh_meat",
+        220
+       ]
+      },
+      {
+       "standing": [
+        "nez_perce",
+        3
+       ]
+      },
+      {
+       "flag": "sold_the_horses"
+      }
+     ],
+     "next": "sold"
+    },
+    {
+     "label": "Turn them loose",
+     "effects": [
+      {
+       "flag": "horses_loose"
+      }
+     ],
+     "next": "loose"
+    }
+   ]
+  },
+  "kept": {
+   "effects": [
+    {
+     "journal": "Had all our horses collected and branded on the near fore shoulder, and delivered them to the two brothers and son of one of the chiefs, who promised to be attentive to them until we should return."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "The mule says he'll go where he likes, and no one's burning anything on him."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Near fore shoulder. Hold him. Hold him!"
+    }
+   ],
+   "end": true
+  },
+  "sold": {
+   "effects": [
+    {
+     "journal": "Sold most of the horses for provisions. It is a long way back from the sea, and I have just spent it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "That's a winter's dried fish, and no way home. I expect we'll think of something."
+    }
+   ],
+   "end": true
+  },
+  "loose": {
+   "effects": [
+    {
+     "journal": "Turned the horses loose on the prairie."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "Then they are mine. I am only joking. I think."
+    }
+   ],
+   "end": true
+  }
+ }
+}

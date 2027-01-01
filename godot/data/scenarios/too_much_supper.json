@@ -1,0 +1,226 @@
+{
+ "id": "too_much_supper",
+ "title": "Eat slowly",
+ "note": "22 September 1805 and the two weeks after. Lewis came in with the rest, starving, and Clark warned them against eating too much. They ate. Dried fish and quamash, after weeks of nothing, laid nearly all of them out. Lewis could hardly sit on a gentle horse; men lay down beside the road. Clark dosed them with Rush's pills, salts, jalap and tartar emetic, which are purges, and cannot have been what was wanted.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-09-22",
+  "after_hour": 17
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://lewis-clark.org/day-by-day/23-sep-1805/",
+  "https://lewis-clark.org/day-by-day/24-sep-1805/",
+  "https://lewis-clark.org/day-by-day/25-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "kettle",
+ "nodes": {
+  "kettle": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "I was sick as a dog, and I only had the one bowl. Go slowly."
+    },
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "Yes, sir. Is there any more of it, sir?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ration it. A cup each, and sit on the kettle",
+     "note": "They will hate you tonight.",
+     "effects": [
+      {
+       "hearten": -5
+      },
+      {
+       "sicken": [
+        "dysentery",
+        3
+       ]
+      },
+      {
+       "flag": "rationed_the_roots"
+      }
+     ],
+     "next": "few"
+    },
+    {
+     "label": "Let them eat. They have earned it",
+     "note": "What happened.",
+     "effects": [
+      {
+       "hearten": 8
+      },
+      {
+       "sicken": [
+        "dysentery",
+        11
+       ]
+      }
+     ],
+     "next": "many"
+    },
+    {
+     "label": "Ask the women how it ought to be eaten",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        5
+       ]
+      },
+      {
+       "sicken": [
+        "dysentery",
+        5
+       ]
+      }
+     ],
+     "next": "asked"
+    }
+   ]
+  },
+  "asked": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They say, a little. With broth. They say that everyone knows that. They say, look, that one is on his third."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take his bowl away",
+     "effects": [
+      {
+       "hearten": -1
+      }
+     ],
+     "next": "few"
+    }
+   ]
+  },
+  "few": {
+   "effects": [
+    {
+     "journal": "The men much reduced, and some unwell from eating roots after so long a fast. I have kept them to a cup."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Three down, sir. Could have been the lot."
+    }
+   ],
+   "end": true
+  },
+  "many": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "I'll never eat another root."
+    },
+    {
+     "speaker": "Clark",
+     "text": "You'll eat one in the morning. There's nothing else. What have we in the chest?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Rush's pills for all of them",
+     "note": "They are a purge. That is all they are.",
+     "cost": [
+      [
+       "rush_pills",
+       6
+      ]
+     ],
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        10
+       ]
+      }
+     ],
+     "next": "pills"
+    },
+    {
+     "label": "Water, rest, and broth",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        -10
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        -10
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        -10
+       ]
+      }
+     ],
+     "next": "rest"
+    }
+   ]
+  },
+  "pills": {
+   "effects": [
+    {
+     "hearten": -5
+    },
+    {
+     "journal": "Gave Rush's pills to the sick this evening. Several men so unwell that they were compelled to lie on the side of the road."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Captain, whatever that was, it's finished what the roots began."
+    }
+   ],
+   "end": true
+  },
+  "rest": {
+   "effects": [
+    {
+     "journal": "Nearly all unwell. I have given them nothing but rest and thin broth, and been told by two of them that it is not doctoring."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "I'll sit up with them. Somebody should be the one who isn't sick."
+    }
+   ],
+   "end": true
+  }
+ }
+}

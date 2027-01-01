@@ -81,6 +81,11 @@ void vertex() {
 global uniform float night_amount;
 
 void fragment() {
+	// Leaves right against the lens come apart, so a low bough never blacks out the view.
+	if (bark < 0.5 && plant_height > 5.0) {
+		float lens = smoothstep(1.5, 5.0, length(VERTEX));
+		if (lens < fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) discard;
+	}
 	// Thinned out right in front of the lens. The camera rides a spring arm
 	// behind the Leader and backs into whatever stands there; a blade or a leaf
 	// a hand's breadth away fills half the screen as a flat green slab. A

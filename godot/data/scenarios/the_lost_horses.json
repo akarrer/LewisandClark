@@ -1,0 +1,172 @@
+{
+ "id": "the_lost_horses",
+ "title": "Two men for the horses",
+ "note": "20 to 22 September 1805. A packhorse went missing on the mountain with the merchandise and all of Lewis's winter clothes. Two men went back for it, found it, and lost it again with both of their own. They walked in on the 22nd with the saddlebags on their backs, nearly starved.",
+ "errand": {
+  "at": "trail_mouth",
+  "label": "Look back up the trail",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-21",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "late",
+ "nodes": {
+  "late": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Lepage and Colter, sir. Went back up for the horse with your winter clothes on it. That's two days."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send food and a horse up the trail",
+     "when": {
+      "horses_at_least": 2
+     },
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": []
+     },
+     "pass": "met",
+     "fail": "walked"
+    },
+    {
+     "label": "Ask the Nez Perce. They will know who is on the trail",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        3
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": [
+       {
+        "when": {
+         "flag": "gave_the_boys_ribbon"
+        },
+        "add": 0.1,
+        "why": "two boys would go anywhere for you"
+       },
+       {
+        "when": {
+         "flag": "found_the_third_boy"
+        },
+        "add": 0.1,
+        "why": "three boys would go anywhere for you"
+       }
+      ]
+     },
+     "pass": "boys",
+     "fail": "walked"
+    },
+    {
+     "label": "They have rifles, and legs. Wait",
+     "next": "walked"
+    }
+   ]
+  },
+  "met": {
+   "effects": [
+    {
+     "give": [
+      "calico_shirts",
+      2
+     ]
+    },
+    {
+     "hearten": 5
+    },
+    {
+     "journal": "The two men are in, with the baggage on their backs."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Colter",
+     "text": "We found her, Captain, and we lost her. And then we lost ours. But I've your shirts."
+    }
+   ],
+   "end": true
+  },
+  "boys": {
+   "effects": [
+    {
+     "horses": 2
+    },
+    {
+     "standing": [
+      "nez_perce",
+      5
+     ]
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "journal": "Our two men were brought in by three boys, with the horses they had lost."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They were gone before I had finished asking. They have brought both men, and three horses. They would like more ribbon."
+    }
+   ],
+   "end": true
+  },
+  "walked": {
+   "effects": [
+    {
+     "fatigue": [
+      "ordway",
+      8
+     ]
+    },
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "The two men came in on foot, with the saddlebags, having lost all three horses, and had nothing to eat for some days."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Colter",
+     "text": "Nobody say anything. Is that food?"
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -33,7 +33,7 @@ static func arrival(state: ExpeditionState, leg: Dictionary) -> int:
 	return maxi(ExpeditionState.day_of(str(leg["arrive"])), state.day_number() + int(leg["days"]))
 
 
-static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false) -> void:
+static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false, by_land := false) -> void:
 	## Resolve every day between, writing the Journal as it goes. ``camped`` is
 	## in winter quarters: nobody is at the oars, and a mess hunts every day.
 	var n := 0
@@ -46,7 +46,8 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 			since = 0
 		var sky := Weather.day_pattern(state.current_month, state.current_day)
 		var ended := state.date_key()
-		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] else 0.0,
+		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] and not by_land else 0.0,   # no boats for the rain to get into
+				
 				"hot_f": Weather.temperature_f(state.current_month, state.current_day, 15.0, float(sky["cover"]), 0.0)}
 		var orders := corps.duties.duplicate()
 		if not ctx["travel"]:
@@ -69,8 +70,34 @@ static func live_to(state: ExpeditionState, corps: Corps, stores: Stores, day: i
 	## on the river, then the winter at Fort Mandan, then on the river again.
 	for stretch in [["1804-11-03", false], ["1805-04-07", true]]:
 		live_until(state, corps, stores, mini(day, ExpeditionState.day_of(str(stretch[0]))), bool(stretch[1]))
-	live_until(state, corps, stores, day)
+	live_until(state, corps, stores, mini(day, ExpeditionState.day_of("1805-08-30")))
+	live_until(state, corps, stores, day, false, true)   # over the mountains
 
 
 static func carry(region_id: String, state: ExpeditionState, corps: Corps, stores: Stores) -> void:
 	carried = {"region": region_id, "date": state.date_key(), "state": state.save_state(), "corps": corps.save_state(), "stores": stores.save_state()}
+
+
+static func hard_road(state: ExpeditionState, corps: Corps, stores: Stores, road: Dictionary) -> void:
+	## What a road that no boat could follow took out of the Corps: the stores it
+	## had to bury behind it, and its strength. A Region asks with "road". A
+	## choice made before it can ease it or make it worse ("with": flag -> share).
+	var key := "road:" + state.current_region
+	if road.is_empty() or state.flags.has(key):
+		return
+	state.flags[key] = true
+	for id in road.get("keep", {}):
+		var it := stores.find(str(id))
+		if not it.is_empty():
+			it["qty"] = minf(float(it["qty"]), float(road["keep"][id]))
+	var share := 1.0
+	for flag in road.get("with", {}):
+		if state.flags.has(flag):
+			share *= float(road["with"][flag])
+	for m in corps.present():
+		m["fatigue"] = clampf(float(m["fatigue"]) + float(road.get("fatigue", 0.0)) * share, 0.0, 96.0)
+		m["health"] = clampf(float(m["health"]) - float(road.get("health", 0.0)) * share, 25.0, 100.0)
+	corps.hearten(-float(road.get("morale", 0.0)) * share)
+	corps.horses = maxi(0, corps.horses - roundi(float(road.get("colts_eaten", 0.0)) * share))
+	for line in road.get("journal", []):
+		state.add_journal(str(line))

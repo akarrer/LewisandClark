@@ -44,6 +44,8 @@ func _ready() -> void:
 	spring.shape = SphereShape3D.new()
 	(spring.shape as SphereShape3D).radius = 0.25
 	spring.add_excluded_object(get_rid())
+	spring.collision_mask |= Foliage.TRUNKS
+	collision_mask |= Foliage.TRUNKS
 	pitch_node.add_child(spring)
 	camera = Camera3D.new()
 	camera.fov = 62.0

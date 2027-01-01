@@ -20,6 +20,8 @@ static func camp_circle(terrain: Terrain, spec: Dictionary) -> Node3D:
 	rng.seed = 1804
 	if bool(spec.get("brush", false)):
 		return _brush_camp(n, terrain, mid, spec, rng)
+	if bool(spec.get("mats", false)):
+		return _mat_camp(n, terrain, mid, spec, rng)
 	# The great lodge stands inside the ring, at the back of it.
 	_stand(n, terrain, mid + Vector3(-9, 0, 0), 1.75, rng, mid + Vector3(40, 0, 0))
 	var count := int(spec["count"])
@@ -77,9 +79,7 @@ static func _brush_camp(n: Node3D, terrain: Terrain, mid: Vector3, spec: Diction
 			(horse.get_node("Neck") as Node3D).rotation.x = rng.randf_range(-0.1, 0.9)
 			n.add_child(horse)
 		if i % 9 == 2:
-			var smoke := Props.village_smoke()
-			smoke.amount = 20
-			smoke.scale = Vector3.ONE * 0.16
+			var smoke := Props.hearth_smoke(1.1)
 			smoke.position = terrain.on_ground(p.x + 3.0, p.z) + Vector3(0, 0.3, 0)
 			n.add_child(smoke)
 	return n
@@ -237,5 +237,170 @@ static func _lodge(kind: int) -> ArrayMesh:
 	# Hide scraped thin lets a little of the sun through.
 	m.backlight_enabled = true
 	m.backlight = Color(0.22, 0.17, 0.10)
+	st.set_material(m)
+	return st.commit()
+
+
+static func _mat_camp(n: Node3D, terrain: Terrain, mid: Vector3, spec: Dictionary, rng: RandomNumberGenerator) -> Node3D:
+	## The Nez Perce at the camas ground, September 1805: long double tents of
+	## mats, roots heaped and drying over the plain, and earth ovens smoking
+	## (docs/research/weippe-september-1805.md).
+	var count := int(spec["count"])
+	var wide := float(spec["radius"])
+	for i in count:
+		var a := i * 2.39996 + 0.9
+		var r := wide * sqrt((i + 1.6) / (count + 1.6))
+		var p := mid + Vector3(cos(a) * r, 0, sin(a) * r * 0.8)
+		if not terrain.walkable(p.x, p.z):
+			continue
+		var lodge := StaticBody3D.new()
+		lodge.position = terrain.on_ground(p.x, p.z) - Vector3(0, 0.12, 0)
+		lodge.rotation.y = rng.randf_range(-0.4, 0.4) + (0.0 if i % 3 else 1.2)
+		var kind := 20 + i % 3
+		if not _made.has(kind):
+			_made[kind] = _mat_lodge(kind)
+		var mi := MeshInstance3D.new()
+		mi.mesh = _made[kind]
+		lodge.add_child(mi)
+		var shape := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = Vector3(8.2, 3.0, 3.0)
+		shape.shape = b
+		shape.position.y = 1.5
+		lodge.add_child(shape)
+		n.add_child(lodge)
+		if i % 5 == 0:
+			_wisp(n, lodge.position + Vector3(0, 3.1, 0), 1.2)
+		if i % 2 == 0:
+			_rack(n, terrain, p + Vector3(cos(a), 0, sin(a)).rotated(Vector3.UP, 1.4) * 7.5, rng)
+	for i in int(spec.get("ovens", 5)):
+		# Roots on hot stones and grass, earth over, and a fire on top of that.
+		var a := i * 1.3 + 0.3
+		var q := mid + Vector3(cos(a), 0, sin(a) * 0.8) * (wide + 9.0 + 5.0 * (i % 2))
+		if not terrain.walkable(q.x, q.z):
+			continue
+		var g := terrain.on_ground(q.x, q.z)
+		n.add_child(Props.sphere(1.35, Color(0.24, 0.18, 0.12), g - Vector3(0, 0.10, 0), Vector3(1, 0.34, 1)))
+		for k in 9:
+			var b := TAU * k / 9.0
+			n.add_child(Props.sphere(0.20, Color(0.40, 0.38, 0.36), g + Vector3(cos(b) * 1.35, 0.03, sin(b) * 1.35), Vector3(1, 0.7, 1)))
+		if i % 2 == 0:
+			_wisp(n, g + Vector3(0, 0.4, 0), 1.0)
+		for k in 2:   # and what waits to go in
+			var h := terrain.on_ground(q.x + 2.9 + k * 1.3, q.z + 1.2 - k * 2.0)
+			n.add_child(_roots(h, rng))
+	return n
+
+
+static func _wisp(n: Node3D, at: Vector3, size: float) -> void:
+	var smoke := Props.hearth_smoke(size)
+	smoke.position = at
+	n.add_child(smoke)
+
+
+static func _roots(at: Vector3, rng: RandomNumberGenerator) -> Node3D:
+	## Camas bulbs in a heap on a mat: brown-skinned, the size of an onion.
+	var heap := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var s := SphereMesh.new()
+	s.radius = 0.05
+	s.height = 0.11
+	s.radial_segments = 6
+	s.rings = 3
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 1.0
+	s.material = m
+	mm.mesh = s
+	mm.instance_count = 260
+	for i in 260:
+		var r := 0.75 * sqrt(rng.randf())
+		var a := rng.randf() * TAU
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, rng.randf() * 3.0), Vector3(cos(a) * r, 0.45 * (1.0 - r / 0.75) + 0.05, sin(a) * r)))
+		mm.set_instance_color(i, Color(0.30, 0.20, 0.12).lerp(Color(0.52, 0.40, 0.26), rng.randf()))
+	heap.multimesh = mm
+	heap.position = at
+	return heap
+
+
+static func _rack(n: Node3D, terrain: Terrain, p: Vector3, rng: RandomNumberGenerator) -> void:
+	## Split salmon drying on a pole.
+	var at := terrain.on_ground(p.x, p.z)
+	var rack := Node3D.new()
+	rack.position = at
+	rack.rotation.y = rng.randf() * TAU
+	for x in [-1.3, 1.3]:
+		rack.add_child(Props.cylinder(0.035, 1.9, POLE, Vector3(x, 0.85, 0)))
+	var bar := Props.cylinder(0.03, 2.9, POLE, Vector3(0, 1.72, 0))
+	bar.rotation.z = PI / 2.0
+	rack.add_child(bar)
+	for i in 9:
+		var fish := Props.box(Vector3(0.15, 0.52, 0.02), Color(0.72, 0.30, 0.20).lerp(Color(0.55, 0.26, 0.18), rng.randf()), Vector3(-1.05 + i * 0.26, 1.44, 0))
+		fish.rotation.y = rng.randf_range(-0.4, 0.4)
+		rack.add_child(fish)
+	n.add_child(rack)
+
+
+static func _mat_lodge(kind: int) -> ArrayMesh:
+	## Two rows of poles leaned to one ridge with mats of rushes tied on in
+	## courses, rounded at the ends, and a slit left along the top for the smoke.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 700 + kind
+	const HALF := 3.0      # of the straight part
+	const DEEP := 1.9
+	const TALL := 2.9
+	const COURSES := 4
+	# Once round the plan: along one side, round the end, back, and round again.
+	var plan: Array = []
+	for i in 7: plan.append([Vector3(lerpf(-HALF, HALF, i / 6.0), 0, DEEP), Vector3(lerpf(-HALF, HALF, i / 6.0), TALL, 0.10)])
+	for i in range(1, 6):
+		var a := PI * i / 6.0
+		plan.append([Vector3(HALF + sin(a) * DEEP, 0, cos(a) * DEEP), Vector3(HALF + 0.05, TALL, cos(a) * 0.10)])
+	for i in 7: plan.append([Vector3(lerpf(HALF, -HALF, i / 6.0), 0, -DEEP), Vector3(lerpf(HALF, -HALF, i / 6.0), TALL, -0.10)])
+	for i in range(1, 6):
+		var a := PI * i / 6.0
+		plan.append([Vector3(-HALF - sin(a) * DEEP, 0, -cos(a) * DEEP), Vector3(-HALF - 0.05, TALL, -cos(a) * 0.10)])
+	for row in COURSES:
+		var t0 := float(row) / COURSES
+		var t1 := minf(0.97, float(row + 1) / COURSES + 0.05)
+		for k in plan.size():
+			var j := (k + 1) % plan.size()
+			var door := k == 2 and row < 2
+			var dull := Color(0.66, 0.57, 0.38).lerp(Color(0.50, 0.42, 0.29), rng.randf())
+			if door:
+				dull = Color(0.09, 0.07, 0.05)
+			# Each mat is a dozen bundles of rush, so it is laid in stripes.
+			for s in 6:
+				var u0 := lerpf(t0, t1, s / 6.0)
+				var u1 := lerpf(t0, t1, (s + 1) / 6.0)
+				var lap := 1.0 + 0.030 * (1.0 - s / 6.0)   # the lower edge stands off the mat beneath
+				var a0: Vector3 = (plan[k][0] as Vector3).lerp(plan[k][1], u0)
+				var b0: Vector3 = (plan[j][0] as Vector3).lerp(plan[j][1], u0)
+				var a1: Vector3 = (plan[k][0] as Vector3).lerp(plan[k][1], u1)
+				var b1: Vector3 = (plan[j][0] as Vector3).lerp(plan[j][1], u1)
+				a0.z *= lap
+				b0.z *= lap
+				var c := dull if door else dull.darkened(0.16 * (s % 2) + rng.randf() * 0.06)
+				_quad(st, a0, b0, b1, a1, c, c)
+	for i in 6:   # pole ends crossed over the ridge
+		var x := lerpf(-HALF, HALF, i / 5.0)
+		for side in [-1.0, 1.0]:
+			var from := Vector3(x + side * 0.05, TALL - 0.25, side * 0.16)
+			var to := Vector3(x + side * 0.05, TALL + rng.randf_range(0.35, 0.65), -side * 0.34)
+			for w in [Vector3(0.028, 0, 0), Vector3(0, 0.02, 0.02)]:
+				_quad(st, from - w, from + w, to + w, to - w, POLE, POLE)
+	st.index()
+	st.generate_normals()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	st.set_material(m)
 	return st.commit()

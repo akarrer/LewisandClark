@@ -31,6 +31,9 @@ const PROFILES := {
 	# Bur oak leaves are a darker, glossier green than the cottonwoods'.
 	"grove": {"sway": 0.18, "flutter": 0.6, "translucency": 0.28, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12,
 		"bark_tint": Color(0.95, 0.92, 0.88), "bark_grey": 0.8},
+	# Ponderosa and its neighbours: long, dull green needles and orange bark.
+	"pine": {"sway": 0.12, "flutter": 0.25, "translucency": 0.15, "tint": Color(0.80, 0.90, 0.78), "variation": 0.14,
+		"bark_tint": Color(1.05, 0.98, 0.90), "bark_grey": 0.5},
 	"bush": {"sway": 0.08, "flutter": 0.6, "translucency": 0.35, "tint": Color(1.0, 1.0, 0.95), "variation": 0.16},
 	# Cottonwood leaves tremble on their flat stalks at the least air.
 	"sapling": {"sway": 0.22, "flutter": 1.6, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12},
@@ -72,6 +75,7 @@ const STANDS := {
 	"driftwood": ["tries", "variants"],
 	"sandbar": ["thickets", "margin", "tufts", "stones"],
 	"far_country": ["tries"],
+	"pines": ["tries", "variants", "open"],
 	"beaver_sign": ["tries", "felled"],
 	"understory": ["tries"],
 	"bushes": ["tries", "variants"],
@@ -103,6 +107,8 @@ func build(t: Terrain) -> void:
 		_scatter_canopy(int(_stands["cottonwoods"].get("canopy", 0)))
 	if _stands.has("groves"):
 		_scatter_groves(_stands["groves"])
+	if _stands.has("pines"):
+		_scatter_pines(_stands["pines"])
 	if _stands.has("driftwood"):
 		_scatter_driftwood(_stands["driftwood"])
 	if _stands.has("sandbar"):
@@ -665,6 +671,8 @@ func _scatter_far_country(spec: Dictionary) -> void:
 	var far := FastNoiseLite.new()
 	far.seed = 909
 	far.frequency = 1.0 / 260.0
+	var pines := bool(spec.get("pines", false))
+	var tall := float(terrain.region.data.get("mountains", 0.0))
 	for i in int(spec["tries"]):
 		var x := fr.randf_range(-1700.0, Terrain.SIZE + 1700.0)
 		var z := fr.randf_range(-1700.0, Terrain.SIZE + 1700.0)
@@ -672,7 +680,7 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		if out < 40.0:
 			continue  # inside the map, or hard against its edge: real trees grow there
 		# Clumped into groves and draws, thinning as the country dries out westward.
-		if far.get_noise_2d(x, z) < fr.randf_range(-0.1, 0.45):
+		if far.get_noise_2d(x, z) < (fr.randf_range(-0.55, 0.0) if pines else fr.randf_range(-0.1, 0.45)):
 			continue
 		var h := terrain.skirt_height(x, z)
 		# In the draws and hollows, not sprinkled over the ridges: the timber
@@ -683,13 +691,19 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		for d in [Vector2(70, 0), Vector2(-70, 0), Vector2(0, 70), Vector2(0, -70), Vector2(50, 50), Vector2(-50, -50), Vector2(50, -50), Vector2(-50, 50)]:
 			around += terrain.skirt_height(x + d.x, z + d.y)
 		var hollow := around / 8.0 - h
-		if hollow < fr.randf_range(-0.5, 3.0):
+		if pines:
+			# Standing forest, hills and hollows alike, up to where the trees stop.
+			if tall > 0.0 and h > tall * fr.randf_range(0.26, 0.40):
+				continue
+		elif hollow < fr.randf_range(-0.5, 3.0):
 			continue
 		var size := fr.randf_range(6.0, 13.0) * clampf(1.4 - out / 2600.0, 0.6, 1.2)
 		var basis := Basis(Vector3.UP, fr.randf() * TAU).scaled(Vector3(size * fr.randf_range(0.8, 1.2), size, size * fr.randf_range(0.8, 1.2)))
 		xforms.append(Transform3D(basis, Vector3(x, h, z)))
 		var g := fr.randf_range(-0.04, 0.05)
-		tints.append(Color(0.30 + g, 0.40 + g, 0.24 + g * 0.5))
+		if pines:
+			xforms[-1] = Transform3D(Basis(Vector3.UP, fr.randf() * TAU).scaled(Vector3.ONE * fr.randf_range(15.0, 25.0)), Vector3(x, h - 0.5, z))
+		tints.append(Color(1.0 + g * 3.0, 1.0 + g * 3.0, 1.0) if pines else Color(0.30 + g, 0.40 + g, 0.24 + g * 0.5))
 		outs.append(out)
 	for band in [["FarCountry", _far_tree_mesh(), 0.0, 500.0], ["FarCountryDistant", _far_tree_mesh(2, 3, 5), 500.0, 1e9]]:
 		var idx: Array[int] = []
@@ -699,7 +713,7 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = band[1]
+		mm.mesh = pine_far_mesh(5) if pines else band[1]
 		mm.instance_count = idx.size()
 		for k in idx.size():
 			mm.set_instance_transform(k, xforms[idx[k]])
@@ -1062,3 +1076,131 @@ static func _chip_mesh() -> Mesh:
 	m.roughness = 0.95
 	bm.material = m
 	return bm
+
+
+## Nearer than this a pine is the kit's tree; past it, a stand-in of a few cones.
+const PINE_NEAR := 150.0
+## Trunks are solid to the Leader and his camera alone: nobody following him is
+## steered round trees, and would hang up on them.
+const TRUNKS := 1 << 7
+
+
+func _scatter_pines(spec: Dictionary) -> void:
+	## Forest over everything but the openings ("open": [[x, z, half width, half
+	## depth]]): thick behind the edge of a prairie, ragged along it, and a few
+	## old trees standing out alone in the grass.
+	var variants: Array = spec["variants"]
+	var chunks := {}
+	var pr := RandomNumberGenerator.new()
+	pr.seed = 1805
+	for i in int(spec["tries"]):
+		var x := pr.randf() * Terrain.SIZE
+		var z := pr.randf() * Terrain.SIZE
+		var p := Vector3(x, terrain.height_at(x, z), z)
+		var inside := 9.0
+		for o in spec["open"]:
+			inside = minf(inside, Vector2((x - float(o[0])) / float(o[2]), (z - float(o[1])) / float(o[3])).length())
+		inside += _groves.get_noise_2d(x * 1.6, z * 1.6) * 0.30
+		var odds := smoothstep(0.96, 1.25, inside) * 0.95
+		if inside < 0.96 and inside > 0.45:
+			odds = 0.008
+		if pr.randf() > odds or _dist_to_river(p) < 9.0 or _near_point(p, 9.0):
+			continue
+		var size := pr.randf_range(1.5, 2.6) * (1.0 if pr.randf() > 0.25 else 0.55)
+		var v := pr.randi() % variants.size()
+		var turn := Basis(Vector3.UP, pr.randf() * TAU)
+		var key := Vector2i(int(x / 64.0), int(z / 64.0))
+		if not chunks.has(key):
+			chunks[key] = []
+		chunks[key].append([v, Transform3D(turn.scaled(Vector3(size, size * pr.randf_range(0.95, 1.2), size)), p - Vector3(0, 0.1, 0)), size])
+	var far_mesh := pine_far_mesh(7)
+	var trunks := StaticBody3D.new()
+	trunks.name = "Trunks"
+	trunks.collision_layer = TRUNKS
+	trunks.collision_mask = 0
+	add_child(trunks)
+	for key in chunks:
+		for t in chunks[key]:
+			var c := CylinderShape3D.new()
+			c.radius = 0.24 * float(t[2])
+			c.height = 7.0
+			var shape := CollisionShape3D.new()
+			shape.shape = c
+			shape.position = (t[1] as Transform3D).origin + Vector3(0, 3.0, 0)
+			trunks.add_child(shape)
+		for v in variants.size():
+			var near: Array = chunks[key].filter(func(t): return t[0] == v)
+			if not near.is_empty():
+				_pine_chunk(_mesh(str(variants[v]), "pine"), near.map(func(t): return t[1]), false)
+		_pine_chunk(far_mesh, chunks[key].map(func(t): return Transform3D(t[1].basis.scaled_local(Vector3(8.6, 9.2, 8.6)), t[1].origin)), true)
+
+
+func _pine_chunk(mesh: Mesh, xforms: Array, far: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = far
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	# Ranges are measured from the middle of the chunk, so it is set there.
+	var mid := Vector3.ZERO
+	for x in xforms:
+		mid += (x as Transform3D).origin / xforms.size()
+	for i in xforms.size():
+		var x: Transform3D = xforms[i]
+		x.origin -= mid
+		mm.set_instance_transform(i, x)
+		if far:
+			mm.set_instance_color(i, Color.WHITE.darkened(0.2 * fposmod(x.origin.x * 7.3, 1.0)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.position = mid
+	mmi.set_meta("kind", "pine")
+	if far:
+		mmi.visibility_range_begin = PINE_NEAR
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		mmi.visibility_range_end = PINE_NEAR
+	add_child(mmi)
+
+
+static func pine_far_mesh(tiers: int) -> ArrayMesh:
+	## A pine a metre tall for the distance: ragged skirts of needles up a bare trunk.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = 44
+	const SEG := 7
+	var dark := Color(0.085, 0.135, 0.080)
+	var lit := Color(0.20, 0.27, 0.14)
+	for k in 4:
+		var a := TAU * k / 4.0
+		var b := TAU * (k + 1) / 4.0
+		for v in [Vector3(sin(a) * 0.022, 0, cos(a) * 0.022), Vector3(sin(b) * 0.022, 0, cos(b) * 0.022), Vector3(0, 0.5, 0)]:
+			st.set_color(Color(0.30, 0.20, 0.14))
+			st.set_normal(Vector3(v.x, 0.01, v.z).normalized())
+			st.add_vertex(v)
+	for t in tiers:
+		var low := lerpf(0.24, 0.84, float(t) / (tiers - 1))
+		var high := minf(1.0, low + 0.30)
+		var wide := lerpf(0.23, 0.07, float(t) / (tiers - 1))
+		var spin := r.randf() * TAU
+		var rim: Array[Vector3] = []
+		for k in SEG:
+			var a := spin + TAU * k / SEG
+			var w := wide * r.randf_range(0.65, 1.2)
+			rim.append(Vector3(sin(a) * w, low + r.randf_range(-0.035, 0.035), cos(a) * w))
+		var tip := Vector3(0, high, 0)
+		for k in SEG:
+			var a := rim[k]
+			var b := rim[(k + 1) % SEG]
+			for v in [[a, lit], [tip, dark.lerp(lit, 0.35)], [b, lit], [b, dark], [Vector3(0, low + 0.05, 0), dark.darkened(0.3)], [a, dark]]:
+				st.set_color(v[1])
+				st.set_normal((Vector3(v[0].x, 0.10, v[0].z)).normalized())
+				st.add_vertex(v[0])
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(m)
+	return st.commit()

@@ -7,8 +7,11 @@
   "arrive": "1805-08-11",
   "arrival": "The river has forked until there is hardly any of it left. If we do not find the Shoshone, and they have no horses, I do not know what we do.",
   "leg": {
-    "note": "Weippe Prairie is not built yet. Give this a 'to', 'arrive' and 'days' when it is.",
-    "says": "Over the mountains, September 1805, with an old man to show the way, and snow on it."
+    "to": "weippe",
+    "arrive": "1805-09-20",
+    "days": 21,
+    "by": "mountain",
+    "says": "Over the mountains, September 1805, with snow on the ground and nothing in the kettle. They ate the colts."
   },
   "points": [
     {

@@ -1,0 +1,136 @@
+{
+ "id": "the_old_mans_pay",
+ "title": "The old man's pay",
+ "note": "9 October 1805. Two days down the river the old Shoshone guide and his son were seen running up the bank, going home, without having asked for their pay. Clark wanted a horseman sent after them. The chief told him not to: his own people's enemies along the way would only take it from him. Gass thought that he was afraid of the rapids.",
+ "errand": {
+  "at": "yard_edge",
+  "label": "Speak with the old guide",
+  "offset": [
+   -10,
+   5
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-10-02",
+   9
+  ],
+  "requires": {
+   "flag": "toby_guides"
+  }
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1805-10-09",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "old",
+ "nodes": {
+  "old": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The old man has been down to look at the canoes. He put one foot in, and took it out."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "He has not asked what you owe him. I think he is not going to."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pay him now, all of it, and a horse to go home on",
+     "when": {
+      "horses_at_least": 2
+     },
+     "cost": [
+      [
+       "knives",
+       3
+      ],
+      [
+       "calico_shirts",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "horses": -1
+      },
+      {
+       "standing": [
+        "shoshone",
+        10
+       ]
+      },
+      {
+       "hearten": 5
+      },
+      {
+       "flag": "paid_toby"
+      }
+     ],
+     "next": "paid"
+    },
+    {
+     "label": "Ask him to come as far as the falls",
+     "effects": [
+      {
+       "flag": "toby_will_run"
+      }
+     ],
+     "next": "asks"
+    },
+    {
+     "label": "Say nothing. He will ask",
+     "next": "silent"
+    }
+   ]
+  },
+  "paid": {
+   "effects": [
+    {
+     "journal": "Paid off our old guide, who has gone back to his people on a good horse. He brought us over those mountains, and lost us only once."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says it is too much. He says that he will take it. He says, when you come back over, do not go by the road he took on the second day."
+    }
+   ],
+   "end": true
+  },
+  "asks": {
+   "effects": [
+    {
+     "journal": "The old guide says he will go with us down the river. He looked at it for some time."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says yes. I would not put much on it."
+    }
+   ],
+   "end": true
+  },
+  "silent": {
+   "effects": [
+    {
+     "hearten": -2
+    },
+    {
+     "journal": "Our old guide was seen going up the river with his son, in some haste. He has not been paid. I am ashamed of it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He won't, you know."
+    }
+   ],
+   "end": true
+  }
+ }
+}
