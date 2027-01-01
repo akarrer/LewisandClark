@@ -878,7 +878,7 @@ func _start_smoke(hook: Dictionary) -> void:
 	meet.radius = float(hook["radius"])
 	for i in 2:
 		var m := CorpsFigure.new()
-		m.setup("messenger%d" % i, "Messenger", Color(0.52, 0.40, 0.30), false)
+		m.setup("oto_%d" % i, "Messenger", Color(0.52, 0.40, 0.30), false)
 		m.position = Vector3(-1.2 + i * 2.4, 0.2, 3.0)
 		meet.add_child(m)
 		m.ready.connect(func(): m.play("Idle_Talking"))

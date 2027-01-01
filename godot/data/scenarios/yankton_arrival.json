@@ -25,7 +25,7 @@
   {
    "id": "yankton",
    "name": "Yankton",
-   "outfit": "messenger",
+   "outfit": "yankton",
    "hat": false,
    "count": 9
   }
@@ -39,7 +39,7 @@
  "sources": [
   "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-29"
  ],
- "portrayal": "Presence, speech and dress are placeholders to be finished from published sources (ADR-0018).",
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
  "start": "come",
  "nodes": {
   "come": {

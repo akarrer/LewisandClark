@@ -17,6 +17,8 @@ func _outward(a: Array, from: Callable) -> float:
 	var all := 0
 	for i in a[Mesh.ARRAY_VERTEX].size():
 		var away: Vector3 = from.call(a[Mesh.ARRAY_VERTEX][i])
+		if a[Mesh.ARRAY_CUSTOM0] != null and a[Mesh.ARRAY_CUSTOM0][i * 4 + 3] > 5.5:
+			continue   # a robe, which is not wrapped round him
 		if away == Vector3.ZERO:
 			continue
 		all += 1
@@ -97,7 +99,7 @@ func test_gait_speeds_are_the_clips_own():
 
 
 func test_a_face_smiles_and_leaves_off():
-	for key in ["lewis", "clark", "york", "messenger_1", "private1"]:
+	for key in ["lewis", "clark", "york", "oto_1", "private1"]:
 		var smile := float(Faces.traits_for(key)["smile"])
 		t.check(smile > 0.5, "%s: his mouth turns up" % key)
 		t.check(Faces.mouth(0.026, smile) > Faces.mouth(0.0, smile), "%s: at the corners" % key)
@@ -123,3 +125,33 @@ func test_hands_are_whole():
 		for i in range(0, w.size(), 4):
 			good = good and absf(w[i] + w[i + 1] + w[i + 2] + w[i + 3] - 1.0) < 0.01
 		t.check(good, "piece %d is held by its bones" % s)
+
+
+func test_the_nations_wear_what_was_written_of_them():
+	var robes := {"oto": 0, "yankton": 0}
+	var claws := 0
+	for who in robes:
+		for i in 40:
+			var f := CorpsFigure.new()
+			f.setup("%s_%d" % [who, i], "", Color.WHITE, false)
+			var o := f._outfit()
+			t.eq(f.nation(), who, "he is of his Nation")
+			t.check(not o.get("kit", true), "and carries none of the Corps' kit")
+			t.check(Clothes.CUTS[o["cut"]].has("clout"), "nor wears a soldier's frock")
+			robes[who] += 1 if o["cut"] == "robe" else 0
+			claws += 1 if o["claws"] else 0
+			t.check(not (who == "oto" and o["claws"]), "the claws were seen on the Yankton")
+			f.free()
+	t.check(robes["yankton"] > robes["oto"] and robes["oto"] > 10, "robes on most, and on nearly all the Yankton: %s" % robes)
+	t.check(claws > 4, "bear claws on some: %d" % claws)
+	var clark := CorpsFigure.new()
+	clark.setup("clark", "", Color.WHITE)
+	t.eq(clark.nation(), "", "Clark is of no Nation")
+	clark.free()
+
+
+func test_no_two_of_the_messes_share_a_skull():
+	var shapes := {}
+	for m in Corps.load_corps().men:
+		shapes[Faces.traits_for(str(m["id"]))["shape"]] = true
+	t.eq(shapes.size(), Faces.SHAPES.size(), "every shape of head is in the Corps")

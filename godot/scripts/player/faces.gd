@@ -1,9 +1,9 @@
 class_name Faces
 extends RefCounted
-## A head modelled for each man, in place of the mannequin's blank one: brow,
-## sockets, nose, lips, chin and ears raised out of a lathe-like form, with
-## eyes set in it. Every man's is his own (drawn from his key), so no two in the
-## line have the same face. Painted by face.gdshader.
+## A head for each man, in place of the mannequin's blank one: a simple, bold
+## shape with a nose on it, and a face drawn on that by face.gdshader -- eyes,
+## brows and mouth are drawn, not modelled. Glass eyes and modelled lips were
+## tried, and looked like dolls. Every man's is his own (drawn from his key).
 ##
 ## Built in the head bone's space: +Y up, +Z the way he looks, origin at the
 ## top of the neck.
@@ -14,17 +14,27 @@ extends RefCounted
 
 ## y, half width, front (z), back (z) -- the skull and jaw without features.
 const FORM := [
-	[-0.072, 0.0545, 0.043, -0.060], [-0.020, 0.0535, 0.045, -0.062], [0.004, 0.0555, 0.055, -0.064],
-	[0.018, 0.0580, 0.074, -0.067], [0.030, 0.0635, 0.086, -0.071], [0.045, 0.0695, 0.091, -0.078],
-	[0.062, 0.0740, 0.094, -0.087], [0.080, 0.0770, 0.095, -0.096], [0.100, 0.0790, 0.095, -0.103],
-	[0.122, 0.0805, 0.095, -0.108], [0.142, 0.0815, 0.096, -0.110], [0.165, 0.0815, 0.095, -0.109],
-	[0.190, 0.079, 0.088, -0.103], [0.215, 0.072, 0.073, -0.091], [0.235, 0.062, 0.057, -0.079],
-	[0.250, 0.043, 0.036, -0.055], [0.259, 0.022, 0.015, -0.031], [0.262, 0.0, -0.008, -0.008],
+	[-0.072, 0.0440, 0.030, -0.056], [-0.020, 0.0420, 0.030, -0.054], [0.000, 0.0430, 0.036, -0.055],
+	[0.010, 0.0480, 0.053, -0.060], [0.019, 0.0570, 0.073, -0.066], [0.030, 0.0665, 0.085, -0.074], [0.046, 0.0745, 0.0915, -0.084],
+	[0.062, 0.0790, 0.0945, -0.092], [0.080, 0.0815, 0.096, -0.099], [0.100, 0.0825, 0.096, -0.104],
+	[0.122, 0.0825, 0.096, -0.107], [0.142, 0.0825, 0.096, -0.109], [0.165, 0.0815, 0.094, -0.108],
+	[0.190, 0.0785, 0.087, -0.102], [0.212, 0.0710, 0.075, -0.091], [0.230, 0.0590, 0.059, -0.076],
+	[0.244, 0.0420, 0.040, -0.056], [0.252, 0.0250, 0.020, -0.036], [0.255, 0.0, -0.008, -0.008],
 ]
-const EYE := Vector3(0.0335, 0.1200, 0.0)
-const EYE_R := 0.0212
-const EYE_OUT := 0.0086   # how much of the ball stands clear of the face
 const SEG := 72
+
+## The shapes a head comes in: how wide at the jaw, the cheekbones, the temples
+## and the crown against FORM, how long the face is, and its chin.
+const SHAPES := {
+	"oval": {"at": [0.96, 0.99, 1.0, 1.0], "long": 1.02, "chin": 1.0},
+	"round": {"at": [1.13, 1.12, 1.03, 1.0], "long": 0.91, "chin": 0.5},
+	"square": {"at": [1.16, 1.04, 0.99, 1.01], "long": 0.97, "chin": 1.5},
+	"long": {"at": [0.98, 0.91, 0.91, 0.95], "long": 1.13, "chin": 1.6},
+	"heart": {"at": [0.78, 0.99, 1.06, 1.03], "long": 1.02, "chin": 1.1},
+	"pear": {"at": [1.24, 1.13, 0.96, 0.96], "long": 1.0, "chin": 0.6},
+}
+## The heights those four are measured at.
+const SHAPE_AT := [0.034, 0.086, 0.145, 0.200]
 
 
 static var _built := {}
@@ -34,28 +44,33 @@ static func traits_for(key: String) -> Dictionary:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(key) + 311
 	var t := {
-		"wide": r.randf_range(0.95, 1.06), "long": r.randf_range(0.96, 1.04), "jaw": r.randf_range(-0.004, 0.005),
-		"brow": r.randf_range(0.5, 1.1), "nose": r.randf_range(0.75, 1.35), "nose_wide": r.randf_range(0.9, 1.15),
-		"tip": r.randf_range(0.8, 1.35), "turn": r.randf_range(-0.0020, 0.0030),   # a round end to it, tipped up or down
-		"chin": r.randf_range(0.6, 1.3), "cheek": r.randf_range(0.8, 1.35), "lips": r.randf_range(0.85, 1.1),
-		"smile": r.randf_range(0.65, 1.15), "brows": r.randf_range(-0.0010, 0.0030), "ears": r.randf_range(0.95, 1.18),
-		"freckles": 1.0 if r.randf() < 0.22 else 0.0,
-		"stubble": r.randf_range(0.0, 0.24), "beard": 1.0 if r.randf() < 0.25 else 0.0,
-		"line": r.randf_range(-0.004, 0.006),     # the hairline, high or low
+		"wide": r.randf_range(0.97, 1.03), "long": r.randf_range(0.97, 1.03), "jaw": 0.0,
+		"nose": r.randf_range(0.5, 1.6), "nose_wide": r.randf_range(0.85, 1.35),   # how long the bridge, how broad the end
+		"tip": r.randf_range(0.8, 1.5), "turn": r.randf_range(-0.0030, 0.0035),    # a round end to it, tipped up or down
+		"chin": r.randf_range(0.7, 1.2), "cheek": r.randf_range(0.7, 1.4),
+		"smile": r.randf_range(0.65, 1.20), "slant": r.randf_range(-1.0, 1.0),     # a mouth up at one corner
+		"brows": r.randf_range(-0.0015, 0.0035), "bushy": r.randf_range(0.75, 1.5), "ears": r.randf_range(0.98, 1.28),
+		"freckles": 1.0 if r.randf() < 0.25 else 0.0,
+		"stubble": r.randf_range(0.0, 0.5) if r.randf() < 0.5 else 0.0, "beard": 1.0 if r.randf() < 0.28 else 0.0,
+		"line": r.randf_range(-0.006, 0.006),     # the hairline, high or low
+		"shape": SHAPES.keys()[r.randi() % SHAPES.size()], "neck": r.randf_range(0.92, 1.10),
+		"eye": r.randf_range(0.90, 1.10), "apart": r.randf_range(0.94, 1.08), "lid": r.randf_range(0.25, 0.95),
 	}
 	t.merge(TRAITS.get(key, {}), true)
-	if key.begins_with("messenger"):
-		t.merge({"stubble": 0.0, "beard": 0.0, "freckles": 0.0}, true)
+	t["long"] = float(t["long"]) * float(SHAPES[t["shape"]]["long"])
+	t["chin"] = float(t["chin"]) * float(SHAPES[t["shape"]]["chin"])
+	if key.begins_with("oto") or key.begins_with("yankton"):
+		t.merge({"stubble": 0.0, "beard": 0.0, "freckles": 0.0, "line": 0.016}, true)
 	return t
 
 
 ## The known faces: Lewis long-nosed, clean shaven, one for a half smile; Clark
 ## broad, freckled and easy; York open and strong.
 const TRAITS := {
-	"lewis": {"wide": 0.96, "long": 1.03, "nose": 1.35, "tip": 0.95, "turn": 0.001, "chin": 1.1, "jaw": -0.002, "smile": 0.8, "stubble": 0.0, "beard": 0.0, "freckles": 0.0},
-	"clark": {"wide": 1.04, "nose": 0.95, "tip": 1.25, "turn": 0.002, "jaw": 0.003, "chin": 1.2, "smile": 1.1, "stubble": 0.05, "beard": 0.0, "freckles": 1.0},
-	"york": {"wide": 1.03, "nose": 0.95, "nose_wide": 1.15, "tip": 1.1, "lips": 1.12, "jaw": 0.004, "smile": 1.1, "stubble": 0.08, "beard": 0.0, "freckles": 0.0},
-	"drouillard": {"stubble": 0.05, "beard": 0.0, "freckles": 0.0},
+	"lewis": {"shape": "long", "neck": 0.95, "wide": 1.0, "long": 1.0, "nose": 1.6, "nose_wide": 0.95, "tip": 0.95, "turn": 0.001, "smile": 0.8, "slant": 0.8, "bushy": 0.9, "lid": 0.55, "ears": 1.05, "stubble": 0.0, "beard": 0.0, "freckles": 0.0},
+	"clark": {"shape": "square", "neck": 1.06, "wide": 1.0, "long": 1.0, "nose": 0.8, "nose_wide": 1.25, "tip": 1.35, "turn": 0.002, "smile": 1.15, "slant": -0.3, "bushy": 1.4, "lid": 0.45, "ears": 1.15, "stubble": 0.0, "beard": 0.0, "freckles": 1.0},
+	"york": {"shape": "pear", "neck": 1.10, "wide": 1.0, "long": 1.0, "nose": 0.7, "nose_wide": 1.35, "tip": 1.25, "turn": 0.0, "smile": 1.2, "slant": 0.3, "bushy": 1.25, "lid": 0.50, "ears": 1.05, "stubble": 0.0, "beard": 0.0, "freckles": 0.0},
+	"drouillard": {"shape": "heart", "nose": 1.3, "nose_wide": 1.0, "slant": 1.0, "lid": 0.8, "bushy": 1.2, "stubble": 0.0, "beard": 0.0, "freckles": 0.0},
 }
 
 
@@ -65,8 +80,9 @@ static func material(skin: Color, hair: Color, key: String) -> ShaderMaterial:
 	m.set_shader_parameter("skin", skin)
 	m.set_shader_parameter("hair", hair)
 	var t := traits_for(key)
-	for k in ["stubble", "beard", "smile", "brows", "freckles"]:
+	for k in ["stubble", "beard", "smile", "slant", "brows", "bushy", "freckles", "eye", "apart", "lid"]:
 		m.set_shader_parameter(k, float(t[k]))
+	m.set_shader_parameter("drawn", Vector2(float(t["wide"]), float(t["long"])))
 	m.set_shader_parameter("blink", float(hash(key) % 1000) / 1000.0)
 	var iris := [Color(0.30, 0.46, 0.60), Color(0.42, 0.28, 0.13), Color(0.26, 0.14, 0.07), Color(0.34, 0.46, 0.26)]
 	m.set_shader_parameter("iris", iris[2] if skin.get_luminance() < 0.50 else iris[hash(key) % 4])
@@ -83,10 +99,10 @@ static func _rows() -> PackedFloat32Array:
 	## Close rows through the face, wider over the neck and crown.
 	var ys := PackedFloat32Array()
 	var y := -0.060
-	while y < 0.2615:
+	while y < 0.2545:
 		ys.append(y)
-		y += 0.0026 if y > 0.044 and y < 0.100 else (0.0042 if y > 0.010 and y < 0.150 else 0.0085)
-	ys.append(0.262)
+		y += 0.0026 if y > 0.044 and y < 0.100 else (0.0036 if y > -0.006 and y < 0.150 else 0.0085)
+	ys.append(0.255)
 	return ys
 
 
@@ -101,6 +117,16 @@ static func _form(y: float) -> Vector3:
 			return Vector3(cubic_interpolate(b[1], c[1], a[1], d[1], t), cubic_interpolate(b[2], c[2], a[2], d[2], t),
 					cubic_interpolate(b[3], c[3], a[3], d[3], t))
 	return Vector3(0, -0.008, -0.008)
+
+
+static func _wide(y: float, t: Dictionary) -> float:
+	## Half the width of this man's head at this height, or of his neck below it.
+	var at: Array = SHAPES[t["shape"]]["at"]
+	var by := float(at[0])
+	for i in 3:
+		by = lerpf(by, float(at[i + 1]), smoothstep(float(SHAPE_AT[i]), float(SHAPE_AT[i + 1]), y))
+	by = lerpf(float(t["neck"]), by, smoothstep(0.004, 0.026, y))
+	return _form(y).x * by + float(t["jaw"]) * _bump(0.0, y - 0.037, 1.0, 0.014)
 
 
 static func _bump(x: float, y: float, sx: float, sy: float) -> float:
@@ -119,55 +145,45 @@ static func beard_at(ax: float, y: float, z: float) -> float:
 	## Where a beard grows: jaw, chin and lip, up to the sideburns. face.gdshader
 	## has the same.
 	var top := lerpf(0.0735, 0.096, smoothstep(0.024, 0.066, ax))
-	return smoothstep(-0.016, 0.006, y) * (1.0 - smoothstep(top - 0.010, top + 0.002, y)) * smoothstep(-0.022, 0.004, z)
+	return smoothstep(0.004, 0.022, y) * (1.0 - smoothstep(top - 0.010, top + 0.002, y)) * smoothstep(-0.022, 0.004, z)
 
 
 static func mouth(ax: float, smile: float) -> float:
 	## How far the line of the mouth has risen at this distance from the middle.
 	## face.gdshader has the same.
-	return smile * 8.5 * minf(ax, 0.030) * minf(ax, 0.030)
+	return smile * 13.0 * minf(ax, 0.026) * minf(ax, 0.026)
 
 
 static func _relief(x: float, y: float, t: Dictionary) -> float:
-	## How far the features stand out of (or into) the front of the head.
+	## How far the few things that are modelled stand out of the front of the head.
 	var ax := absf(x)
 	var out := 0.0
-	# Nose: a soft bridge widening to a round end, and its wings.
-	var down := clampf((0.136 - y) / 0.046, 0.0, 1.0)
-	var under := smoothstep(0.0740, 0.0850, y)
-	var ridge := lerpf(0.0025, 0.0088 * float(t["nose"]), pow(down, 1.2)) * under * (1.0 - smoothstep(0.128, 0.150, y))
-	out += ridge * exp(-0.5 * pow(x / (lerpf(0.0070, 0.0105, down) * float(t["nose_wide"])), 2.0))
-	out += (0.0070 * float(t["tip"]) + 0.0030 * float(t["nose"])) * _bump(x, y - 0.0905 - float(t["turn"]), 0.0108 * float(t["nose_wide"]), 0.0098)
-	out += 0.0070 * _bump(ax - 0.0138 * float(t["nose_wide"]), y - 0.0855, 0.0052, 0.0052)
-	# Shallow sockets, a light brow, and cheeks like apples.
-	out -= 0.0080 * _bump(ax - EYE.x, y - EYE.y, 0.0175, 0.0135)
-	out += 0.0030 * float(t["brow"]) * _bump(ax - 0.028, y - 0.1480, 0.020, 0.0070)
-	out += 0.0072 * float(t["cheek"]) * _bump(ax - 0.0465, y - 0.0890, 0.0155, 0.0125)
-	# Mouth: the muzzle, two lips and the line between them, turned up at the
-	# corners into a tuck of the cheek.
-	var m := y - mouth(ax, float(t["smile"]))
-	out += 0.0042 * _bump(x, y - 0.0610, 0.026, 0.016)
-	var fade := 1.0 - smoothstep(0.014, 0.028, ax)
-	out += 0.0028 * float(t["lips"]) * exp(-0.5 * pow((m - 0.0630) / 0.0030, 2.0)) * fade
-	out += 0.0038 * float(t["lips"]) * exp(-0.5 * pow((m - 0.0532) / 0.0036, 2.0)) * fade
-	out -= 0.0030 * exp(-0.5 * pow((m - 0.0585) / 0.0017, 2.0)) * (1.0 - smoothstep(0.022, 0.030, ax))
-	out -= 0.0028 * _bump(ax - 0.0305, m - 0.0590, 0.0036, 0.0050)
-	out -= 0.0024 * _bump(x, y - 0.0440, 0.014, 0.0045)
-	# A round chin, and a soft jaw.
-	out += 0.0016 * _bump(ax - 0.040, y - 0.0330, 0.018, 0.0090)
-	out += 0.0062 * float(t["chin"]) * _bump(x, y - 0.0320, 0.0165, 0.0105)
+	# The nose: a bridge, and a good round end to it.
+	var broad := float(t["nose_wide"])
+	var at := 0.0865 + float(t["turn"])
+	var down := clampf((0.126 - y) / 0.036, 0.0, 1.0)
+	out += 0.0095 * float(t["nose"]) * pow(down, 1.3) * smoothstep(at - 0.004, at + 0.014, y) * exp(-0.5 * pow(x / lerpf(0.0062, 0.0095 * broad, down), 2.0))
+	# Round as a ball, not drawn up to a point.
+	var ball := 1.0 - (x * x / pow(0.0150 * broad, 2.0) + pow((y - at) / (0.0138 * lerpf(1.0, float(t["tip"]), 0.5)), 2.0))
+	out += 0.0135 * float(t["tip"]) * (sqrt(maxf(ball, 0.0)) * 0.75 + 0.25 * _bump(x, y - at, 0.0130 * broad, 0.0110))
+	out += 0.0040 * _bump(ax - 0.0125 * broad, y - at + 0.0015, 0.0055, 0.0055)
+	# A little room for the eyes, cheeks like apples, and a chin.
+	out -= 0.0036 * _bump(ax - 0.030, y - 0.1160, 0.018, 0.016)
+	out += 0.0070 * float(t["cheek"]) * _bump(ax - 0.0480, y - 0.0780, 0.0175, 0.0145)
+	out += 0.0020 * _bump(x, y - 0.0560, 0.026, 0.014)
+	out += 0.0060 * float(t["chin"]) * _bump(x, y - 0.0270, 0.0190, 0.0110)
 	return out
 
 
 static func _build(t: Dictionary) -> ArrayMesh:
 	var verts := PackedVector3Array()
-	var codes := PackedColorArray()   # r: hair, g: eye, b: ear
-	var uvs := PackedVector2Array()   # across the eye, in its radii
+	var codes := PackedColorArray()   # r: hair, b: ear
+	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var ys := _rows()
 	for y in ys:
 		var f := _form(y)
-		var w := f.x + float(t["jaw"]) * _bump(0.0, y - 0.035, 1.0, 0.022)
+		var w := _wide(y, t)
 		for k in SEG:
 			# Half of the columns in the front third, where the features are.
 			var u := float(k) / SEG * 2.0 - 1.0
@@ -183,17 +199,17 @@ static func _build(t: Dictionary) -> ArrayMesh:
 			if c > 0.0:
 				p.z += _relief(x, y, t) * smoothstep(0.0, 0.35, c)
 			if float(t["beard"]) > 0.0:
-				var lip := _bump(x, y - 0.0585, 0.017, 0.0055)
-				p += Vector3(s, -0.25, c).normalized() * 0.0075 * beard_at(absf(p.x), y, p.z) * (1.0 - lip) * (0.85 + 0.15 * sin(a * 31.0 + y * 90.0))
+				var lip := _bump(x, y - 0.0575, 0.022, 0.0065)
+				p += Vector3(s, -0.25, c).normalized() * 0.0075 * beard_at(absf(p.x), y, p.z) * (1.0 - lip) * (0.85 + 0.15 * sin(a * 15.0 + y * 60.0))
 			var line := hairline(p.z) + float(t["line"]) * smoothstep(0.02, 0.07, p.z)
 			var hair := smoothstep(line - 0.004, line + 0.010, y)
 			if hair > 0.0:
 				# Straight up at the crown, where the rings close, or they stay open.
-				var n := Vector3(s, 0.35 if y > 0.18 else 0.0, c).normalized().lerp(Vector3.UP, smoothstep(0.245, 0.262, y))
+				var n := Vector3(s, 0.35 if y > 0.18 else 0.0, c).normalized().lerp(Vector3.UP, smoothstep(0.225, 0.255, y))
 				# Thick hair, in soft locks, springing out over the ears.
-				var lock := sin(a * 11.0 + y * 55.0) + 0.5 * sin(a * 23.0 + y * 40.0)
+				var lock := sin(a * 9.0 + y * 42.0) + 0.4 * sin(a * 17.0 + y * 30.0)
 				var side := 0.8 * _bump(p.z + 0.030, y - 0.166, 0.050, 0.014) + 0.7 * _bump(p.z + 0.085, y - 0.050, 0.030, 0.030)
-				p += n * hair * (0.0072 + 0.0060 * side + 0.0021 * lock * (1.0 - smoothstep(0.215, 0.250, y)))
+				p += n * hair * (0.0085 + 0.0070 * side + 0.0026 * lock * (1.0 - smoothstep(0.205, 0.240, y)))
 			verts.append(p)
 			codes.append(Color(hair, 0.0, 0.0))
 			uvs.append(Vector2.ZERO)
@@ -204,10 +220,7 @@ static func _build(t: Dictionary) -> ArrayMesh:
 			var b := r * SEG + n
 			idx.append_array(PackedInt32Array([a, a + SEG, b, b, a + SEG, b + SEG]))
 	for side in [-1.0, 1.0]:
-		# The eye, set where the socket has made room for it.
-		var z := _form(EYE.y).y * pow(cos(asin(EYE.x / 0.079)), 0.86) + _relief(EYE.x, EYE.y, t)
-		_ball(verts, codes, uvs, idx, Vector3(EYE.x * side, EYE.y, z - EYE_R + EYE_OUT), side)
-		_ear(verts, codes, uvs, idx, side, float(t["ears"]))
+		_ear(verts, codes, uvs, idx, side, t)
 	for i in verts.size():
 		verts[i] = Vector3(verts[i].x * float(t["wide"]), verts[i].y * float(t["long"]), verts[i].z)
 	var st := SurfaceTool.new()
@@ -222,42 +235,24 @@ static func _build(t: Dictionary) -> ArrayMesh:
 	return st.commit()
 
 
-static func _ball(verts: PackedVector3Array, codes: PackedColorArray, uvs: PackedVector2Array, idx: PackedInt32Array, at: Vector3, side: float) -> void:
-	var base := verts.size()
-	var rows := 9
-	var seg := 20
-	for r in rows + 1:
-		var tilt := PI * 0.5 * float(r) / rows     # from straight ahead out to the side
-		for k in seg:
-			var a := TAU * k / seg
-			var n := Vector3(sin(tilt) * cos(a), sin(tilt) * sin(a), cos(tilt))
-			verts.append(at + n * EYE_R)
-			codes.append(Color(0, 1, 0))
-			uvs.append(Vector2(n.x * side, n.y))   # x outward from the nose
-	for r in rows:
-		for k in seg:
-			var a := base + r * seg + k
-			var b := base + r * seg + (k + 1) % seg
-			idx.append_array(PackedInt32Array([a, b, a + seg, b, b + seg, a + seg]))
-
-
-static func _ear(verts: PackedVector3Array, codes: PackedColorArray, uvs: PackedVector2Array, idx: PackedInt32Array, side: float, size: float) -> void:
-	## A shallow cup with a rolled rim, leaning back a little and standing off the head.
+static func _ear(verts: PackedVector3Array, codes: PackedColorArray, uvs: PackedVector2Array, idx: PackedInt32Array, side: float, t: Dictionary) -> void:
+	## A shallow cup with a rolled rim, leaning back a little and lying close to the head.
+	var size := float(t["ears"])
 	var base := verts.size()
 	var seg := 18
 	# radius share, how far out from the head
-	var rings := [[0.0, 0.003], [0.45, 0.004], [0.72, 0.009], [0.90, 0.0135], [1.0, 0.011], [0.92, 0.000], [0.70, -0.014]]
+	var rings := [[0.0, 0.002], [0.45, 0.003], [0.72, 0.006], [0.90, 0.0095], [1.0, 0.0075], [0.92, -0.001], [0.70, -0.014]]
 	for ring in rings:
 		for k in seg:
 			var a := TAU * k / seg
 			var up := sin(a)
 			var r := float(ring[0]) * size
-			var tall := 0.0285 if up > 0.0 else 0.0255
-			var fore := cos(a) * r * lerpf(0.0110, 0.0168, 0.5 + 0.5 * up * r)
+			var tall := 0.0250 if up > 0.0 else 0.0225
+			var fore := cos(a) * r * lerpf(0.0092, 0.0148, 0.5 + 0.5 * up * r)
 			var y := 0.108 + up * r * tall
 			var z := -0.012 + fore - up * r * 0.006
 			# The back edge stands away from the skull more than the front.
-			var out := 0.0815 + float(ring[1]) * 0.85 + (0.007 + 0.030 * (size - 0.95)) * clampf(-cos(a) * r, 0.0, 1.0)
+			var out := _wide(y, t) + 0.0015 + float(ring[1]) + (0.0035 + 0.022 * (size - 0.95)) * clampf(-cos(a) * r, 0.0, 1.0)
 			verts.append(Vector3(side * out, y, z))
 			codes.append(Color(0, 0, 1))
 			uvs.append(Vector2.ZERO)

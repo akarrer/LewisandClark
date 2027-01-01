@@ -6,7 +6,7 @@
  "sources": [
   "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-03"
  ],
- "portrayal": "Oto and Missouria presence, speech and dress are placeholders to be finished from published sources (ADR-0018). Their words are only what Fairfong and the journals report.",
+ "portrayal": "Oto and Missouria presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md. Their words are only what Fairfong and the journals report.",
  "when": {
   "region": "council_bluff",
   "date": "1804-08-03",
@@ -31,7 +31,7 @@
   {
    "id": "oto",
    "name": "Oto and Missouria",
-   "outfit": "messenger",
+   "outfit": "oto",
    "hat": false,
    "count": 13
   }

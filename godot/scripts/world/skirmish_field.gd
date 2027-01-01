@@ -29,13 +29,13 @@ static func start(p_rules: Skirmish, p_terrain: Terrain, p_leader: Leader, figur
 	var stood: Array[Vector3] = []
 	if stage != null:
 		for w in stage.cast.duplicate():
-			if w.key.begins_with("messenger"):
+			if w.nation() != "":
 				stood.append(w.global_position)
 				stage.cast.erase(w)
 				w.queue_free()
 	for i in p_rules.theirs.size():
 		var man := Fighter.new()
-		man.setup("messenger_%d" % i, "", Color(0.45, 0.36, 0.25), false)
+		man.setup("%s_%d" % [str(p_rules.def["nation"]).get_slice("_", 0), i], "", Color(0.45, 0.36, 0.25), false)
 		man.foe = p_leader
 		var ring := Vector3.FORWARD.rotated(Vector3.UP, i * 2.4) * (2.0 + 0.45 * i)
 		var at := stood[i] if i < stood.size() else f.centre + f._away * 8.0 + ring

@@ -23,6 +23,8 @@ uniform float caped = 0.0;
 uniform float has_cuffs = 1.0;
 uniform float has_kit = 1.0;      // the Corps' pouch belt and buckle
 uniform float linen = 1.0;        // 0 where the throat is bare: the stock is then his neck
+uniform float hide = 0.0;         // a breechcloth and leggings, and bare above the belt
+uniform vec3 robe : source_color = vec3(0.70, 0.58, 0.42);
 uniform float open_front = 0.0;   // 1 for a coat open down the front: the breeches show there
 // Where the skirt of his coat has swung to at the hem, in his own space (CorpsFigure).
 uniform vec3 swing = vec3(0.0);
@@ -130,6 +132,12 @@ void vertex() {
 		vec3 rt = off_leg(VERTEX, thighs[2].xyz, thighs[3].xyz, away, thick);
 		VERTEX += (dot(l, l) > dot(rt, rt) ? l : rt) * (1.0 - 2.0 * seated);
 	}
+	if (CUSTOM0.w > 5.5) {
+		// The robe hangs free below the belt.
+		float low = clamp((1.10 - CUSTOM0.y) / 0.55, 0.0, 1.0);
+		VERTEX += swing * low * low * 0.9 - vec3(0.0, 0.0, 0.9) * max(swing.z, 0.0) * low * low;
+		VERTEX.z -= low * low * 0.006 * (1.0 + sin(TIME * 1.9 + CUSTOM0.x * 14.0 + MODEL_MATRIX[3].x));
+	}
 	v_pos = VERTEX;
 }
 
@@ -183,11 +191,14 @@ void fragment() {
 	bare *= 1.0 - step(0.5, v_rest.w);
 	r = mix(vec4(r.xyz / max(r.x + r.y + r.z, 0.0001), 0.0) * step(0.0001, r.x + r.y + r.z), vec4(0.0, 0.0, 0.0, 1.0), bare);
 	if (r.x + r.y + r.z + r.w < 0.5) r = vec4(1.0, 0.0, 0.0, 0.0);
+	if (hide > 0.5 && v_rest.w < 0.5 && (on_arm || rq.y > 1.02)) r = vec4(0.0, 0.0, 0.0, 1.0);
 	// Below the waist, between the skirts of an open coat, he is in his breeches.
 	if (open_front > 0.5 && v_rest.w < 0.5 && rq.y < 1.03 && rq.z > 0.0 && r.x > 0.0) r = vec4(0.0, 1.0, 0.0, 0.0);
 	// Breeches to the knee, leggings gartered below it, shoes: each with its edge.
 	bool leg = r.y + r.z > 0.5 && v_rest.w < 0.5;
 	if (leg) r = vec4(0.0, step(0.497, rq.y), 1.0 - step(0.497, rq.y), 0.0);
+	// Leggings come to the top of the thigh, and there is his own skin above.
+	if (leg && hide > 0.5 && rq.y > 0.80) r = vec4(0.0, 0.0, 0.0, 1.0);
 	// The waistcoat where the coat hangs open: a long narrowing gap down the front.
 	float gap = rq.y < 1.25 ? mix(0.052, 0.030, smoothstep(1.03, 1.25, rq.y)) : mix(0.030, 0.056, smoothstep(1.25, 1.45, rq.y));
 	float tails = mix(0.985, 0.932, smoothstep(0.004, 0.045, abs(rq.x)));   // cut away in two points below
@@ -219,13 +230,13 @@ void fragment() {
 	}
 	// And in the cloth's shadow: a knee that comes through the skirt mid-stride,
 	// lit as if out in the open, showed as a pale patch on it.
-	float under = (v_rest.w < 0.5 && hem > 0.0) ? step(hem + 0.03, rq.y) * (r.y + r.z) : 0.0;
+	float under = (v_rest.w < 0.5 && hem > 0.0) ? step(hem + 0.03, rq.y) * (r.y + r.z) * (1.0 - hide) : 0.0;
 	under *= 1.0 - open_front * step(0.0, rq.z) * step(abs(rq.x), 0.098);
 	c = mix(c, coat * 0.55, under);
 	// Cuffs where the sleeve meets the wrist; a stock wrapped at the throat.
 	float cuff = on_arm ? step(0.655, along) * (1.0 - step(0.728, along)) * has_cuffs : 0.0;
 	c = mix(c, facing, cuff);
-	c *= 1.0 - (on_arm ? 0.45 * (1.0 - smoothstep(0.0, 0.006, abs(along - 0.652))) : 0.0);
+	c *= 1.0 - (on_arm ? 0.45 * (1.0 - smoothstep(0.0, 0.006, abs(along - 0.652))) * (1.0 - hide) : 0.0);
 	if (leg) {
 		c = mix(c, strap * 0.8, step(0.478, rq.y) * (1.0 - step(0.494, rq.y)));
 		// The seam down the outside of the legging, and its shade over the shoe.
@@ -240,13 +251,18 @@ void fragment() {
 	float belt = 1.0 - smoothstep(0.022, 0.025, abs(rq.x - 0.098 - (rq.y - 1.475) * 0.60));
 	c = mix(c, strap, has_kit * belt * step(along, 0.215) * step(1.03, rq.y) * step(v_rest.w, 2.5));
 	float code = floor(v_rest.w + 0.01);
-	float stock_band = step(4.5, code);
+	float stock_band = step(4.5, code) * step(code, 5.5);
 	if (code == 3.0) {
 		// The belt: dark leather, a line of stitching, a brass buckle in front.
 		c = strap * 0.75;
 		c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.002, abs(abs(rq.y - 1.045) - 0.017)));
 		vec2 b = abs(rq.xy - vec2(0.0, 1.045));
 		if (rq.z > 0.0 && has_kit > 0.5 && max(b.x / 0.026, b.y / 0.021) < 1.0 && max(b.x / 0.018, b.y / 0.013) > 1.0) c = vec3(0.50, 0.38, 0.16);
+	} else if (code == 6.0) {
+		// The dressed side out, its edges left dark; the hair is on the inside.
+		c = robe * (0.94 + 0.10 * noise(rq.xy * 14.0));
+		if (fract(v_rest.w) > 0.1 && fract(v_rest.w) < 0.9) c = vec3(0.20, 0.12, 0.07) * (1.3 + 0.9 * noise(rq.xy * 90.0));
+		else c = mix(c, vec3(0.13, 0.08, 0.045), step(rq.y, 0.545) + step(0.222, abs(rq.x)) * step(rq.y, 1.3));
 	} else if (code == 4.0) {
 		c = facing;
 	} else if (code == 5.0) {
@@ -264,7 +280,7 @@ void fragment() {
 	c *= 1.0 + weave * cloth;
 	// Where cloth meets cloth: the legs in the shade just under the hem, the
 	// inside of a skirt or cape in its own shadow.
-	if (hem > 0.0 && v_rest.w < 0.5) {
+	if (hem > 0.0 && v_rest.w < 0.5 && hide < 0.5) {
 		c *= 1.0 - 0.38 * smoothstep(hem - 0.16, hem - 0.01, v_rest.y) * (1.0 - smoothstep(hem + 0.02, hem + 0.05, v_rest.y)) * (r.y + r.z);
 	}
 	if (fract(v_rest.w) > 0.1 && fract(v_rest.w) < 0.9) {
@@ -284,6 +300,7 @@ void fragment() {
 	} else if (caped > 0.5 && code == 0.0) {
 		c *= 1.0 - 0.38 * (1.0 - smoothstep(0.325, 0.375, down)) * step(1.12, rq.y) * (1.0 - r.w);
 	}
+	if (code == 5.0 && linen < 0.5) c *= 1.11;   // his own neck, as light as the rest of him
 	float skinned = max(r.w, stock_band * (1.0 - linen));   // a bare throat is skin
 	ALBEDO = c * cloud_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	// Light the wrinkles: tilt the normal by the slope of what stands off it

@@ -29,8 +29,8 @@ static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> S
 		for i in int(part.get("count", 1)):
 			var w := Walker.new()
 			var key := str(part["outfit"])
-			if key == "messenger":
-				key = "messenger_%d" % n
+			if key in ["oto", "yankton"]:
+				key = "%s_%d" % [key, n]
 			w.setup(key, str(part["name"]), Color(0.45, 0.36, 0.25), bool(part.get("hat", false)))
 			# A loose file coming in, then a loose knot standing, not a column.
 			var rng := RandomNumberGenerator.new()

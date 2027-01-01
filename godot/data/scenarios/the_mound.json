@@ -10,7 +10,7 @@
  "sources": [
   "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-25"
  ],
- "portrayal": "Presence, speech and dress are placeholders to be finished from published sources (ADR-0018).",
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
  "start": "morning",
  "nodes": {
   "morning": {

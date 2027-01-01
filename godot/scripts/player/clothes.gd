@@ -40,6 +40,9 @@ const LET_OUT := {1: 0.016, 2: 0.018, 3: 0.018, 4: 0.014, 5: 0.004, 7: 0.004, 8:
 const CUTS := {
 	"frock": {"hem": 0.62, "open": 0.0, "cape": true, "belt": true, "collar": 0.040},  # a hunting shirt, belted, to mid-thigh, caped
 	"coat": {"hem": 0.56, "open": 0.42, "collar": 0.062},     # an officer's coat, skirts open in front
+	# Breechcloth, leggings and moccasins; and the same with a buffalo robe.
+	"clout": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "clout": 0.62},
+	"robe": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "clout": 0.62, "robe": true},
 	"shirt": {"hem": 0.78, "open": 0.0, "belt": true, "bare": true},     # a shirt worn out over the breeches
 }
 
@@ -155,15 +158,17 @@ static func _build(src: ArrayMesh, spec: Dictionary) -> ArrayMesh:
 			nrm[a] += f; nrm[b] += f; nrm[c] += f
 	for i in n:
 		nrm[i] = nrm[i].normalized() if nrm[i].length() > 1e-9 else Vector3.UP
-		pos[i] += nrm[i] * out_by[i]
+		# Skin is not let out as cloth is.
+		pos[i] += nrm[i] * out_by[i] * (0.15 if spec.has("clout") and arm[i] < 0.3 and thigh[i] < 0.3 and pos[i].y > 1.0 else 1.0)
 		# The cuff turned back, and the legging loose over the shoe.
-		pos[i] += nrm[i] * 0.008 * smoothstep(0.650, 0.664, absf(pos[i].x)) * (1.0 - smoothstep(0.722, 0.730, absf(pos[i].x))) * float(pos[i].y > 1.2)
+		if not spec.has("clout"):
+			pos[i] += nrm[i] * 0.008 * smoothstep(0.650, 0.664, absf(pos[i].x)) * (1.0 - smoothstep(0.722, 0.730, absf(pos[i].x))) * float(pos[i].y > 1.2)
 		pos[i] += nrm[i] * 0.007 * smoothstep(0.108, 0.120, pos[i].y) * (1.0 - smoothstep(0.13, 0.20, pos[i].y))
 		# Under the skirt the thighs are slimmed, so a stride that lifts the knee
 		# into the cloth does not bring it out through the front. Nothing sees
 		# them there; below the hem the breeches are full.
 		var under := smoothstep(hem - 0.03, hem + 0.05, pos[i].y)
-		pos[i] -= nrm[i] * 0.045 * thigh[i] * under
+		pos[i] -= nrm[i] * (0.012 if spec.has("clout") else 0.045) * thigh[i] * under
 
 		# The neckline lies flat under the collar, whatever the neck was doing.
 		if pos[i].y > 1.44 and pos[i].y < 1.60 and absf(pos[i].x) < 0.34 and cover[i] > 0.0:
@@ -238,12 +243,14 @@ static func _build(src: ArrayMesh, spec: Dictionary) -> ArrayMesh:
 	_add_cuffs(out, fmt_custom, pos, bool(spec.get("bare", false)))
 	_add_skirt(out, spec, fmt_custom, pos)
 	if spec.get("belt", false):
-		_add_belt(out, fmt_custom, pos)
+		_add_belt(out, fmt_custom, pos, 0.88 if spec.has("clout") else 1.0)
+	if spec.get("robe", false):
+		_add_robe(out, fmt_custom)
 	_add_neck(out, float(spec.get("collar", 0.0)), bool(spec.get("bare", false)), fmt_custom)
-	return _as_one(out, fmt_custom)
+	return _as_one(out, fmt_custom, spec.has("clout"))
 
 
-static func _as_one(parts: ArrayMesh, fmt: int) -> ArrayMesh:
+static func _as_one(parts: ArrayMesh, fmt: int, bare_arms := false) -> ArrayMesh:
 	## Every piece wears the same material, so they are drawn as one: a figure in
 	## seven surfaces is seven draws, and as many again in each shadow.
 	var kinds := [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_CUSTOM0]
@@ -262,9 +269,46 @@ static func _as_one(parts: ArrayMesh, fmt: int) -> ArrayMesh:
 			idx.append(i + base)
 		base += (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	all[Mesh.ARRAY_INDEX] = idx
+	if bare_arms:
+		_bare_arms(all)
 	var one := ArrayMesh.new()
 	one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all, [], {}, fmt)
 	return one
+
+
+## How thick a bare arm is, from the shoulder to the wrist: how far out, and the radius.
+const BARE_ARM := [[0.240, 0.078], [0.300, 0.060], [0.380, 0.052], [0.450, 0.046], [0.520, 0.0475], [0.600, 0.041], [0.680, 0.0305], [0.735, 0.0285]]
+
+
+static func _bare_arms(all: Array) -> void:
+	## An arm without a sleeve: taken in to one smooth taper, over every piece
+	## it is made of, so that no seam or cuff is left to see.
+	var V: PackedVector3Array = all[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = all[Mesh.ARRAY_NORMAL]
+	var R: PackedFloat32Array = all[Mesh.ARRAY_CUSTOM0]
+	for i in V.size():
+		var x := absf(V[i].x)
+		if R[i * 4 + 3] > 0.5 or x < float(BARE_ARM[0][0]) or x > float(BARE_ARM[-1][0]) or V[i].y < 1.2:
+			continue
+		var most := float(BARE_ARM[-1][1])
+		for k in BARE_ARM.size() - 1:
+			if x <= float(BARE_ARM[k + 1][0]):
+				most = lerpf(float(BARE_ARM[k][1]), float(BARE_ARM[k + 1][1]), smoothstep(float(BARE_ARM[k][0]), float(BARE_ARM[k + 1][0]), x))
+				break
+		var mid := ARM_AXIS.lerp(Vector2(1.4400, -0.0680), smoothstep(0.60, 0.72, x))
+		var off := Vector2(V[i].y, V[i].z) - mid
+		if off.length() < 0.004:
+			continue
+		var on := smoothstep(0.24, 0.31, x)
+		var to := off.normalized() * lerpf(off.length(), most if off.length() > most * 0.72 else off.length(), on)
+		V[i].y = mid.x + to.x
+		V[i].z = mid.y + to.y
+		N[i] = N[i].lerp(Vector3(0.0, off.x, off.y).normalized(), 0.9 * on).normalized()
+		R[i * 4 + 1] = V[i].y
+		R[i * 4 + 2] = V[i].z
+	all[Mesh.ARRAY_VERTEX] = V
+	all[Mesh.ARRAY_NORMAL] = N
+	all[Mesh.ARRAY_CUSTOM0] = R
 
 
 static func _headless(idx: PackedInt32Array, B: PackedInt32Array, W: PackedFloat32Array, was: PackedVector3Array) -> PackedInt32Array:
@@ -367,7 +411,7 @@ static func _add_cuffs(out: ArrayMesh, fmt: int, body: Array[Vector3], plain: bo
 		for q in ring:
 			most = maxf(most, q.distance_to(mid))
 			mean += q.distance_to(mid) / ring.size()
-		var wide := lerpf(mean, most, 0.4) - (0.003 if plain else 0.0)
+		var wide := lerpf(mean, most, 0.4) - (0.004 if plain else 0.0)
 		var sheet := Sheet.new()
 		# How far along the arm, and how far out from the widest of the sleeve.
 		var rows := [[0.650, -0.007], [0.654, 0.0015], [0.690, 0.0], [0.722, -0.004], [0.7275, -0.007], [0.7265, -0.011], [0.7225, 0.024 - wide]]
@@ -569,7 +613,7 @@ static func _add_skirt(out: ArrayMesh, spec: Dictionary, fmt: int, body: Array[V
 		var y := lerpf(WAIST, hem, t)
 		for k in seg + 1:
 			var ang := TAU * float(k % seg) / seg      # 0 at the front (+Z)
-			var least := Vector2(sin(ang) * lerpf(0.166, 0.215, sqrt(t)), cos(ang) * lerpf(0.126, 0.192, sqrt(t))).length()
+			var least := Vector2(sin(ang) * lerpf(0.166, 0.215, sqrt(t)), cos(ang) * lerpf(0.126, 0.192, sqrt(t))).length() * (0.88 if spec.has("clout") else 1.0)
 			# Never inside the body: out past the widest of hips and thighs at
 			# this height and bearing. A fixed ellipse left the mannequin's
 			# sculpted thighs standing out through the cloth even at rest.
@@ -586,11 +630,55 @@ static func _add_skirt(out: ArrayMesh, spec: Dictionary, fmt: int, body: Array[V
 			var spine := 0.5 * (1.0 - smoothstep(0.0, 0.3, t))   # at the waist it moves as the waist does
 			sheet.add(p, Vector2(float(k) / seg * 3.0, t), 1.0, PackedInt32Array([HIPS, THIGH_L, THIGH_R, SPINE_LOW]),
 					PackedFloat32Array([(1.0 - hang) * (1.0 - spine), hang * side * (1.0 - spine), hang * (1.0 - side) * (1.0 - spine), spine]))
-	sheet.stitch(rows, seg, func(k: int) -> bool: return absf(wrapf(TAU * (float(k) + 0.5) / seg, -PI, PI)) < open)
+	# A breechcloth is a flap before and a flap behind.
+	var flap := float(spec.get("clout", 0.0))
+	sheet.stitch(rows, seg, func(k: int) -> bool:
+		var from_front := absf(wrapf(TAU * (float(k) + 0.5) / seg, -PI, PI))
+		return from_front < open or (flap > 0.0 and from_front > flap and from_front < PI - flap))
 	sheet.commit(out, fmt)
 
 
-static func _add_belt(out: ArrayMesh, fmt: int, body: Array[Vector3]) -> void:
+static func _add_robe(out: ArrayMesh, fmt: int) -> void:
+	## A buffalo robe worn over the shoulders and hanging down the back, the hair
+	## side in: drawn a little forward over each shoulder, clear of the arms.
+	var sheet := Sheet.new()
+	var seg := 30
+	# Height, half width, how far behind at the middle, how far forward the edges
+	# come, and how much higher it is at the neck than out on the shoulder.
+	var rows := [[1.390, 0.138, 0.096, 0.0, 0.0], [1.430, 0.150, 0.082, 0.0, 0.014], [1.474, 0.164, 0.040, 0.0, 0.040], [1.490, 0.176, -0.030, 0.0, 0.045],
+			[1.472, 0.192, -0.115, 0.010, 0.040], [1.420, 0.208, -0.170, 0.030, 0.030], [1.330, 0.216, -0.196, 0.055, 0.0], [1.200, 0.222, -0.205, 0.075, 0.0],
+			[1.060, 0.228, -0.212, 0.085, 0.0], [0.900, 0.236, -0.226, 0.090, 0.0], [0.740, 0.244, -0.240, 0.092, 0.0], [0.600, 0.250, -0.250, 0.092, 0.0], [0.520, 0.246, -0.254, 0.092, 0.0]]
+	for r in rows.size():
+		var row: Array = rows[r]
+		var t := float(r) / (rows.size() - 1)
+		for k in seg + 1:
+			var u := float(k) / seg * 2.0 - 1.0
+			var x := u * float(row[1])
+			# In front of the shoulders it is two edges, with his chest between.
+			if r < 4:
+				x = signf(u) * lerpf(0.086 if r < 3 else 0.060, float(row[1]), absf(u))
+			var fold := (sin(u * 11.0 + 0.6) * 0.6 + sin(u * 19.0) * 0.4) * 0.011 * smoothstep(0.35, 1.0, t)
+			var p := Vector3(x, float(row[0]) + float(row[4]) * (0.5 - absf(u)) + (0.018 * u * u if r > 9 else 0.0), float(row[2]) + float(row[3]) * u * u * absf(u) - fold)
+			var low := smoothstep(1.35, 0.95, p.y)
+			sheet.add(p, Vector2(float(k) / seg * 2.0, t * 3.0), 6.0, PackedInt32Array([SPINE_TOP, SPINE_LOW, HIPS, 0]),
+					PackedFloat32Array([1.0 - low, low * 0.5, low * 0.5, 0.0]))
+	# Front rows are open over the breast and the throat.
+	for r in rows.size() - 1:
+		for k in seg:
+			if r < 3 and k == seg / 2 or r < 3 and k == seg / 2 - 1:
+				continue
+			var a := r * (seg + 1) + k
+			sheet.idx.append_array(PackedInt32Array([a, a + seg + 1, a + 1, a + 1, a + seg + 1, a + seg + 2]))
+	for i in range(0, sheet.idx.size(), 3):
+		var f := (sheet.verts[sheet.idx[i + 2]] - sheet.verts[sheet.idx[i]]).cross(sheet.verts[sheet.idx[i + 1]] - sheet.verts[sheet.idx[i]])
+		for j in 3:
+			sheet.norms[sheet.idx[i + j]] += f
+	for i in sheet.norms.size():
+		sheet.norms[i] = sheet.norms[i].normalized() if sheet.norms[i].length() > 1e-12 else Vector3.UP
+	sheet.commit(out, fmt)
+
+
+static func _add_belt(out: ArrayMesh, fmt: int, body: Array[Vector3], close := 1.0) -> void:
 	## Leather round the waist, over the seam of the skirt.
 	var seg := 40
 	var reach := _reach(body, WAIST + 0.03, WAIST - 0.03, 1, seg)
@@ -599,8 +687,8 @@ static func _add_belt(out: ArrayMesh, fmt: int, body: Array[Vector3]) -> void:
 	for r in rings.size():
 		for k in seg + 1:
 			var ang := TAU * float(k % seg) / seg
-			var least := Vector2(sin(ang) * 0.166, cos(ang) * 0.126).length()
-			var far := maxf(least, maxf(float(reach[0][k % seg]), float(reach[1][k % seg]))) + float(rings[r][1])
+			var least := Vector2(sin(ang) * 0.166, cos(ang) * 0.126).length() * close
+			var far := maxf(least, maxf(float(reach[0][k % seg]), float(reach[1][k % seg]))) + float(rings[r][1]) * (1.0 if close == 1.0 else 0.6)
 			sheet.add(Vector3(sin(ang) * far, WAIST + float(rings[r][0]), cos(ang) * far - 0.02), Vector2(float(k) / seg, float(r) / 3.0), 3.0,
 					PackedInt32Array([HIPS, SPINE_LOW, 0, 0]), PackedFloat32Array([0.5, 0.5, 0.0, 0.0]))
 	sheet.stitch(rings.size() - 1, seg)
@@ -613,7 +701,7 @@ static func _add_neck(out: ArrayMesh, collar: float, bare: bool, fmt: int) -> vo
 	var seg := 28
 	var stock := Sheet.new()
 	# y, radius to the side, to the front, to the back
-	var rings := [[1.572, 0.062, 0.050, 0.070], [1.560, 0.069, 0.060, 0.077], [1.540, 0.072, 0.066, 0.082], [1.518, 0.073, 0.069, 0.086], [1.490, 0.084, 0.076, 0.103], [1.462, 0.098, 0.078, 0.116]]
+	var rings := [[1.566, 0.052, 0.036, 0.066], [1.560, 0.059, 0.046, 0.073], [1.545, 0.062, 0.051, 0.077], [1.520, 0.064, 0.055, 0.082], [1.490, 0.078, 0.068, 0.099], [1.462, 0.096, 0.076, 0.114]]
 	if bare:
 		# His own neck, setting into the shoulders.
 		rings = [[1.575, 0.046, 0.034, 0.050], [1.550, 0.049, 0.037, 0.055], [1.525, 0.054, 0.043, 0.064], [1.500, 0.064, 0.053, 0.080], [1.482, 0.082, 0.064, 0.098], [1.452, 0.104, 0.070, 0.112]]
@@ -631,7 +719,7 @@ static func _add_neck(out: ArrayMesh, collar: float, bare: bool, fmt: int) -> vo
 		return
 	var sheet := Sheet.new()
 	var tall := 1.500 + collar
-	var turn := [[tall - 0.018, 0.105, 0.121], [tall + 0.004, 0.096, 0.112], [tall, 0.089, 0.104], [1.500, 0.094, 0.110], [1.462, 0.108, 0.125]]
+	var turn := [[tall - 0.018, 0.096, 0.114], [tall + 0.002, 0.087, 0.105], [tall - 0.002, 0.081, 0.098], [1.500, 0.088, 0.106], [1.462, 0.107, 0.124]]
 	for r in turn.size():
 		for k in seg + 1:
 			var ang := TAU * float(k % seg) / seg
