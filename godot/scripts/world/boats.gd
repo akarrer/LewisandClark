@@ -23,9 +23,13 @@ static func fleet(terrain: Terrain, canoes := false) -> Boats:
 	var along := Vector3(-to_water.z, 0.0, to_water.x)
 	# Where each one lies is a named place in the Region file, so the scatters
 	# can be told to leave that water clear (see region.gd).
-	var hulls := [keelboat(), pirogue(Color(0.58, 0.16, 0.11)), pirogue(Color(0.86, 0.83, 0.75))]
+	# Build only the ones wanted: a hull made and not put in the scene outlives
+	# the renderer, and the shipped game crashed on the way out.
+	var hulls: Array[Node3D] = []
 	if canoes:   # past Fort Mandan: the white pirogue, and dugouts
-		hulls = [pirogue(Color(0.86, 0.83, 0.75)), dugout(), dugout()]
+		hulls.assign([pirogue(Color(0.86, 0.83, 0.75)), dugout(), dugout()])
+	else:
+		hulls.assign([keelboat(), pirogue(Color(0.58, 0.16, 0.11)), pirogue(Color(0.86, 0.83, 0.75))])
 	for i in hulls.size():
 		var p: Vector3 = terrain.points["mooring_%d" % i]
 		var hull: Node3D = hulls[i]

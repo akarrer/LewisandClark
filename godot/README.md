@@ -37,3 +37,7 @@ step 2): `python godot/tools/build_heightmap.py` — this also writes a shaded-r
 - `scripts/player/` — the Leader's third-person controller and the Corps following behind
 - `data/trail_moments.json` — the six spike Trail Moments
 - `assets/ASSETS.json` — third-party asset manifest (all CC0, Quaternius)
+
+## The Windows version
+
+`sh tools/build_windows.sh` makes `../build/LewisAndClark-windows.zip` in under a minute, and opens and closes the built game in every Region. It needs Godot's export templates of the same version as the editor. It is not signed, so Windows warns whoever opens it first.

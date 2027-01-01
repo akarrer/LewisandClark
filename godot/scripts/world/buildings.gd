@@ -243,7 +243,7 @@ static func _earth_lodge(kind: int) -> Mesh:
 			_log(st, Vector3(3.0, 2.55, 7.9 + i * 0.32), Vector3(5.8, 2.55, 7.9 + i * 0.32), 0.06, LOG.darkened(0.1 * (i % 2)))
 		_log(st, Vector3(3.2, 3.05, 7.7), Vector3(3.2, 3.05, 10.7), 0.06, LOG)
 		_log(st, Vector3(5.6, 3.05, 7.7), Vector3(5.6, 3.05, 10.7), 0.06, LOG)
-	return _finish(st, 0.18).mesh
+	return _mesh(st, 0.18)
 
 
 static func _bull_boat(st: SurfaceTool, at: Vector3) -> void:
@@ -268,15 +268,19 @@ static func _start() -> SurfaceTool:
 
 
 static func _finish(st: SurfaceTool, holds: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mesh(st, holds)
+	return mi
+
+
+static func _mesh(st: SurfaceTool, holds: float) -> ArrayMesh:
 	st.index()
 	st.generate_normals()
 	var m := ShaderMaterial.new()
 	m.shader = load("res://scripts/world/built.gdshader")
 	m.set_shader_parameter("holds", holds)
 	st.set_material(m)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	return mi
+	return st.commit()
 
 
 static func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color, open: float) -> void:

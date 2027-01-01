@@ -71,7 +71,7 @@ You direct. One Claude session at a time does the work, wearing one hat. Hats ar
 | 5 Mar | Fixes only; build to Steam for review | Playtest changes | | |
 | 12 Mar | Release candidate | | | **17 March** |
 
-**Where it stands, 31 December 2026:** all eight Regions, the Epilogue, saving and a title menu are built, on drawn ground. What is left is settings, a Windows export, real ground, and people playing it. The dates above still hold for those.
+**Where it stands, 31 December 2026:** all eight Regions, the Epilogue, saving and a title menu are built, on drawn ground. Since then: sounds, and a Windows build (`tools/build_windows.sh`). What is left is real ground, a name, and people playing it. The dates above still hold for those.
 
 ## The gate on 31 January
 

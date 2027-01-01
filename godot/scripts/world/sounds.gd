@@ -69,6 +69,13 @@ func _ready() -> void:
 		p.play(_rng.randf() * 6.0)
 
 
+func _exit_tree() -> void:
+	for p: AudioStreamPlayer in _steady.values():
+		p.stop()
+		p.stream = null
+	_kept.clear()
+
+
 func levels() -> Dictionary:
 	## How much of each there is where he stands, 0 to 1.
 	var p := leader.global_position
