@@ -4,6 +4,8 @@ extends Node3D
 ## its speakers; whoever of them is not already walking with the Leader waits by
 ## the ring, and at any place the Errand sends him on to.
 ## "people" in its "errand" are others who are there and say nothing.
+## A dated Scenario finds the Leader wherever he is, so there its speakers come to
+## him, and go back to their work when it is over.
 ## A man is in one place at a time: if two Errands want Gass, he is at the nearer.
 
 const SEEN := 75.0      # no nearer than this do they appear or go
@@ -12,7 +14,7 @@ const STAND := [-0.5, 0.45, -1.3, 1.2, 0.0, -0.9, 0.85]   # round the far side o
 const NATION_OF := {"council_bluff": "oto", "spirit_mound": "yankton", "bad_river": "teton", "fort_mandan": "mandan", "great_falls": "mandan",
 		"camp_fortunate": "shoshone", "weippe": "nimiipuu", "fort_clatsop": "clatsop"}
 ## Of a Nation, or nobody's soldier: what each is dressed as.
-const OUTFITS := {"Charbonneau": "charbonneau", "Jusseaume": "trader", "Sacagawea": "sacagawea", "Woman": "NATION_woman"}
+const OUTFITS := {"Charbonneau": "charbonneau", "Jusseaume": "trader", "Fairfong": "trader", "Sacagawea": "sacagawea", "Woman": "NATION_woman"}
 
 var main: Node
 var _places: Array[Dictionary] = []   # {scenario, node ("" for where it begins), at, people: [Walker]}
@@ -181,6 +183,9 @@ func _process(delta: float) -> void:
 	_next = 0.4
 	var here: Vector3 = main.leader.global_position
 	var taken := {}   # who is somewhere already
+	_send_for(here)
+	for w: Walker in _come:
+		taken[w.display_name] = true
 	for stage in main.get_children():
 		if stage is ScenarioStage:
 			for w in stage.cast:
@@ -197,6 +202,71 @@ func _process(delta: float) -> void:
 				w.face_toward = here if here.distance_to(w.global_position) < 14.0 else place["at"]
 			if on != w.visible:
 				_show(w, on)
+
+
+var _come: Array[Walker] = []    # sent for, and with him now
+var _going: Array[Dictionary] = []   # {who, by}: on the way back, until then
+
+
+func _send_for(here: Vector3) -> void:
+	var s: Scenario = main.scenario
+	var playing: bool = s != null and not s.is_errand() and not main._scenario_waiting
+	if playing:
+		for line in _lines(s.node()):
+			var who := str(line.get("speaker", ""))
+			if who != "" and who != "Lewis" and not _about(who, here) and _come.size() < 4:
+				_come.append(_call(who, here))
+		for i in _come.size():
+			var w := _come[i]
+			w.face_toward = here
+			if here.distance_to(w.global_position) > 5.0:
+				var a: float = w.get_meta("from") + [0.0, 0.8, -0.8, 1.6][i]
+				w.route.assign([main.terrain.on_ground(here.x + sin(a) * 2.6, here.z + cos(a) * 2.6)])
+	elif s == null or s.is_errand():
+		for w in _come:
+			var off := (w.global_position - here).normalized() * 60.0
+			w.face_toward = Vector3.INF
+			w.route.assign([main.terrain.on_ground(here.x + off.x, here.z + off.z)])
+			_going.append({"who": w, "by": Time.get_ticks_msec() + 30000})
+		_come.clear()
+	for g in _going.duplicate():
+		if here.distance_to(g["who"].global_position) > 42.0 or Time.get_ticks_msec() > int(g["by"]):
+			g["who"].queue_free()
+			_going.erase(g)
+
+
+func _about(who: String, here: Vector3) -> bool:
+	## Whether he is here to say it: with the Leader, on the stage, or at a ring close by.
+	if man_id(who) != "" and main.the_corps.man(man_id(who)).get("status", "") != "present":
+		return true   # nobody to send for
+	for f in main.corps.values() + _come:
+		if f.display_name == who:
+			return true
+	for stage in main.get_children():
+		if stage is ScenarioStage:
+			for w in stage.cast:
+				if w.display_name == who:
+					return true
+	for place in _places:
+		for w in place["people"]:
+			if w.display_name == who and w.visible and here.distance_to(w.global_position) < 12.0:
+				return true
+	return false
+
+
+func _call(who: String, here: Vector3) -> Walker:
+	## From behind the Leader's shoulder, out of the picture, at a good walk.
+	var back: Vector3 = main.leader.camera.global_basis.z
+	var a := atan2(back.x, back.z) + (0.7 if _come.size() % 2 == 0 else -0.7)
+	var w := Walker.new()
+	var key := outfit(who, main.terrain.region.id)
+	w.setup(key, who, Color(0.45, 0.36, 0.25).lerp(Color(0.28, 0.32, 0.40), fposmod(hash(key) * 0.137, 1.0)), man_id(who) != "" and hash(key) % 3 != 0)
+	w.pace = 3.2
+	w.position = main.terrain.on_ground(here.x + sin(a) * 11.0, here.z + cos(a) * 11.0) + Vector3(0, 0.3, 0)
+	# He ends before the Leader's face, where he can be seen to speak.
+	w.set_meta("from", atan2(-back.x, -back.z) + 0.45)
+	add_child(w)
+	return w
 
 
 func _wanted(place: Dictionary) -> bool:

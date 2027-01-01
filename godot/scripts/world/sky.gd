@@ -507,7 +507,11 @@ func update(hour: float, delta: float) -> void:
 	# With the sun on the horizon nothing falls on the ground but the sky, and a
 	# pink sky over black ground is not what anybody sees at that hour.
 	var low := smoothstep(3.9, 4.8, hour) * (1.0 - smoothstep(6.0, 7.2, hour)) + smoothstep(18.9, 19.6, hour) * (1.0 - smoothstep(20.1, 21.0, hour))
-	env.ambient_light_energy = (p[5] + 1.5 * low) * (1.0 - storm * 0.35)
+	env.ambient_light_energy = (p[5] + 1.5 * low + 0.2 * night) * (1.0 - storm * 0.35)
+	# A night sky lights nothing, so some of the light then is a plain blue of its
+	# own: enough to tell who is speaking.
+	env.ambient_light_color = Color(0.36, 0.43, 0.62)
+	env.ambient_light_sky_contribution = 1.0 - 0.45 * night
 	# Haze by day is grey with a little warmth from the dust, not the sky's blue:
 	# blue laid over a cured, straw-gold prairie mixes to mint, and every hill
 	# past the near field went a cool green. Low suns keep the horizon's colour,

@@ -167,3 +167,26 @@ func test_everybody_who_speaks_in_an_errand_can_be_dressed_and_stood_there():
 				t.check(known, "%s: nobody knows how to dress %s (%s)" % [s.id, who, key])
 				if " " in who and who.get_slice(" ", 0) in ["Sgt.", "Pvt.", "Cpl."]:
 					t.check(Callers.man_id(who) != "", "%s: %s is not on the roll" % [s.id, who])
+
+func test_everybody_who_speaks_in_a_dated_scenario_can_be_sent_for():
+	var seen := 0
+	for file in DirAccess.get_files_at("res://data/scenarios"):
+		if not file.ends_with(".json"):
+			continue
+		var def: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios/" + file))
+		if def.has("errand"):
+			continue
+		var cast := []
+		for c in def.get("cast", []):
+			cast.append(c.get("name", ""))
+		var region := str(def.get("when", {}).get("region", "council_bluff"))
+		for nid in def["nodes"]:
+			for line in def["nodes"][nid].get("lines", []):
+				var who := str(line.get("speaker", ""))
+				if who in ["", "Lewis"] or who in cast:
+					continue
+				seen += 1
+				var key := Callers.outfit(who, region)
+				var known: bool = Callers.man_id(who) != "" or key in ["charbonneau", "trader", "sacagawea"] or key.get_slice("_", 0) in CorpsFigure.NATIONS
+				t.check(known, "%s: nobody knows how to dress %s (%s)" % [file, who, key])
+	t.check(seen > 20, "the dated Scenarios were read (%d lines)" % seen)
