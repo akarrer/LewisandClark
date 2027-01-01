@@ -142,7 +142,8 @@ func begin(p_main) -> void:
 				return
 			if sc.is_errand():
 				# Walk to where it is taken up, take it up, and see it through.
-				_steps = [["wait", 2.0], ["walk_to", str(sc.def["errand"]["at"]), 2.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]
+				main.terrain.points["ring"] = main._offers[sc.id].position
+				_steps = [["wait", 2.0], ["walk_to", "ring", 3.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]
 				for nid in sc.def["nodes"]:
 					var wait := str(sc.def["nodes"][nid].get("wait", ""))
 					if wait.begins_with("at:"):

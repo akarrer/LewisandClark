@@ -3,12 +3,10 @@
  "title": "At one shot",
  "note": "9 and 10 December 1805. Clark walked to the sea, met three Clatsop men coming home with salmon, and was taken to their village. They gave him clean mats to sit on, and fish and roots on neat platters of rushes. Next day, to show what the small rifle did, he shot the head off a duck. They all ran to pick it up, looked at the gun, looked at the ball, and talked about it a long time. He was badly bitten by fleas.",
  "errand": {
+  "behind": "village",
   "at": "village_edge",
   "label": "Go in and sit down",
-  "offset": [
-   -6,
-   -14
-  ]
+  "offset": [21, -7]
  },
  "when": {
   "region": "fort_clatsop",

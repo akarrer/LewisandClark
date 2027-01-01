@@ -3,8 +3,10 @@
  "title": "What a mule is worth",
  "note": "19 August 1805. Mules had come up from the Spanish country hand to hand, and the Shoshone valued one at two or three horses. Clark got his, with a Spanish saddle, for a waistcoat.",
  "errand": {
+  "people": [{"outfit": "shoshone", "name": "Shoshone"}],
   "at": "horse_herd",
   "label": "Look at the mule",
+  "beasts": {"mule": 1},
   "offset": [
    -12,
    6

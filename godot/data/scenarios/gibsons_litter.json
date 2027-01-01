@@ -3,6 +3,7 @@
  "title": "Carried in from the salt works",
  "note": "10 to 15 February 1806. Willard came in from the salt works with his knee cut by a tomahawk, and said that Bratton was very unwell and Gibson could not sit up. Pryor went out with four men and a litter, and on the evening of the 15th carried Gibson in. Lewis gave him nitre, sage tea, a footbath and thirty-five drops of laudanum, and he had a good night.",
  "errand": {
+  "people": [{"outfit": "gibson", "name": "Pvt. Gibson"}],
   "at": "shore_path",
   "label": "Hear how they are at the salt works",
   "offset": [

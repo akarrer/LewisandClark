@@ -504,7 +504,10 @@ func update(hour: float, delta: float) -> void:
 	env.tonemap_exposure = 1.05 - storm * 0.18
 	# Moonlight drains colour (scotopic vision), so warm grass doesn't glow olive at night.
 	env.adjustment_saturation = lerpf(lerpf(1.08, 0.72, storm), 0.5, night)
-	env.ambient_light_energy = p[5] * (1.0 - storm * 0.35)
+	# With the sun on the horizon nothing falls on the ground but the sky, and a
+	# pink sky over black ground is not what anybody sees at that hour.
+	var low := smoothstep(3.9, 4.8, hour) * (1.0 - smoothstep(6.0, 7.2, hour)) + smoothstep(18.9, 19.6, hour) * (1.0 - smoothstep(20.1, 21.0, hour))
+	env.ambient_light_energy = (p[5] + 1.5 * low) * (1.0 - storm * 0.35)
 	# Haze by day is grey with a little warmth from the dust, not the sky's blue:
 	# blue laid over a cured, straw-gold prairie mixes to mint, and every hill
 	# past the near field went a cool green. Low suns keep the horizon's colour,

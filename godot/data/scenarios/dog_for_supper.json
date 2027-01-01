@@ -3,6 +3,7 @@
  "title": "The price of a dog",
  "note": "October 1805. The men could not live on roots and dried fish, and there was no game. They began to buy dogs. Most came to like it; Lewis said that he preferred it to venison. Clark never could eat it. Some of the Nez Perce laughed at them, for they kept dogs but did not eat them.",
  "errand": {
+  "people": [{"outfit": "nimiipuu", "name": "Nez Perce"}, {"outfit": "nimiipuu_woman", "name": "Nez Perce"}],
   "at": "village_edge",
   "label": "See what there is to buy",
   "offset": [

@@ -3,6 +3,7 @@
  "title": "An old man who has walked it",
  "note": "20 August 1805. An old man said that he knew the road over the mountains to the north, though the chief and everyone else told Clark that there was none by that way. He went with them, with his sons. The Corps called him Toby. He lost the road once, in the snow, and found it, and got them over, and left one day without waiting for his pay.",
  "errand": {
+  "people": [{"outfit": "shoshone", "name": "Old man"}],
   "at": "village_edge",
   "label": "Talk with the old man",
   "offset": [

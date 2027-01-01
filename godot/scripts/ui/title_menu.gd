@@ -50,9 +50,7 @@ func _front() -> void:
 	_gap(18)
 	if pausing:
 		_button("Go on", _resume)
-		_button("Sound: %s" % ["off", "quiet", "full"][SaveGame.sound()], func():
-			SaveGame.set_sound((SaveGame.sound() + 1) % 3)
-			_front())
+		_button("Settings", _settings)
 		if can_save:
 			_button("Save", func():
 				save_asked.emit()
@@ -68,8 +66,32 @@ func _front() -> void:
 		if not _saved.is_empty():
 			_button("Go on: %s" % _saved["label"], _continue)
 		_button("Begin the expedition", _sure if not _saved.is_empty() else _resume)
+		_button("Settings", _settings)
 		_button("Leave", _leave)
 	_first()
+
+
+func _settings(at := 0) -> void:
+	## Each button says how it stands, and moves on when it is pressed.
+	_clear()
+	_say("Settings", 40, PARCHMENT)
+	_gap(14)
+	var picture := get_parent().get_node("Picture") as Picture
+	var full := SaveGame.setting("full_screen", 0) == 1
+	_button("Sound: %s" % ["off", "quiet", "full"][SaveGame.sound()], func():
+		SaveGame.set_sound((SaveGame.sound() + 1) % 3)
+		_settings(0))
+	_button("Picture: %s" % Picture.NAMES[picture.level], func():
+		picture.choose((picture.level + 1) % Picture.NAMES.size())
+		_settings(1))
+	_button("Full screen: %s" % ("yes" if full else "no"), func():
+		SaveGame.set_setting("full_screen", 0 if full else 1)
+		Picture.full_screen(not full)
+		_settings(2))
+	_say("If the game is slow, make the picture plainer.", 18, DIM)
+	_gap(6)
+	_button("Back", _front)
+	_first(at)
 
 
 func _sure() -> void:
@@ -126,12 +148,14 @@ func _clear() -> void:
 		c.queue_free()
 
 
-func _first() -> void:
+func _first(at := 0) -> void:
 	# So that a gamepad or the arrow keys have somewhere to start.
 	for c in _column.get_children():
 		if c is Button:
-			c.grab_focus()
-			return
+			if at == 0:
+				c.grab_focus()
+				return
+			at -= 1
 
 
 func _gap(height: float) -> void:

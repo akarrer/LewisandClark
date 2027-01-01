@@ -3,6 +3,8 @@
  "title": "Blue beads, and nothing else",
  "note": "The captains wanted a sea otter robe more than anything they saw, and the people who owned them would take nothing but blue beads. On 20 November 1805 they had got one at last, of two skins, for the belt of blue beads that Sacagawea wore. She was given a coat of blue cloth for it the next day. On 17 January a man would not part with his for less than six fathoms of them.",
  "errand": {
+  "people": [{"outfit": "clatsop", "name": "Clatsop", "count": 2}],
+  "behind": "village",
   "at": "village",
   "label": "Look at the robe",
   "offset": [

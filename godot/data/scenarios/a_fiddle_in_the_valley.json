@@ -3,6 +3,7 @@
  "title": "Cruzatte plays for the Shoshone",
  "note": "26 August 1805. Lewis reached the village, and had the fiddle played, and the men danced, much to the delight of everyone in it. He wrote that he was not in the mood: if the Shoshone chose now to leave, they were finished. He wrote it, and let the dance go on.",
  "errand": {
+  "people": [{"outfit": "shoshone", "name": "Shoshone", "count": 2}, {"outfit": "shoshone_woman", "name": "Shoshone"}, {"outfit": "shoshone", "name": "Boy", "size": 0.72}],
   "at": "village_edge",
   "label": "Have the fiddle brought up",
   "offset": [

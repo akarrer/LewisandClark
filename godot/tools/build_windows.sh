@@ -8,13 +8,14 @@ godot --headless --path . --export-release Windows "$out/LewisAndClark.exe" > "$
 grep "ERROR" "$out/../export.log"
 godot --headless --path . -s tools/licences.gd -- "$(cygpath -m "$PWD/$out")/LICENCES.txt" > /dev/null 2>&1
 [ -s "$out/LICENCES.txt" ] && [ -s "$out/LewisAndClark.exe" ] && [ -s "$out/LewisAndClark.pck" ] || { echo "something is missing"; exit 1; }
-# The built game itself must open in every Region, find what it asks for, and
+# The built game itself must open in every Region, find what it asks for, have
+# every Errand where a man can walk to it (scripts/debug/ring_check.gd), and
 # close without falling over: it is not as forgiving as the editor's is.
 bad=0
 for four in "council_bluff spirit_mound bad_river fort_mandan" "great_falls camp_fortunate weippe fort_clatsop"; do
 	for r in $four; do
 		(
-			"$out/LewisAndClark.exe" --headless --quit-after 30 -- --region=$r > "$out/../$r.log" 2>&1
+			"$out/LewisAndClark.exe" --headless -- --ring-check --region=$r > "$out/../$r.log" 2>&1
 			echo "exit $?" >> "$out/../$r.log"
 		) &
 	done
@@ -27,7 +28,7 @@ for four in "council_bluff spirit_mound bad_river fort_mandan" "great_falls camp
 	done
 done
 [ $bad = 0 ] || exit 1
-echo "opens and closes in all eight Regions"
+echo "opens and closes in all eight Regions, with every Errand in reach"
 python - "$(cygpath -m "$PWD/$out")" <<'PY'
 import shutil, sys
 from pathlib import Path

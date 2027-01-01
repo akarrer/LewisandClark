@@ -3,6 +3,7 @@
  "title": "Iron for corn",
  "note": "January and February 1805. The smiths' forge kept the Corps fed. The Mandan would give seven or eight gallons of corn for a piece of sheet iron four inches square cut from a burnt-out stove, and wanted most of all war axes of their own pattern. Lewis thought the blade too long and thin, and made them all the same.",
  "errand": {
+  "people": [{"outfit": "mandan", "name": "Mandan", "count": 2}],
   "at": "forge",
   "label": "See what the smiths are at",
   "offset": [

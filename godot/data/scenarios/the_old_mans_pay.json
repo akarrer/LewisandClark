@@ -3,6 +3,7 @@
  "title": "The old man's pay",
  "note": "9 October 1805. Two days down the river the old Shoshone guide and his son were seen running up the bank, going home, without having asked for their pay. Clark wanted a horseman sent after them. The chief told him not to: his own people's enemies along the way would only take it from him. Gass thought that he was afraid of the rapids.",
  "errand": {
+  "people": [{"outfit": "shoshone", "name": "Old man"}],
   "at": "yard_edge",
   "label": "Speak with the old guide",
   "offset": [

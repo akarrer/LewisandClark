@@ -105,6 +105,18 @@ func _ready() -> void:
 	add_child(sounds)
 	for grass in GrassField.fields(terrain, leader.camera):
 		add_child(grass)
+	var picture := Picture.new()
+	add_child(picture)
+	picture.begin(sky, _played)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--picture-check="):
+			var check = load("res://scripts/debug/picture_check.gd").new()
+			add_child(check)
+			check.begin(self, a.substr(16))
+	if "--ring-check" in OS.get_cmdline_user_args():
+		var rings = load("res://scripts/debug/ring_check.gd").new()
+		add_child(rings)
+		rings.begin.call_deferred(self)
 	var dust := Dust.new()
 	dust.build(terrain, leader)
 	add_child(dust)
@@ -738,6 +750,9 @@ func _lay_out_errands() -> void:
 				_start_scenario(s)
 		_offers[s.id] = offer
 		add_child(offer)
+	var callers := Callers.new()
+	add_child(callers)
+	callers.build(self)
 
 
 func _can_take_up() -> bool:

@@ -5,6 +5,7 @@
  "errand": {
   "at": "horse_herd",
   "label": "Trade for horses",
+  "beasts": {"horses": 4},
   "offset": [
    0,
    0

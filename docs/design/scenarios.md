@@ -57,3 +57,7 @@ A Region's `features.discoveries` list puts a specimen in the world — a skin o
 ## The Region end to end
 
 `-- --autopilot --slice --shots=<dir>` plays 1 to 3 August with the prompt choosing for itself: the hunters and the birthday dinner, Floyd's sick call, the Oto coming in at dusk, the council under the sail, the search for La Liberté, and the badger written up. Seven screenshots, and the Day Clock is wound through two midnights so the Corps lives the days.
+
+## Who is there when an Errand is taken up
+
+Everybody who speaks in an Errand stands by its ring, unless he already walks with the Leader (`scripts/world/callers.gd`). In its `errand`: `people` are others who are there and say nothing, `beasts` are `horses` and a `mule` brought up to look at, and `behind` names the place they stand before. `--ring-check` proves that every ring can be walked to past everything solid; `tools/build_windows.sh` runs it in every Region.

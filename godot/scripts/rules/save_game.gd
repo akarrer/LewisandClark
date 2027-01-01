@@ -43,17 +43,25 @@ static func read() -> Dictionary:
 const LOUDNESS := [-80.0, -12.0, 0.0]   # off, quiet, full
 
 
-static func sound() -> int:
+static func setting(called: String, otherwise: int) -> int:
 	var c := ConfigFile.new()
 	c.load(settings)
-	return clampi(int(c.get_value("sound", "level", 2)), 0, 2)
+	return int(c.get_value("game", called, otherwise))
+
+
+static func set_setting(called: String, to: int) -> void:
+	var c := ConfigFile.new()
+	c.load(settings)
+	c.set_value("game", called, to)
+	c.save(settings)
+
+
+static func sound() -> int:
+	return clampi(setting("sound", 2), 0, 2)
 
 
 static func set_sound(level: int) -> void:
-	var c := ConfigFile.new()
-	c.load(settings)
-	c.set_value("sound", "level", level)
-	c.save(settings)
+	set_setting("sound", level)
 	apply_sound()
 
 

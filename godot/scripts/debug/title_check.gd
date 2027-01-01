@@ -36,6 +36,15 @@ func _go() -> void:
 		_esc()
 		await _wait(0.6)
 		_shot("2_stopped")
+		SaveGame.settings = "user://title_check.cfg"
+		_press("Settings")
+		await _wait(0.3)
+		_press("Picture")
+		await _wait(1.0)
+		_shot("2_settings")
+		_press("Back")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.settings))
+		await _wait(0.3)
 		_press("Save")
 		await _wait(0.3)
 		left_at = {"clock": main.state.clock_str(), "x": roundi(main.leader.global_position.x), "z": roundi(main.leader.global_position.z), "whiskey": main.stores.find("whiskey")["qty"]}

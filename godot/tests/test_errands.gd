@@ -153,3 +153,17 @@ func _world(region: String) -> Dictionary:
 		corps.man("floyd")["status"] = "dead"
 	state.region_day_one = state.day_number()
 	return {"state": state, "corps": corps, "stores": Stores.load_manifest()}
+
+func test_everybody_who_speaks_in_an_errand_can_be_dressed_and_stood_there():
+	## People used to speak out of an empty beach (scripts/world/callers.gd).
+	for s in _errands():
+		var region := str(s.def["when"].get("region", "council_bluff"))
+		var places := Callers.speakers(s)
+		t.check(places.has(""), "%s begins somewhere" % s.id)
+		for place in places:
+			for who in places[place]:
+				var key := Callers.outfit(who, region)
+				var known: bool = Callers.man_id(who) != "" or key in ["charbonneau", "trader", "sacagawea"] or key.get_slice("_", 0) in CorpsFigure.NATIONS
+				t.check(known, "%s: nobody knows how to dress %s (%s)" % [s.id, who, key])
+				if " " in who and who.get_slice(" ", 0) in ["Sgt.", "Pvt.", "Cpl."]:
+					t.check(Callers.man_id(who) != "", "%s: %s is not on the roll" % [s.id, who])

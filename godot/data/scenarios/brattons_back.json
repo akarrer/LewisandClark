@@ -3,6 +3,7 @@
  "title": "Bratton's back",
  "note": "William Bratton came in from the salt works in February hardly able to stand, and was no better in March: a pain in the small of the back that nothing touched. Lewis tried flannel and a liniment of spirits of wine, camphor, castile soap and laudanum. He was still being carried in May, when Shields suggested sweating him, and a Nez Perce steam bath cured him.",
  "errand": {
+  "people": [{"outfit": "bratton", "name": "Pvt. Bratton"}],
   "at": "water_gate",
   "label": "See what can be done for Bratton",
   "offset": [

@@ -6,8 +6,8 @@
   "at": "canoe_yard",
   "label": "See how the canoes are to be made",
   "offset": [
-   0,
-   0
+   -3,
+   -12
   ]
  },
  "when": {

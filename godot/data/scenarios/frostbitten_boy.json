@@ -3,6 +3,7 @@
  "title": "The boy on the prairie",
  "note": "10 January 1805, forty below zero. A Mandan boy of about thirteen had lain out all night in antelope leggings and a buffalo robe, without a fire. His father had come to the fort in tears to ask if he was there. He walked in with his feet frozen, and Lewis kept him at the fort; later in the month he had to take off the toes of one foot.",
  "errand": {
+  "people": [{"outfit": "mandan", "name": "Boy", "size": 0.72}, {"outfit": "mandan", "name": "Father"}],
   "at": "sentry_rise",
   "label": "See who the sentry has found",
   "offset": [
