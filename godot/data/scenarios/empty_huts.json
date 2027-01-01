@@ -1,0 +1,178 @@
+{
+ "id": "empty_huts",
+ "title": "Thirty-two empty huts",
+ "note": "What is found if word of the Corps has come over the plains ahead of it and was bad. Invented: in history the Shoshone had heard nothing, and were only afraid. They had lost a great many people that spring to men with guns.",
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-13",
+   8
+  ],
+  "requires": {
+   "standing_below": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "nation": "shoshone",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "smoke",
+ "nodes": {
+  "smoke": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The fires are warm. They went this morning, all of them, and quickly. They have left a kettle. Nobody leaves a kettle."
+    },
+    {
+     "speaker": "Clark",
+     "text": "They could see us, and they know what we are. We might look at that."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave presents in the one good lodge, take nothing, and go back to the boats",
+     "cost": [
+      [
+       "blue_beads",
+       3
+      ],
+      [
+       "knives",
+       12
+      ],
+      [
+       "scarlet_cloth",
+       2
+      ],
+      [
+       "gift_kettles",
+       2
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.25,
+        "why": "we have killed nobody"
+       },
+       {
+        "when": {
+         "flag": "sacagawea_well"
+        },
+        "add": 0.15,
+        "why": "Sacagawea stays by the fire, where they can see her"
+       }
+      ]
+     },
+     "pass": "came",
+     "fail": "nobody"
+    },
+    {
+     "label": "Follow them up the mountain",
+     "note": "They will have to be caught.",
+     "effects": [
+      {
+       "deed": [
+        "pursuit",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "nobody"
+    },
+    {
+     "label": "Take the horses they could not catch",
+     "effects": [
+      {
+       "deed": [
+        "theft",
+        "shoshone"
+       ]
+      },
+      {
+       "horses": 6
+      }
+     ],
+     "next": "stole"
+    }
+   ]
+  },
+  "came": {
+   "effects": [
+    {
+     "deed": [
+      "gift",
+      "shoshone"
+     ]
+    },
+    {
+     "standing": [
+      "shoshone",
+      28
+     ]
+    },
+    {
+     "flag": "old_man_came"
+    },
+    {
+     "journal": "An old man has come back to his village to see what we are. I have not been so glad of a visitor in my life."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "One came back. An old man. He says, he is old, so it does not matter if you kill him."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Ask him to sit down."
+    }
+   ],
+   "end": true
+  },
+  "nobody": {
+   "effects": [
+    {
+     "hearten": -10
+    },
+    {
+     "journal": "The Shoshone will not come near us. We must cross the mountains with what we can get, or carry."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They are up there. They can see every step. They will stay up there as long as we stay here."
+    }
+   ],
+   "end": true
+  },
+  "stole": {
+   "effects": [
+    {
+     "hearten": -8
+    },
+    {
+     "journal": "Took six horses out of the village. There was no one to pay."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Six. One's lame, Captain, and one's somebody's pet. It came when I whistled."
+    }
+   ],
+   "end": true
+  }
+ }
+}

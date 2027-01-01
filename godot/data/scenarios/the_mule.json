@@ -1,0 +1,161 @@
+{
+ "id": "the_mule",
+ "title": "What a mule is worth",
+ "note": "19 August 1805. Mules had come up from the Spanish country hand to hand, and the Shoshone valued one at two or three horses. Clark got his, with a Spanish saddle, for a waistcoat.",
+ "errand": {
+  "at": "horse_herd",
+  "label": "Look at the mule",
+  "offset": [
+   -12,
+   6
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-19",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/19-aug-1805/",
+  "https://lewis-clark.org/day-by-day/24-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "mule",
+ "nodes": {
+  "mule": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's the best animal in the valley, Captain. It knows it, too."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "He says, two horses and a shirt. Or he likes your waistcoat."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him the waistcoat off your back",
+     "effects": [
+      {
+       "horses": 1
+      },
+      {
+       "standing": [
+        "shoshone",
+        4
+       ]
+      },
+      {
+       "hearten": 4
+      },
+      {
+       "flag": "has_a_mule"
+      }
+     ],
+     "next": "waist"
+    },
+    {
+     "label": "Offer him a looking-glass",
+     "cost": [
+      [
+       "looking_glasses",
+       1
+      ]
+     ],
+     "check": {
+      "base": 0.25,
+      "mods": []
+     },
+     "pass": "lucky",
+     "fail": "laugh"
+    },
+    {
+     "label": "Ask how a Spanish mule got here",
+     "next": "road"
+    }
+   ]
+  },
+  "waist": {
+   "effects": [
+    {
+     "journal": "Purchased a mule with a Spanish saddle for a waistcoat. I think it the better half of the bargain."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "It's following you, Captain. I think it thinks it bought you."
+    }
+   ],
+   "end": true
+  },
+  "lucky": {
+   "effects": [
+    {
+     "horses": 1
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "flag": "has_a_mule"
+    },
+    {
+     "journal": "Got a mule for a looking-glass, by luck and somebody's wife."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says his wife wants to see her face. Take it quickly."
+    }
+   ],
+   "end": true
+  },
+  "laugh": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He held it up so that the mule could look. The mule was not interested."
+    }
+   ],
+   "end": true
+  },
+  "road": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      2
+     ]
+    },
+    {
+     "discovery": [
+      "spanish_road",
+      "Learned: that the Shoshone trade with the Spanish, ten days to the south, for mules and bridles, and are refused guns."
+     ]
+    },
+    {
+     "journal": "They can reach the Spanish settlements in ten days. They complain that the Spanish will not let them have firearms."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "From people who had it from people who had it from the Spanish. Ten days south, by horse, then more. They will not sell guns there, he says. They say guns would make us kill each other."
+    }
+   ],
+   "end": true
+  }
+ }
+}

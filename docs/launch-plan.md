@@ -11,7 +11,7 @@ Written 31 December 2026: 76 days. One developer, one PC, one Claude Pro plan.
 | 3 | Bad River | I, 24-28 Sept 1804 | Teton | The Stand-off over the boat cable | Prairie dogs and the barrel of water; the stolen horse; the barking at night; a pronghorn; the Omaha prisoners; the bank goes in | Playable on drawn ground |
 | 4 | Fort Mandan | II, Nov 1804 - Apr 1805 | Mandan and Hidatsa | Build, winter, meet Sacagawea, set out | Shields's axes for corn; the buffalo in the snow; the fiddle in the village; the eclipse; frostbite; the keelboat's cargo home | Playable on drawn ground |
 | 5 | The Great Falls | III, 13 June - 15 July 1805 | none met | Which fork; the portage | The white bear; Sacagawea's fever and the sulphur spring; the iron boat; the cloudburst; the cache | Playable on drawn ground |
-| 6 | Camp Fortunate | IV, 12-30 Aug 1805 | Lemhi Shoshone | Horses, and Cameahwait | McNeal astride the river; the hungry hunters' deer; the sunk canoes; the map in the sand; a mule's price | |
+| 6 | Camp Fortunate | IV, 12-30 Aug 1805 | Lemhi Shoshone | Horses, and Cameahwait | McNeal astride the river; the hungry hunters' deer; the sunk canoes; the map in the sand; a mule's price | Playable on drawn ground |
 | 7 | Weippe Prairie | IV, 20 Sept - 7 Oct 1805 | Nez Perce | Starving in; the canoes | Camas and sickness; burnt-out canoes; branding and leaving the horses; Watkuweis; the colt | |
 | 8 | Fort Clatsop | V, Nov 1805 - Mar 1806 | Clatsop and Chinook | The vote; the winter; the canoe | The whale; the salt works; elk and rain; the blue-bead robe; moccasins by the hundred | |
 

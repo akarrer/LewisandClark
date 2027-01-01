@@ -61,6 +61,18 @@ The journals do not describe their winter dress, so this is George Catlin's, fro
 
 **Inferred:** a woman's long skin dress, leggings to the knee and robe, as the 1814 text gives them for the Teton and the Arikara. Nobody describes Sacagawea at Fort Mandan: not her age, her face or her clothes. She is dressed as a Hidatsa woman of the town she lived in.
 
+## Lemhi Shoshone (August 1805)
+
+From the 1814 edition, pp. 424 to 432 (Gutenberg 16565), and lewis-clark.org's page on the tippet.
+
+- Men: a robe of antelope, bighorn, deer or buffalo with the hair on, worn loose; a shirt of dressed skin halfway down the thigh, fringed and quilled at seams and shoulders; long antelope leggings; moccasins with quill figures.
+- The tippet: a strip of otter for a collar, and from it 100 to 250 rolls of ermine. Worn here by the chief and one man in four.
+- Women: the same, the shirt longer, to halfway down the leg, with a girdle, quilled over the breast.
+- Hair loose, or in two queues. Most had theirs cut at the neck for relations lost that spring, and Cameahwait's was shortest. About six in ten here.
+- Eagle feathers in the hair; collars of bear claws, the most prized, here one man in seven. Shell, elk tusks and sweetgrass collars are not made yet.
+- Shields of bull's hide, two feet and a half across, painted and feathered; short bows backed with sinew, in otter quivers. Three guns among sixty men.
+- No beards: this now holds for the men of every Nation in the game. Some had been given beards by chance.
+
 ## Not done yet
 
 Porcupine quillwork: the journals name it but describe no design, and one should not be made up. Musicians and their shields. Women and children. A chief in the coat and hat the captains gave him.

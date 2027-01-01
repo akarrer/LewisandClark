@@ -7,8 +7,11 @@
   "arrive": "1805-06-16",
   "arrival": "A mist stands over the plain to the west like smoke, and does not blow away. We have been hearing it since noon.",
   "leg": {
-    "note": "Camp Fortunate is not built yet. Give this a 'to', 'arrive' and 'days' when it is.",
-    "says": "Up the Missouri, July 1805, in eight canoes, toward the mountains. They have snow on them."
+    "to": "camp_fortunate",
+    "arrive": "1805-08-11",
+    "days": 27,
+    "note": "The Gates of the Mountains, the Three Forks, and the Jefferson till it would float nothing.",
+    "says": "Up the Missouri, July 1805, in canoes, toward the mountains. They have snow on them."
   },
   "points": [
     {

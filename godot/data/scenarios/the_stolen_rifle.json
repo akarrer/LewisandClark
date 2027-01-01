@@ -1,0 +1,245 @@
+{
+ "id": "the_stolen_rifle",
+ "title": "Drouillard's rifle",
+ "note": "22 August 1805. Drouillard sat down to eat with a young man and some women, and went to catch his horse, and the young man rode off with his rifle. He chased him ten miles, until the women's horses gave out, and made signs to them that he would not hurt them, and when the man rode close to see about it he caught hold of the gun and wrung it from him.",
+ "errand": {
+  "at": "women_path",
+  "label": "Hear what has happened to Drouillard",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-22",
+   13
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "gone",
+ "nodes": {
+  "gone": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I was eating with them. I turned my back for so long as it takes to catch a horse."
+    },
+    {
+     "speaker": "Clark",
+     "text": "How far ahead is he?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "I can see him. He is waiting to see what we do."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go after him alone, and no shooting",
+     "note": "What he did.",
+     "effects": [
+      {
+       "fatigue": [
+        "drouillard",
+        16
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "flag": "has_a_mule"
+        },
+        "add": 0.1,
+        "why": "take the mule"
+       }
+      ]
+     },
+     "pass": "got",
+     "fail": "lost"
+    },
+    {
+     "label": "Ask Cameahwait to get it back",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -2
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "flag": "changed_hats"
+        },
+        "add": 0.15,
+        "why": "he wore your hat"
+       },
+       {
+        "when": {
+         "flag": "fed_the_village"
+        },
+        "add": 0.1,
+        "why": "you fed his people"
+       }
+      ]
+     },
+     "pass": "returned",
+     "fail": "lost"
+    },
+    {
+     "label": "Let him have it",
+     "note": "One more gun against their enemies.",
+     "cost": [
+      [
+       "rifles",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "let"
+    },
+    {
+     "label": "Bring him down. It is four hundred yards",
+     "note": "A man, for a rifle.",
+     "effects": [
+      {
+       "deed": [
+        "pursuit",
+        "shoshone"
+       ]
+      },
+      {
+       "deed": [
+        "blood",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "shot"
+    }
+   ]
+  },
+  "got": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Drouillard ran him ten miles, and took back his gun with his own hands. He threw out the priming first, so that nobody should be hurt."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I told the women I was not angry. So he came to see if it was true. It was not true."
+    }
+   ],
+   "end": true
+  },
+  "returned": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      4
+     ]
+    },
+    {
+     "journal": "The chief had the rifle brought back, and was ashamed of it, more than he need have been."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "Here is your gun. He is my wife's brother. I would like you not to talk about it."
+    }
+   ],
+   "end": true
+  },
+  "lost": {
+   "effects": [
+    {
+     "take": [
+      "rifles",
+      1
+     ]
+    },
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "Lost a rifle."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He is a better rider than I am. I did not think I would say that in this life."
+    }
+   ],
+   "end": true
+  },
+  "let": {
+   "effects": [
+    {
+     "journal": "A young man has gone off with Drouillard's rifle. I find I do not want it back as much as I should."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "It pulls to the left. Somebody should tell him."
+    }
+   ],
+   "end": true
+  },
+  "shot": {
+   "effects": [
+    {
+     "hearten": -14
+    },
+    {
+     "flag": "fought_the_shoshone"
+    },
+    {
+     "journal": "A Shoshone was shot today, for a gun. They have all gone from our camp. Sacagawea has gone to sit by the river, and nobody has liked to go near."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You should not have done that, Captain. He was going to bring it back. He was laughing."
+    }
+   ],
+   "end": true
+  }
+ }
+}

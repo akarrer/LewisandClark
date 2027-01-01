@@ -15,11 +15,21 @@ static func add(f: CorpsFigure, skeleton: Skeleton3D) -> void:
 		f._hang(skeleton, "DEF-spine.003", Transform3D.IDENTITY, claws)
 	if f.nation() == "teton":
 		_teton(f, skeleton)
-	if f.nation() in ["yankton", "teton"] and not f._armed():
+	if f._outfit().get("tippet", false):
+		var tippet := MeshInstance3D.new()
+		tippet.name = "Tippet"
+		tippet.mesh = _kept("tippet", _tippet)
+		f._hang(skeleton, "DEF-spine.003", Transform3D.IDENTITY, tippet)
+	if f._outfit().get("shield", false):
+		var shield := MeshInstance3D.new()
+		shield.name = "Shield"
+		shield.mesh = _kept("shield", _shield)
+		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.2), Vector3(-0.02, 1.20, -0.215)), shield)
+	elif f.nation() in ["yankton", "teton", "shoshone"] and not f._armed() and not f.woman():
 		var bow := MeshInstance3D.new()
 		bow.name = "Bow"
 		bow.mesh = _kept("bow", _bow)
-		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.42), Vector3(0.02, 1.22, -0.265 if f._cut() == "robe" else -0.185)), bow)
+		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.42), Vector3(0.02, 1.22, -0.265 if f._cut().ends_with("robe") else -0.185)), bow)
 
 
 static func hair(f: CorpsFigure, head: Node3D) -> void:
@@ -46,7 +56,16 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 			head.add_child(hawk)
 		return
 	var grey: bool = (f._outfit()["hair"] as Color).get_luminance() > 0.3
-	if f.woman():
+	if f._outfit().get("mourning", false):
+		# Cut off at the neck, for the dead.
+		var cut := MeshInstance3D.new()
+		cut.name = "CutHair"
+		cut.mesh = _kept("hair", _long_hair)
+		cut.transform = Transform3D(Basis().scaled(Vector3(1.02, 0.56, 1.0)), Vector3(0, 0.170 * 0.44, 0))
+		head.add_child(cut)
+		_feathers(f, head)
+		return
+	if f.woman() or (f.nation() == "shoshone" and absi(hash(f.key + "queues")) % 2 == 0):
 		# Two plaits, one behind each ear, brought forward over the shoulder.
 		for side in [-1.0, 1.0]:
 			var braid := MeshInstance3D.new()
@@ -60,6 +79,10 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 	long.mesh = _kept("mandan hair%s" % grey, _mandan_hair.bind(grey)) if f.nation() == "mandan" else _kept("hair", _long_hair)
 	head.add_child(long)
 	f.gait.loose.append({"node": long, "bone": -1, "at": Transform3D.IDENTITY, "pivot": Vector3(0, 0.10, -0.06), "ease": 1.6})
+	_feathers(f, head)
+
+
+static func _feathers(f: CorpsFigure, head: Node3D) -> void:
 	for i in int(f._outfit().get("feathers", 0)):
 		var feather := MeshInstance3D.new()
 		feather.name = "Feather%d" % i
@@ -188,6 +211,56 @@ static func _mandan_hair(grey: bool) -> ArrayMesh:
 					_quad(st, last[k], last[k + 1], row[k + 1], row[k], c)
 			last = row
 	return _done(st, 0.6)
+
+
+static func _tippet() -> ArrayMesh:
+	## A collar of otter with the head and tail on, and a hundred and more rolls
+	## of ermine hung from it over the shoulders nearly to the waist, black at the tip.
+	var st := _start()
+	const N := 46
+	var fur := Color(0.20, 0.13, 0.09)
+	var collar: Array = []
+	for i in N + 1:
+		var a := TAU * i / N
+		var front := 0.5 + 0.5 * cos(a)
+		collar.append([sin(a) * lerpf(0.090, 0.112, front), lerpf(1.512, 1.448, front), -0.006 + cos(a) * (0.108 if cos(a) > 0.0 else 0.098), 0.021])
+	_tube(st, collar, fur, fur)
+	for ring in 2:
+		for i in N:
+			var a := TAU * (i + 0.5 * ring) / N
+			var front := 0.5 + 0.5 * cos(a)
+			var out := Vector3(sin(a), 0, cos(a) * 0.72)
+			var top := Vector3(sin(a) * lerpf(0.095, 0.116, front), lerpf(1.505, 1.440, front), -0.006 + cos(a) * (0.112 if cos(a) > 0.0 else 0.102))
+			# Over the slope of the shoulder, then straight down.
+			var wide := absf(sin(a))
+			var edge := top + out * lerpf(0.035, 0.125, wide) + Vector3.DOWN * lerpf(0.050, 0.075, wide)
+			var long := (0.20 if ring == 0 else 0.13) + 0.025 * sin(i * 2.7)
+			var end := edge + out * 0.018 + Vector3.DOWN * long
+			var tip := end + Vector3.DOWN * 0.035
+			var white := Color(0.93, 0.91, 0.85).darkened(0.07 * (i % 3))
+			_tube(st, [[top.x, top.y, top.z, 0.004], [edge.x, edge.y, edge.z, 0.0085], [end.x, end.y, end.z, 0.0075]], white, white)
+			_tube(st, [[end.x, end.y, end.z, 0.0075], [tip.x, tip.y, tip.z, 0.0]], Color(0.07, 0.06, 0.06), Color(0.07, 0.06, 0.06))
+	return _done(st, 0.8)
+
+
+static func _shield() -> ArrayMesh:
+	## Buffalo bull's hide, two feet across, painted, and feathered at the rim. Slung behind.
+	var st := _start()
+	const SEG := 28
+	var rings := [[0.0, -0.045, Color(0.47, 0.14, 0.10)], [0.06, -0.044, Color(0.47, 0.14, 0.10)], [0.061, -0.044, Color(0.80, 0.72, 0.56)], [0.20, -0.032, Color(0.80, 0.72, 0.56)],
+			[0.201, -0.032, Color(0.16, 0.22, 0.34)], [0.235, -0.024, Color(0.16, 0.22, 0.34)], [0.236, -0.024, Color(0.70, 0.60, 0.44)], [0.300, -0.006, Color(0.62, 0.52, 0.38)]]
+	for r in rings.size() - 1:
+		for k in SEG:
+			var a := TAU * k / SEG
+			var b := TAU * (k + 1) / SEG
+			_quad(st, Vector3(cos(a) * rings[r][0], sin(a) * rings[r][0], rings[r][1]), Vector3(cos(b) * rings[r][0], sin(b) * rings[r][0], rings[r][1]),
+					Vector3(cos(b) * rings[r + 1][0], sin(b) * rings[r + 1][0], rings[r + 1][1]), Vector3(cos(a) * rings[r + 1][0], sin(a) * rings[r + 1][0], rings[r + 1][1]), rings[r][2])
+	for i in 5:
+		var x := -0.20 + i * 0.10
+		var y := -sqrt(0.09 - x * x) + 0.02
+		_quad(st, Vector3(x - 0.012, y, -0.02), Vector3(x + 0.012, y, -0.02), Vector3(x + 0.014, y - 0.13, -0.022), Vector3(x - 0.014, y - 0.13, -0.022), Color(0.88, 0.85, 0.77))
+		_quad(st, Vector3(x - 0.014, y - 0.13, -0.022), Vector3(x + 0.014, y - 0.13, -0.022), Vector3(x + 0.002, y - 0.17, -0.022), Vector3(x - 0.002, y - 0.17, -0.022), Color(0.10, 0.08, 0.07))
+	return _done(st)
 
 
 static func _tufts(side: float, top: float, low: float) -> ArrayMesh:

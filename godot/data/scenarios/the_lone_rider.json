@@ -1,0 +1,150 @@
+{
+ "id": "the_lone_rider",
+ "title": "One man on a horse",
+ "note": "11 August 1805. Two miles off over the plain, the first of the people they had been looking for since spring. Lewis waved a blanket three times over his head and spread it on the ground, which is an invitation to sit. Shields and Drouillard, out on either side, did not see his signal to stop. The rider watched until they were close, and turned his horse into the willows.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-11",
+  "after_hour": 9
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/11-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "far",
+ "nodes": {
+  "far": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "There. By the far rise. One man, on a good horse. He has seen us. He has not decided."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Stop. Everybody, stop. If he goes, they will all know of us before night, and they will be gone."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spread a blanket, and sit down by it alone",
+     "note": "Call in the men on the flanks first. It will take time.",
+     "check": {
+      "base": 0.45,
+      "mods": [
+       {
+        "when": {
+         "standing_at_least": [
+          "shoshone",
+          -39
+         ]
+        },
+        "add": 0.05,
+        "why": "he has heard nothing bad of us"
+       },
+       {
+        "when": {
+         "flag": "sacagawea_well"
+        },
+        "add": 0.05,
+        "why": "she told you the sign"
+       }
+      ]
+     },
+     "pass": "waited",
+     "fail": "went"
+    },
+    {
+     "label": "Walk toward him, holding up beads and a looking-glass",
+     "note": "What Lewis did. Shields is still walking.",
+     "check": {
+      "base": 0.25,
+      "mods": []
+     },
+     "pass": "waited",
+     "fail": "went"
+    },
+    {
+     "label": "Ride him down",
+     "when": {
+      "horses_at_least": 1
+     },
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "went"
+    },
+    {
+     "label": "Let him go, and follow his tracks tomorrow",
+     "next": "tracks"
+    }
+   ]
+  },
+  "waited": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      8
+     ]
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "rider_waited"
+    },
+    {
+     "journal": "A man on an elegant horse let me come within a hundred paces, and went off at a walk."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He let you come as near as a stone's throw. Then he laughed, I think. He has gone to tell them there is a man over here who sits on blankets."
+    }
+   ],
+   "end": true
+  },
+  "went": {
+   "effects": [
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "He suddenly turned his horse about, gave him the whip, leaped the creek and disappeared in the willow brush in an instant, and with him vanished all my hopes of obtaining horses for the present."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Shields! I told you to stand still!"
+    },
+    {
+     "speaker": "Pvt. Shields",
+     "text": "I never saw you wave, Captain. I was looking at him."
+    }
+   ],
+   "end": true
+  },
+  "tracks": {
+   "effects": [
+    {
+     "journal": "Saw one man on a horse. We let him go, and will follow."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "A shod foot he would know for a white man's. So we go softly."
+    }
+   ],
+   "end": true
+  }
+ }
+}

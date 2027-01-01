@@ -1,0 +1,174 @@
+{
+ "id": "antelope_on_horseback",
+ "title": "Forty riders and no antelope",
+ "note": "14 August 1805. Lewis watched forty or fifty men hunt pronghorn on horseback, driving a herd from rider to rider for two hours until the horses were in a foam. They killed none. They had bows; the antelope had the whole valley. Drouillard's rifle, in the same weeks, brought in meat for both camps.",
+ "errand": {
+  "at": "antelope_ground",
+  "label": "Watch the hunt",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-14",
+   7
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/14-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "ride",
+ "nodes": {
+  "ride": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Twice round the valley, and they have not touched one. Look at the horses. Look at the men. They eat tonight what they catch today."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Lend them Drouillard, and his rifle",
+     "effects": [
+      {
+       "fatigue": [
+        "drouillard",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "he does not miss much"
+       }
+      ]
+     },
+     "pass": "meat",
+     "fail": "thin"
+    },
+    {
+     "label": "Ride with them",
+     "note": "Bareback, and with a bow.",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        10
+       ]
+      },
+      {
+       "standing": [
+        "shoshone",
+        6
+       ]
+      },
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "rode"
+    },
+    {
+     "label": "Watch, and write it down",
+     "next": "wrote"
+    }
+   ]
+  },
+  "meat": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      12
+     ]
+    },
+    {
+     "hides": 3
+    },
+    {
+     "flag": "fed_the_village"
+    },
+    {
+     "journal": "Drouillard killed three antelope, and gave them all away. Nobody in the village had eaten since yesterday."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Three. I kept the skins, and they kept everything else. There is nothing else left."
+    }
+   ],
+   "end": true
+  },
+  "thin": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      2
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They ran them all into the next valley before I had loaded."
+    }
+   ],
+   "end": true
+  },
+  "rode": {
+   "effects": [
+    {
+     "journal": "It was really entertaining to see them, and I cannot say that I was any use. About forty or fifty hunters engaged in the chase, and after two hours returned having killed none."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You fell off three times."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Twice. The third time I got down."
+    }
+   ],
+   "end": true
+  },
+  "wrote": {
+   "effects": [
+    {
+     "journal": "The chase of the antelope on horseback lasted two hours. They killed none, and were hungry, and were very cheerful."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You write that they are hungry?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "I write that they are good horsemen."
+    }
+   ],
+   "end": true
+  }
+ }
+}

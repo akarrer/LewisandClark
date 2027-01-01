@@ -1,0 +1,138 @@
+{
+ "id": "a_fiddle_in_the_valley",
+ "title": "Cruzatte plays for the Shoshone",
+ "note": "26 August 1805. Lewis reached the village, and had the fiddle played, and the men danced, much to the delight of everyone in it. He wrote that he was not in the mood: if the Shoshone chose now to leave, they were finished. He wrote it, and let the dance go on.",
+ "errand": {
+  "at": "village_edge",
+  "label": "Have the fiddle brought up",
+  "offset": [
+   12,
+   3
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-18",
+   17
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/26-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "play",
+ "nodes": {
+  "play": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They have never seen one, Captain. They think that it is hurt."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Play. All of us will dance",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      },
+      {
+       "hearten": 7
+      },
+      {
+       "fatigue": [
+        "lewis",
+        4
+       ]
+      }
+     ],
+     "next": "dance"
+    },
+    {
+     "label": "Ask them to dance for us, first",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "theirs"
+    },
+    {
+     "label": "Let the men dance, and sit out",
+     "note": "There is a great deal to worry about.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        5
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "sit"
+    }
+   ]
+  },
+  "dance": {
+   "effects": [
+    {
+     "journal": "I directed the fiddle to be played, and the party danced very merrily, much to the amusement and gratification of the natives."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "That one, with the white fur on his shoulders! He has it! He has the step!"
+    }
+   ],
+   "end": true
+  },
+  "theirs": {
+   "effects": [
+    {
+     "journal": "The Shoshone danced until late. I was woken several times in the night by their yells, and too tired to be kept awake by it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "I can play that. Wait. No. No, I cannot play that."
+    }
+   ],
+   "end": true
+  },
+  "sit": {
+   "effects": [
+    {
+     "journal": "The state of my own mind at this moment did not well accord with the prevailing mirth, as I somewhat feared that the caprice of the Indians might suddenly induce them to withhold their horses from us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "You could dance and worry, Captain. I do."
+    }
+   ],
+   "end": true
+  }
+ }
+}

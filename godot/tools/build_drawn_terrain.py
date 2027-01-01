@@ -19,6 +19,23 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # The forks of the Jefferson (now under Clark Canyon reservoir) in a wide
+    # level valley with hardly a tree, a small stream coming down from the west,
+    # and the dividing ridge closed in from thirty miles to a walk.
+    "camp_fortunate": {
+        "seed": 1708,
+        "river": [(-40, 640), (120, 610), (290, 640), (440, 690), (600, 672), (760, 715), (920, 700), (1080, 740)],
+        "landing": (620.0, 590.0),
+        "islands": [(520.0, 3.0, 70.0, 12.0, 0.4), (830.0, -5.0, 80.0, 14.0, -0.3)],
+        "upland": 6.0,
+        "rise_at": (430.0, 330.0),
+        "hills": [(120.0, 130.0, 120.0, 90.0, 46.0), (300.0, 60.0, 110.0, 70.0, 40.0), (520.0, 40.0, 120.0, 60.0, 34.0),
+                  (760.0, 70.0, 130.0, 70.0, 44.0), (950.0, 180.0, 90.0, 110.0, 36.0), (60.0, 330.0, 60.0, 80.0, 24.0)],
+        "far_bank": 30.0,
+        "creek": [(470, 660), (450, 590), (420, 520), (400, 450), (372, 380), (395, 310), (410, 240), (415, 170)],
+        "creek_half": 3.2,
+        "provenance": "Drawn by hand from the journals of August 1805; to be replaced by USGS 3DEP.",
+    },
     # The Great Fall and the canyon below it, from the south bank, where the
     # portage went. The river runs east, comes over the fall at x = 250, and is
     # shut in by walls with one long ravine down to the boats. Eighteen miles of

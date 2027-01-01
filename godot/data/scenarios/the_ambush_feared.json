@@ -1,0 +1,389 @@
+{
+ "id": "the_ambush_feared",
+ "title": "Are any of you not afraid to die?",
+ "note": "15 and 16 August 1805. Going down to meet Clark and the boats, which were not there yet, the Shoshone began to say that the strangers were leading them to their enemies. Lewis asked whether any of them was not afraid to die, and Cameahwait mounted. Some of the women wept as they left. Near the forks they stopped again. He and Lewis changed hats; Lewis gave him his gun, and his men gave up theirs, and said that if they were betrayed they could be shot with them. In between, Drouillard killed a deer, and the hungriest of them ate what he had thrown on the ground.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-16",
+  "after_hour": 8,
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "nation": "shoshone",
+ "cast": [
+  {
+   "id": "shoshone",
+   "name": "Cameahwait",
+   "outfit": "shoshone",
+   "hat": false,
+   "count": 12
+  }
+ ],
+ "stage": {
+  "from": "village_edge",
+  "to": "forks_meeting",
+  "radius": 14.0,
+  "prompt": "Go down with them to the forks"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/15-aug-1805/",
+  "https://lewis-clark.org/day-by-day/16-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "deer",
+ "nodes": {
+  "deer": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I shot one, and they came running. They ate what I threw away, Captain. As I threw it. They have had nothing for two days."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give them all of it, and shoot another",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      },
+      {
+       "flag": "fed_them"
+      },
+      {
+       "fatigue": [
+        "drouillard",
+        8
+       ]
+      }
+     ],
+     "next": "stop"
+    },
+    {
+     "label": "Keep a quarter, and give them the rest",
+     "note": "What Lewis did.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        5
+       ]
+      }
+     ],
+     "next": "stop"
+    },
+    {
+     "label": "Keep the deer",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -10
+       ]
+      }
+     ],
+     "next": "stop"
+    }
+   ]
+  },
+  "stop": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You say your friends are at the forks with boats. I do not see boats. My young men say that they see where a man could hide."
+    },
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "They've got arrows out, Captain. Not pointing. Just out."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him your rifle and your hat, and tell him to shoot you with it if you have lied",
+     "note": "And your men give theirs up too.",
+     "check": {
+      "base": 0.8,
+      "mods": [
+       {
+        "when": {
+         "flag": "fed_them"
+        },
+        "add": 0.1,
+        "why": "you fed them"
+       },
+       {
+        "when": {
+         "flag": "smoked_barefoot"
+        },
+        "add": 0.05,
+        "why": "you took your shoes off"
+       }
+      ]
+     },
+     "pass": "hats",
+     "fail": "wait"
+    },
+    {
+     "label": "Ask if any of them is not afraid to die",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -2
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "flag": "smoked_barefoot"
+        },
+        "add": 0.1,
+        "why": "you took your shoes off"
+       }
+      ]
+     },
+     "pass": "hats",
+     "fail": "wait"
+    },
+    {
+     "label": "Write a note, and say that it is from Clark and the boats are close",
+     "note": "It is not from Clark.",
+     "effects": [
+      {
+       "flag": "lied_to_cameahwait"
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": []
+     },
+     "pass": "hats",
+     "fail": "wait"
+    },
+    {
+     "label": "Take hold of the chief, and walk him to the forks",
+     "note": "Four rifles, against sixty bows.",
+     "effects": [
+      {
+       "deed": [
+        "hostage",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "held"
+    }
+   ]
+  },
+  "hats": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      8
+     ]
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "changed_hats"
+    },
+    {
+     "journal": "The chief with much ceremony put tippets about our necks such as they wore themselves. I gave him my cocked hat and feather, and my gun, and told him that if his enemies were in those bushes he could defend himself with it. I slept but little."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "It is a bad hat."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "It's a very bad hat."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "I will wear it. If there is anybody in those willows, he will shoot at me first. Come on."
+    }
+   ],
+   "end": true
+  },
+  "wait": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They will sit here. They will not go back, and they will not go on. It is something."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sit down with them, until the boats come",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        8
+       ]
+      }
+     ],
+     "next": "sat"
+    }
+   ]
+  },
+  "sat": {
+   "effects": [
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "We lay all night among people who did not know whether to kill us. I could not blame them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "Sixty of them and four of us, and not one's blinked since supper."
+    }
+   ],
+   "end": true
+  },
+  "held": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Captain. Let go of him. Let go of him now."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "So. It was true."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Let go, and put down your own rifle at his feet",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "fed_them"
+        },
+        "add": 0.15,
+        "why": "you fed them"
+       },
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.1,
+        "why": "nobody has been killed"
+       }
+      ]
+     },
+     "pass": "let_go",
+     "fail": "left"
+    },
+    {
+     "label": "Hold on, and give the order to fire",
+     "note": "There will be no horses after this. Not from anyone.",
+     "effects": [
+      {
+       "hearten": -10
+      },
+      {
+       "flag": "fired_first"
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "let_go": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      14
+     ]
+    },
+    {
+     "journal": "I laid hands on the chief, which was the worst thing I have done on this journey, and he forgave it, which was the best thing anyone else has."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You are afraid too. I had not thought of that."
+    }
+   ],
+   "end": true
+  },
+  "left": {
+   "effects": [
+    {
+     "hearten": -10
+    },
+    {
+     "journal": "The Shoshone have left us. I do not know how I shall tell Clark."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "They're going, Captain. All of them. The horses, too."
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:lemhi_forks",
+   "hint": "Shots! Call the men off",
+   "effects": [
+    {
+     "flag": "fought_the_shoshone"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Stop! Stop it! They are only trying to reach their horses!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bring in the hurt",
+     "next": "ruin"
+    }
+   ]
+  },
+  "ruin": {
+   "effects": [
+    {
+     "hearten": -12
+    },
+    {
+     "journal": "We have fought with the people we came two thousand miles to find. Her people."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Sacagawea heard the firing. She asked me who it was. I said I didn't know."
+    }
+   ],
+   "end": true
+  }
+ }
+}

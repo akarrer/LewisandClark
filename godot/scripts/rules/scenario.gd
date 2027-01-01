@@ -14,7 +14,7 @@ const DIR := "res://data/scenarios/"
 
 ## What a choice's ``when``, or a Skill Check modifier's, may ask.
 const CONDITIONS := ["present", "absent", "status", "sick_with", "flag", "not_flag", "all_flags", "no_flags",
-		"item", "fit_at_least", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date"]
+		"item", "fit_at_least", "horses_at_least", "horses_below", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date"]
 ## What an outcome may do.
 const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "give", "hides", "fatigue", "cue",
 		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest", "pass_to"]
@@ -280,6 +280,12 @@ func met(when: Dictionary, world: Dictionary) -> bool:
 						return false
 			"item":
 				if float(world["stores"].find(str(v[0])).get("qty", 0.0)) < float(v[1]):
+					return false
+			"horses_at_least":
+				if corps.horses < int(v):
+					return false
+			"horses_below":
+				if corps.horses >= int(v):
 					return false
 			"fit_at_least":
 				if corps.fit_count() < int(v):

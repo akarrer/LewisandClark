@@ -1,0 +1,44 @@
+{
+ "source": "Drawn by hand from the journals of August 1805; to be replaced by USGS 3DEP.",
+ "drawn": true,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.5,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   -40,
+   640
+  ],
+  [
+   120,
+   610
+  ],
+  [
+   290,
+   640
+  ],
+  [
+   440,
+   690
+  ],
+  [
+   600,
+   672
+  ],
+  [
+   760,
+   715
+  ],
+  [
+   920,
+   700
+  ],
+  [
+   1080,
+   740
+  ]
+ ]
+}

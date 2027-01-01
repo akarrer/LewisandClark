@@ -122,6 +122,9 @@ func begin(p_main) -> void:
 					# The day after, clear of whatever else that day holds.
 					main.state.set_date(str(when["from"][0]))
 					main.state.advance_date(1)
+			for other in main.scenarios:   # what came earlier the same day has been and gone
+				if other.id != sc.id and other.def["when"].has("date") and other.def["when"].get("date") == when.get("date", ""):
+					main.state.flags["scenario:" + other.id] = true
 			main.state.minute_of_day = int(float(when.get("after_hour", 14.0)) * 60.0) - 1
 			main._today = main._date_key()
 			main.scenario_prompt.auto_choose = true

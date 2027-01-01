@@ -1,0 +1,147 @@
+{
+ "id": "the_map_in_the_sand",
+ "title": "Heaps of sand",
+ "note": "20 August 1805. Cameahwait drew the rivers on the ground for Clark with a stick, and piled sand on each side for the mountains. The river there ran between rocks where neither man nor horse could go, in foam as far as he could see. He had heard from the Pierced Nose people beyond that it reached a great lake of bad water. They had a road. It was a bad one.",
+ "errand": {
+  "at": "drawn_earth",
+  "label": "Ask Cameahwait about the rivers",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-17",
+   14
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/17-aug-1805/",
+  "https://lewis-clark.org/day-by-day/20-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "draw",
+ "nodes": {
+  "draw": {
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "This is the river. Here it is all rocks, and white. Here, nobody has gone. This,"
+    },
+    {
+     "speaker": "Clark",
+     "text": "He's piling up sand."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "is mountains. And this. And this. I need more sand."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ask about the river again",
+     "note": "It would be so much easier.",
+     "next": "river"
+    },
+    {
+     "label": "Ask how the Pierced Noses come over to hunt",
+     "effects": [
+      {
+       "flag": "asked_the_road"
+      }
+     ],
+     "next": "road"
+    },
+    {
+     "label": "Draw him the way we came, and the ocean",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        6
+       ]
+      }
+     ],
+     "next": "ours"
+    }
+   ]
+  },
+  "river": {
+   "effects": [
+    {
+     "journal": "The account of the river is very bad. Clark will go and see it for himself, and I think will find it is just as he was told."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You are not listening. I will put more sand on it."
+    }
+   ],
+   "end": true
+  },
+  "road": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "flag": "knows_the_road"
+    },
+    {
+     "discovery": [
+      "nez_perce_road",
+      "Learned: that the Pierced Noses come over the mountains each year by a road to the north, and go hungry on it."
+     ]
+    },
+    {
+     "journal": "I instantly settled in my mind that if the Indians could pass these mountains with their women and children, we could also pass them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "They have a road, to the north. They told me that they were hungry on it all the way. There is an old man here who has walked it."
+    }
+   ],
+   "end": true
+  },
+  "ours": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      4
+     ]
+    },
+    {
+     "journal": "Cameahwait drew his rivers and I drew mine. They meet."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "All that? To come here?"
+    },
+    {
+     "speaker": "Clark",
+     "text": "To come past here."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "Then I will not say it is a good place to stay."
+    }
+   ],
+   "end": true
+  }
+ }
+}

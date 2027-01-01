@@ -1,0 +1,244 @@
+{
+ "id": "the_embrace",
+ "title": "Sixty riders",
+ "note": "13 August 1805. Sixty warriors came at full speed, expecting enemies. Lewis left his gun and went forward with the flag behind the old woman, who showed what she had been given. They threw an arm over his shoulder and laid a cheek to his, until he was covered in their paint and tired of the national hug. Then the chief, Cameahwait, had moccasins off before the pipe: it meant, may I always go barefoot if I am not your friend. They had nothing to give but cakes of berries.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-13",
+  "after_hour": 12,
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "nation": "shoshone",
+ "cast": [
+  {
+   "id": "shoshone",
+   "name": "Cameahwait",
+   "outfit": "shoshone",
+   "hat": false,
+   "count": 14
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 14.0,
+  "prompt": "Go and meet them"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "dust",
+ "nodes": {
+  "dust": {
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "Captain, that's sixty men at a gallop, and there's four of us."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Give me the flag."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put down the rifle, and walk out to them with the flag",
+     "next": "ring"
+    },
+    {
+     "label": "Stand in a line, with the rifles slung",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -4
+       ]
+      }
+     ],
+     "next": "ring"
+    },
+    {
+     "label": "Stand in a line, with the rifles up",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "ring"
+    }
+   ]
+  },
+  "ring": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "Ah-hi-e! Ah-hi-e!"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "It means, I am much pleased. Stand still, Captain. They are all going to do it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Embrace every one of them",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        10
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "pipe"
+    },
+    {
+     "label": "Embrace the chief, and give him the flag",
+     "cost": [
+      [
+       "flags",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      }
+     ],
+     "next": "pipe"
+    }
+   ]
+  },
+  "pipe": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Shoes off, Captain. He says, if he lies to you, may he go barefoot all his life. He says look at the ground here before you say it back."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take them off, and smoke",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        10
+       ]
+      },
+      {
+       "flag": "smoked_barefoot"
+      }
+     ],
+     "next": "tell"
+    },
+    {
+     "label": "Smoke with your boots on",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -10
+       ]
+      }
+     ],
+     "next": "tell"
+    }
+   ]
+  },
+  "tell": {
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "We had a camp of skin lodges. In the spring they came with guns, and we have these. My people eat berries, and hide. We have three guns. You have how many?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Promise that traders will come, with guns",
+     "note": "In some years. It may even be true.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        12
+       ]
+      },
+      {
+       "flag": "promised_shoshone_guns"
+      }
+     ],
+     "next": "food"
+    },
+    {
+     "label": "Promise nothing. Say that we need horses, and what we will pay",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        4
+       ]
+      }
+     ],
+     "next": "food"
+    },
+    {
+     "label": "Say that our friends have more guns than all his enemies",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -4
+       ]
+      }
+     ],
+     "next": "food"
+    }
+   ]
+  },
+  "food": {
+   "effects": [
+    {
+     "hearten": 8
+    },
+    {
+     "discovery": [
+      "first_salmon",
+      "Tasted: fresh salmon, given us by the Shoshone. We are over the top. This came up from the other ocean."
+     ]
+    },
+    {
+     "journal": "We were all caressed and besmeared with their grease and paint till I was heartily tired of the national hug. A piece of fresh salmon roasted perfectly convinced me that we were on the waters of the Pacific Ocean."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "This is what there is."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Berry cakes. And this is fish. This is salmon. Drouillard, this came out of the Pacific."
+    }
+   ],
+   "end": true
+  }
+ }
+}

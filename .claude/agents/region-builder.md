@@ -26,3 +26,4 @@ Done: the suite passes, and a `--brisk` run with `--region=<id>` has been looked
 - `"portage"` builds wagons, the iron boat, the spring and the great lodge. `"fleet": {"canoes": true}` moors canoes in place of the keelboat.
 - `"herds": [{"kind": "bear", "at": "place", ...}]` keeps animals about a named place.
 - `--points` lists where every place and bear stands; the last number in `--look` is the hour.
+- `"mountains": 330` raises ranges beyond the playable ground, pined, bare and snowed by height. `"lodges": {"brush": true}` builds brush huts with a horse staked at every other door. Herd kind `horse` does not run from people.

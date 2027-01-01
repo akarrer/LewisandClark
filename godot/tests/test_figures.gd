@@ -128,7 +128,7 @@ func test_hands_are_whole():
 
 
 func test_the_nations_wear_what_was_written_of_them():
-	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0}
+	var robes := {"oto": 0, "yankton": 0, "teton": 0, "mandan": 0, "shoshone": 0}
 	var claws := 0
 	var soldiers := 0
 	for who in robes:
@@ -138,10 +138,10 @@ func test_the_nations_wear_what_was_written_of_them():
 			var o := f._outfit()
 			t.eq(f.nation(), who, "he is of his Nation")
 			t.check(not o.get("kit", true), "and carries none of the Corps' kit")
-			t.check(Clothes.CUTS[o["cut"]].has("clout") or (who == "mandan" and str(o["cut"]).begins_with("skins")), "nor wears a soldier's frock")
+			t.check(Clothes.CUTS[o["cut"]].has("clout") or (who in ["mandan", "shoshone"] and str(o["cut"]).begins_with("skins")), "nor wears a soldier's frock")
 			robes[who] += 1 if o["cut"] == "robe" else 0
 			claws += 1 if o["claws"] else 0
-			t.check(not (who != "yankton" and o["claws"]), "the claws were seen on the Yankton")
+			t.check(o["claws"] == false or who in ["yankton", "shoshone"], "the claws were seen on the Yankton, and the Shoshone prized them")
 			soldiers += 1 if o["soldier"] else 0
 			t.check(not (who != "teton" and o["soldier"]), "raven skins were the mark of the Teton camp's officers")
 			f.free()

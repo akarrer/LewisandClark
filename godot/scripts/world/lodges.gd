@@ -18,6 +18,8 @@ static func camp_circle(terrain: Terrain, spec: Dictionary) -> Node3D:
 	var mid: Vector3 = terrain.points[str(spec["at"])]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1804
+	if bool(spec.get("brush", false)):
+		return _brush_camp(n, terrain, mid, spec, rng)
 	# The great lodge stands inside the ring, at the back of it.
 	_stand(n, terrain, mid + Vector3(-9, 0, 0), 1.75, rng, mid + Vector3(40, 0, 0))
 	var count := int(spec["count"])
@@ -31,6 +33,109 @@ static func camp_circle(terrain: Terrain, spec: Dictionary) -> Node3D:
 		if terrain.walkable(p.x, p.z):
 			_stand(n, terrain, p, rng.randf_range(0.88, 1.14), rng, mid)
 	return n
+
+
+static func _brush_camp(n: Node3D, terrain: Terrain, mid: Vector3, spec: Dictionary, rng: RandomNumberGenerator) -> Node3D:
+	## The Lemhi Shoshone in August 1805: one old leather lodge, the last left
+	## to them, in the middle of conical huts of willow brush, and beside each
+	## a horse or two on a stake (docs/research/shoshone-august-1805.md).
+	_stand(n, terrain, mid, 1.0, rng, mid + Vector3(40, 0, 20))
+	var count := int(spec["count"])
+	var wide := float(spec["radius"])
+	for i in count:
+		var a := i * 2.39996 + 0.4
+		var r := wide * sqrt((i + 3.0) / (count + 3.0)) + 5.0
+		var p := mid + Vector3(cos(a) * r, 0, sin(a) * r * 0.8)
+		if not terrain.walkable(p.x, p.z):
+			continue
+		var hut := StaticBody3D.new()
+		hut.position = terrain.on_ground(p.x, p.z) - Vector3(0, 0.1, 0)
+		hut.rotation.y = atan2(mid.x - p.x, mid.z - p.z) + rng.randf_range(-0.5, 0.5)
+		hut.scale = Vector3.ONE * rng.randf_range(0.85, 1.12)
+		var kind := 10 + i % 3
+		if not _made.has(kind):
+			_made[kind] = _brush_hut(kind)
+		var mi := MeshInstance3D.new()
+		mi.mesh = _made[kind]
+		hut.add_child(mi)
+		var shape := CollisionShape3D.new()
+		var c := CylinderShape3D.new()
+		c.radius = 1.6
+		c.height = 3.0
+		shape.shape = c
+		shape.position.y = 1.5
+		hut.add_child(shape)
+		n.add_child(hut)
+		if i % 2 == 0:   # his best horse, tied by the door day and night
+			var out := (p - mid).normalized().rotated(Vector3.UP, 0.9) * 3.6
+			var q := terrain.on_ground(p.x + out.x, p.z + out.z)
+			n.add_child(Props.cylinder(0.04, 0.8, POLE, q + Vector3(0, 0.3, 0)))
+			var horse := Wildlife.horse(i / 2, true)
+			horse.position = terrain.on_ground(q.x + 1.3, q.z + 0.5)
+			horse.rotation.y = rng.randf() * TAU
+			horse.scale = Vector3.ONE * rng.randf_range(0.90, 0.98)
+			(horse.get_node("Neck") as Node3D).rotation.x = rng.randf_range(-0.1, 0.9)
+			n.add_child(horse)
+		if i % 9 == 2:
+			var smoke := Props.village_smoke()
+			smoke.amount = 20
+			smoke.scale = Vector3.ONE * 0.16
+			smoke.position = terrain.on_ground(p.x + 3.0, p.z) + Vector3(0, 0.3, 0)
+			n.add_child(smoke)
+	return n
+
+
+static func _brush_hut(kind: int) -> ArrayMesh:
+	## Willow poles leaned together and brush laid on in courses, a low way in.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 300 + kind
+	const N := 30
+	const COURSES := 5
+	const TALL := 2.7
+	for row in COURSES:
+		var t0 := maxf(0.0, float(row) / COURSES - 0.06)
+		var t1 := float(row + 1) / COURSES + 0.07
+		for k in N * 7:
+			var a := TAU * (k + rng.randf()) / (N * 7)
+			if row < 2 and absf(wrapf(a, -PI, PI)) < 0.30:
+				continue
+			# A spray of brush: its butt below and its ragged top lapping the next.
+			var r0 := 1.85 * (1.0 - t0) + 0.07 + rng.randf() * 0.10
+			var r1 := 1.85 * (1.0 - minf(t1, 0.99)) + 0.10 + rng.randf() * 0.14
+			var w := rng.randf_range(0.025, 0.06)
+			var a1 := a + rng.randf_range(-0.22, 0.22)
+			var out0 := Vector3(sin(a), 0, cos(a))
+			var side0 := Vector3(cos(a), 0, -sin(a)) * w
+			var out1 := Vector3(sin(a1), 0, cos(a1))
+			var b := out0 * r0 + Vector3(0, t0 * TALL, 0)
+			var top := out1 * r1 + Vector3(0, t1 * TALL + rng.randf() * 0.22, 0)
+			var c := Color(0.31, 0.33, 0.17).lerp(Color(0.52, 0.43, 0.27), rng.randf()).darkened(rng.randf() * 0.28)
+			_quad(st, b - side0, b + side0, top + side0 * 0.35, top - side0 * 0.35, c.darkened(0.2), c)
+	# What is dark behind the brush, and the way in.
+	for k in N:
+		var a := TAU * k / N
+		var b := TAU * (k + 1) / N
+		var c := Color(0.12, 0.10, 0.07)
+		_quad(st, Vector3(sin(a) * 1.78, 0, cos(a) * 1.78), Vector3(sin(b) * 1.78, 0, cos(b) * 1.78), Vector3(0, TALL, 0), Vector3(0, TALL, 0), c, c)
+	for k in 9:   # pole ends
+		var a := TAU * (k + 0.3) / 9.0
+		var from := Vector3(sin(a) * 0.10, TALL - 0.1, cos(a) * 0.10)
+		var to := Vector3(-sin(a) * 0.26, TALL + rng.randf_range(0.35, 0.7), -cos(a) * 0.26)
+		for turn in 2:
+			var s := Vector3(cos(a), 0, -sin(a)) * 0.022 if turn == 0 else Vector3(sin(a), 0, cos(a)) * 0.022
+			_quad(st, from - s, from + s, to + s, to - s, POLE, POLE)
+	st.index()
+	st.generate_normals()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 1.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(m)
+	return st.commit()
 
 
 static func _stand(n: Node3D, terrain: Terrain, p: Vector3, size: float, rng: RandomNumberGenerator, door_to: Vector3) -> void:

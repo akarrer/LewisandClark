@@ -479,6 +479,12 @@ func skirt_height(x: float, z: float) -> float:
 	var out := Vector2(x - cx, z - cz).length()
 	var h := height_at(cx, cz)
 	h = lerpf(h, 12.0 + _skirt_noise.get_noise_2d(x, z) * 45.0 + out * 0.012, smoothstep(0.0, 900.0, out))
+	var tall := float(region.data.get("mountains", 0.0)) if region != null else 0.0
+	if tall > 0.0:
+		# Ranges standing one behind another, ridged, with gaps between them.
+		var ridge := 1.0 - absf(_skirt_noise.get_noise_2d(x * 0.9 + 900.0, z * 0.9))
+		var spur := 1.0 - absf(_skirt_noise.get_noise_2d(x * 3.1, z * 3.1 + 300.0))
+		h += tall * (pow(ridge, 3.0) * 0.72 + pow(spur, 2.0) * 0.28) * smoothstep(250.0, 1500.0, out)
 	if out > 0.0 and out < 1.0:
 		h -= 0.4  # meet the playable edge just below it
 	return h
@@ -492,7 +498,7 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 	_skirt_noise = noise
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var step := 64.0
+	var step := 64.0 if region == null or not region.data.has("mountains") else 32.0
 	var lo := -2048.0
 	var n := int((SIZE - 2.0 * lo) / step) + 1
 	var verts: Array[Vector3] = []
@@ -512,6 +518,13 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 			var slope := 1.0 - nor.y
 			var c := Color(0.60, 0.56, 0.32).lerp(Color(0.42, 0.48, 0.26), noise.get_noise_2d(v.x * 3.0, v.z * 3.0) * 0.5 + 0.5)
 			c = c.lerp(Color(0.62, 0.50, 0.33, 0.0), clampf(slope * 3.0, 0.0, 1.0))
+			var tall := float(region.data.get("mountains", 0.0)) if region != null else 0.0
+			if tall > 0.0:
+				# Pines up the flanks, then rock, then last winter's snow.
+				var up := v.y / tall + noise.get_noise_2d(v.x * 6.0, v.z * 6.0) * 0.12
+				c = c.lerp(Color(0.17, 0.23, 0.17, 0.0), smoothstep(0.20, 0.38, up))
+				c = c.lerp(Color(0.43, 0.40, 0.38, 0.0), smoothstep(0.50, 0.62, up))
+				c = c.lerp(Color(0.90, 0.92, 0.95, 0.0), smoothstep(0.66, 0.78, up))
 			st.set_color(c)
 			st.set_normal(nor)
 			st.add_vertex(v)
