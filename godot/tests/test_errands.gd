@@ -190,3 +190,8 @@ func test_everybody_who_speaks_in_a_dated_scenario_can_be_sent_for():
 				var known: bool = Callers.man_id(who) != "" or key in ["charbonneau", "trader", "sacagawea"] or key.get_slice("_", 0) in CorpsFigure.NATIONS
 				t.check(known, "%s: nobody knows how to dress %s (%s)" % [file, who, key])
 	t.check(seen > 20, "the dated Scenarios were read (%d lines)" % seen)
+
+func test_what_an_errand_points_at_can_be_built():
+	for s in _errands():
+		for kind in s.def["errand"].get("things", []):
+			t.check(str(kind) in Things.KINDS, "%s: nobody can build a %s" % [s.id, kind])

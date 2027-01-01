@@ -3,6 +3,7 @@
  "title": "Buried by the river",
  "note": "6 October 1805. The saddles went into a hole near a bend of the river half a mile below the camp, at night, with a canister of powder and a bag of balls.",
  "errand": {
+  "things": ["cache"],
   "at": "cache_ground",
   "label": "Bury the saddles",
   "offset": [

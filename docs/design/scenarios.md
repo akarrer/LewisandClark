@@ -60,4 +60,4 @@ A Region's `features.discoveries` list puts a specimen in the world — a skin o
 
 ## Who is there when an Errand is taken up
 
-Everybody who speaks in an Errand stands by its ring, unless he already walks with the Leader (`scripts/world/callers.gd`). In its `errand`: `people` are others who are there and say nothing, `beasts` are `horses` and a `mule` brought up to look at, and `behind` names the place they stand before. `--ring-check` proves that every ring can be walked to past everything solid; `tools/build_windows.sh` runs it in every Region.
+Everybody who speaks in an Errand stands by its ring, unless he already walks with the Leader (`scripts/world/callers.gd`). In its `errand`: `people` are others who are there and say nothing, `beasts` are `horses` and a `mule` brought up to look at, `things` are what the words point at (`scripts/world/things.gd`), and `behind` names the place they stand before. `--ring-check` proves that every ring can be walked to past everything solid; `tools/build_windows.sh` runs it in every Region.

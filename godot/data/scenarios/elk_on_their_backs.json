@@ -3,6 +3,7 @@
  "title": "Elk, and the carrying of it",
  "note": "The hunters killed 155 elk and 20 deer that winter, by Whitehouse's count of 20 March. It rained on all of it. What was not eaten in three or four days spoiled, and the herds went further off each week, so that the work was less in the shooting than in the carrying.",
  "errand": {
+  "things": ["elk"],
   "at": "elk_swamp",
   "label": "Help with the elk",
   "offset": [

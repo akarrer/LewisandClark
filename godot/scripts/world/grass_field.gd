@@ -66,7 +66,8 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 		var q: Vector3 = terrain.points[str(bare[i]["at"])]
 		rest.append(Vector3(q.x, q.z, float(bare[i]["radius"])))
 	pm.set_shader_parameter("bare_count", rest.size())
-	rest.resize(8)
+	_bare = rest.duplicate()
+	rest.resize(BARE)
 	pm.set_shader_parameter("bare", rest)
 	if bare.size() > 0:
 		pm.set_shader_parameter("camp_clear", float(bare[0]["radius"]))
@@ -95,6 +96,21 @@ func _process(_delta: float) -> void:
 	if follow:
 		var p := follow.global_position
 		global_position = Vector3(snappedf(p.x, spacing), 0.0, snappedf(p.z, spacing))
+
+
+const BARE := 24   # patches, as in grass_field.gdshader
+var _bare := PackedVector3Array()
+
+
+func clear(patches: PackedVector3Array) -> void:
+	## More bare ground (x, z, radius), after it is built.
+	for p in patches:
+		if _bare.size() < BARE:
+			_bare.append(p)
+	var all := _bare.duplicate()
+	all.resize(BARE)
+	process_material.set_shader_parameter("bare_count", _bare.size())
+	process_material.set_shader_parameter("bare", all)
 
 
 static func r_is_last(min_dist: float) -> bool:

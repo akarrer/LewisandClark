@@ -3,6 +3,7 @@
  "title": "Stones in the boats",
  "note": "19 to 23 August 1805. They had done with the river. The baggage that could not go over was buried in the night three-quarters of a mile below the forks, out of sight of everyone, and the canoes were filled with stones and sunk in a pond, to keep them from fire and high water. They were there the next summer.",
  "errand": {
+  "things": ["cache"],
   "at": "cache_ground",
   "label": "See to the cache",
   "offset": [

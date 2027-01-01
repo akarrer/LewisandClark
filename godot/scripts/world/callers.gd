@@ -90,6 +90,10 @@ func build(p_main: Node) -> void:
 		var by_place := speakers(s)
 		if s.def["errand"].has("beasts"):
 			add_child(_beasts(terrain, ring, s.def["errand"]["beasts"]))
+		for kind in s.def["errand"].get("things", []):
+			var thing := Things.lay(terrain, ring, ring - terrain.points["start"], str(kind))
+			add_child(thing)
+			_clear_grass.call_deferred(thing.get_meta("bare"))   # it is sown after this
 		for node in by_place:
 			var at := ring
 			if node != "":
@@ -173,6 +177,12 @@ func _stand(s: Scenario, at: Vector3, place: int, key: String, who: String) -> W
 	add_child(w)
 	_show(w, false)
 	return w
+
+
+func _clear_grass(patches: PackedVector3Array) -> void:
+	for grass in main.get_children():
+		if grass is GrassField:
+			grass.clear(patches)
 
 
 func _process(delta: float) -> void:

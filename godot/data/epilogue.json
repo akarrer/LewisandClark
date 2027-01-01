@@ -1,5 +1,5 @@
 {
- "_note": "The Epilogue (ADR-0011): the journey home, told. Every paragraph whose 'when' is met is shown, in order; conditions are those of Scenarios. It is never softer than what happened. From general knowledge of the journals and later history, and to be checked line by line against docs/research/fort-clatsop-winter.md's list of sources before release. Invented: York asking after the old woman, the landings where someone waited with a fish, and what follows from choices that the Corps did not make in history.",
+ "_note": "The Epilogue (ADR-0011): the journey home, told. Every paragraph whose 'when' is met is shown, in order; conditions are those of Scenarios. It is never softer than what happened. From general knowledge of the journals and later history, and to be checked line by line against docs/research/fort-clatsop-winter.md's list of sources before release. Checked 2027-01-01 against nps.gov, lewis-clark.org and the Lewis and Clark Trust: the name Side Hill Calf, Watkuweis's death two or three days after the council, three Nez Perce guides and Travelers' Rest on 30 June, double pay with 320 and 1,600 acres, the treaty of 1851 never ratified. Likely but not proved: that the list Captain Hill of the Lydia carried to China was Coboway's. Not yet checked: Charbonneau's pay, and the rest. Invented: York asking after the old woman, the landings where someone waited with a fish, and what follows from choices that the Corps did not make in history.",
  "pages": [
   {
    "title": "Up the Columbia",
@@ -77,7 +77,7 @@
      }
     },
     {
-     "text": "York asked after the old woman who had spoken for them. She had died in the winter.",
+     "text": "York asked after the old woman who had spoken for them. She had died within days of it, in the autumn.",
      "when": {
       "flag": "knows_watkuweis"
      }
@@ -131,7 +131,7 @@
      "text": "At daylight they tried for the rifles, and then the horses. Reubin Field ran one of them down and stabbed him in the heart. Lewis shot another in the belly, and felt the answering ball go past his bare head."
     },
     {
-     "text": "The Blackfeet remember the one whom Field killed as He-that-looks-at-the-calf. They say that the eight were boys."
+     "text": "The one whom Field killed is remembered as Side Hill Calf. They say that the eight were boys."
     },
     {
      "text": "Lewis burned what they had left, and hung a peace medal on the neck of the dead man, so that they might be informed who we were. He rode a hundred miles by the next night. It was the only killing of the whole journey.",

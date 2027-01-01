@@ -3,6 +3,7 @@
  "title": "An empty rifle",
  "note": "14 June 1805. Lewis had walked on alone to see the other falls. He shot a buffalo, and was watching it die when he saw a grizzly twenty steps off and his rifle empty. He ran eighty yards to the river, went in to his waist and turned with the point of his espontoon, and the bear wheeled about and ran. He gave up guessing why. He never again let his rifle stand unloaded.",
  "errand": {
+  "things": ["cow"],
   "at": "buffalo_plain",
   "label": "Go out after meat with Drouillard",
   "offset": [

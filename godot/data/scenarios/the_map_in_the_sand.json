@@ -3,6 +3,7 @@
  "title": "Heaps of sand",
  "note": "20 August 1805. Cameahwait drew the rivers on the ground for Clark with a stick, and piled sand on each side for the mountains. The river there ran between rocks where neither man nor horse could go, in foam as far as he could see. He had heard from the Pierced Nose people beyond that it reached a great lake of bad water. They had a road. It was a bad one.",
  "errand": {
+  "things": ["sand_map"],
   "at": "drawn_earth",
   "label": "Ask Cameahwait about the rivers",
   "offset": [

@@ -3,6 +3,7 @@
  "title": "Canoes in the trees",
  "note": "The Clatsop and Chinook laid their dead in canoes, raised on posts, with a smaller canoe over the body, and the paddle, kettle and things that had been theirs. The captains described such places carefully. In 1805 people on this coast had already been through smallpox, more than once. The game shows no graves. It gives the place a wide berth, and a choice.",
  "errand": {
+  "things": ["grave_canoes"],
   "at": "head_path",
   "label": "Ask which way the path goes",
   "offset": [

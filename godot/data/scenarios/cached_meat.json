@@ -3,6 +3,7 @@
  "title": "The meat rack",
  "note": "Invented: nothing of the kind is in the journals. It is here to put a small, private chance to do wrong before the Leader early on.",
  "errand": {
+  "things": ["scaffold"],
   "at": "bluff_approach",
   "label": "Look at the scaffold",
   "offset": [

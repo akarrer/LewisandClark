@@ -3,6 +3,7 @@
  "title": "The bluff that burned",
  "note": "Clark noted on 24 August 1804 a blue clay bluff lately on fire and still too hot to hold a hand in. On the 22nd Lewis was made ill by the fumes and taste of minerals he was testing.",
  "errand": {
+  "things": ["hot_bank"],
   "at": "hot_bluff",
   "label": "Look at the scorched bank",
   "offset": [

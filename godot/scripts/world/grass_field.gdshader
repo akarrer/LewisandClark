@@ -22,7 +22,7 @@ uniform float camp_radius = 9.0;
 uniform float camp_clear = 13.5;
 uniform vec2 town = vec2(-1000.0);   // a dog town, where the grass is kept cropped
 uniform float town_radius = 24.0;
-uniform vec3 bare[8];          // x, z, radius: the rest of what a Region keeps clear
+uniform vec3 bare[24];          // x, z, radius: the rest of what a Region keeps clear
 uniform int bare_count = 0;
 uniform float town_keep = 0.3;   // how much of it is left standing in the middle
 uniform vec2 trace_a = vec2(-1000.0);

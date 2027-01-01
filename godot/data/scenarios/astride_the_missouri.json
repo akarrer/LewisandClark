@@ -3,6 +3,7 @@
  "title": "A foot on each side",
  "note": "12 August 1805. Hugh McNeal stood with a foot on each side of a little rivulet, and thanked his God that he had lived to bestride the mighty and heretofore deemed endless Missouri. Lewis drank from it, and then walked over the ridge, and drank from the Columbia.",
  "errand": {
+  "things": ["rill"],
   "at": "little_stream",
   "label": "Look at the stream with McNeal",
   "offset": [

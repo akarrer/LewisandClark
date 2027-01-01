@@ -3,6 +3,7 @@
  "title": "What goes home",
  "note": "7 April 1805. The keelboat went down to St. Louis under Corporal Warfington with the first year's letters, maps and specimens: skins, horns and skeletons, an ear of Mandan corn, a painted robe, and, alive, a prairie dog, a prairie hen and four magpies. The prairie dog and one magpie reached Jefferson.",
  "errand": {
+  "things": ["boxes"],
   "at": "landing_edge",
   "label": "See the keelboat loaded",
   "offset": [
