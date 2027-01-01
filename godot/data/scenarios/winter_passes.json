@@ -1,0 +1,173 @@
+{
+ "id": "winter_passes",
+ "title": "The winter goes by",
+ "note": "Fort Mandan was lived in for five months. This passes some of them: each day is lived, eaten and hunted behind the curtain, up to the next thing that happened.",
+ "errand": {
+  "at": "camp",
+  "label": "Let the winter go by",
+  "offset": [
+   6,
+   1
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "after_hour": 6,
+  "requires": {
+   "before_date": "1805-04-01"
+  }
+ },
+ "sources": [
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Long winter, Captain. We can let some of it go by."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until Christmas",
+     "when": {
+      "before_date": "1804-12-25"
+     },
+     "effects": [
+      {
+       "pass_to": "1804-12-25"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the New Year",
+     "when": {
+      "from_date": "1804-12-25",
+      "before_date": "1805-01-01"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-01-01"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the great cold, in January",
+     "when": {
+      "from_date": "1805-01-01",
+      "before_date": "1805-01-10"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-01-10"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the moon goes dark",
+     "when": {
+      "from_date": "1805-01-10",
+      "before_date": "1805-01-14"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-01-14"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the boats must be got out",
+     "when": {
+      "from_date": "1805-01-14",
+      "before_date": "1805-01-22"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-01-22"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until February",
+     "when": {
+      "from_date": "1805-01-22",
+      "before_date": "1805-02-11"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-02-11"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the middle of the month",
+     "when": {
+      "from_date": "1805-02-11",
+      "before_date": "1805-02-14"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-02-14"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until March",
+     "when": {
+      "from_date": "1805-02-14",
+      "before_date": "1805-03-12"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-03-12"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the ice goes out",
+     "when": {
+      "from_date": "1805-03-12"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-04-01"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Not yet",
+     "next": "stay"
+    }
+   ]
+  },
+  "on": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  },
+  "stay": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  }
+ }
+}

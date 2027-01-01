@@ -14,10 +14,10 @@ const DIR := "res://data/scenarios/"
 
 ## What a choice's ``when``, or a Skill Check modifier's, may ask.
 const CONDITIONS := ["present", "absent", "status", "sick_with", "flag", "not_flag", "all_flags", "no_flags",
-		"item", "fit_at_least", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour"]
+		"item", "fit_at_least", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date"]
 ## What an outcome may do.
 const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "give", "hides", "fatigue", "cue",
-		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest"]
+		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest", "pass_to"]
 ## What a node may wait on before it plays: "arrival" (the cast is in and the
 ## Leader has gone to them), "hour:<h>" (the Day Clock), "at:<place>" (the
 ## Leader has walked there), "skirmish:<id>" (a fight, until it is over).
@@ -293,6 +293,12 @@ func met(when: Dictionary, world: Dictionary) -> bool:
 			"deed":
 				if Reputation.count(state, str(v)) == 0:
 					return false
+			"before_date":
+				if state.day_number() >= ExpeditionState.day_of(str(v)):
+					return false
+			"from_date":
+				if state.day_number() < ExpeditionState.day_of(str(v)):
+					return false
 			"before_hour":
 				if state.hour() >= float(v):
 					return false
@@ -361,6 +367,9 @@ func apply(effects: Array, world: Dictionary) -> void:
 				"rest":
 					# Until this hour next comes round; main.gd runs the clock.
 					state.flags["rest_until"] = float(v)
+				"pass_to":
+					# Weeks in winter quarters; main.gd lives them (Leg).
+					state.flags["pass_to"] = str(v)
 				"horses":
 					corps.horses = maxi(0, corps.horses + int(v))
 				"set_out":

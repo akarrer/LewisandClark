@@ -45,9 +45,19 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 			hawk.transform = Transform3D(Basis(Vector3.BACK, 0.16) * Basis(Vector3.RIGHT, -1.45), Vector3(0.0, 0.236, -0.045))
 			head.add_child(hawk)
 		return
+	var grey: bool = (f._outfit()["hair"] as Color).get_luminance() > 0.3
+	if f.woman():
+		# Two plaits, one behind each ear, brought forward over the shoulder.
+		for side in [-1.0, 1.0]:
+			var braid := MeshInstance3D.new()
+			braid.name = "Plait"
+			braid.mesh = _kept("braid%d%s" % [int(side), grey], _braid.bind(side, grey))
+			head.add_child(braid)
+			f.gait.loose.append({"node": braid, "bone": -1, "at": Transform3D.IDENTITY, "pivot": Vector3(side * 0.085, 0.07, -0.03), "ease": 2.2})
+		return
 	var long := MeshInstance3D.new()
 	long.name = "LongHair"
-	long.mesh = _kept("hair", _long_hair)
+	long.mesh = _kept("mandan hair%s" % grey, _mandan_hair.bind(grey)) if f.nation() == "mandan" else _kept("hair", _long_hair)
 	head.add_child(long)
 	f.gait.loose.append({"node": long, "bone": -1, "at": Transform3D.IDENTITY, "pivot": Vector3(0, 0.10, -0.06), "ease": 1.6})
 	for i in int(f._outfit().get("feathers", 0)):
@@ -120,6 +130,63 @@ static func _plait(side: float) -> ArrayMesh:
 			fat = 0.008 * (1.0 - t) / 0.045
 		pts.append([p.x, p.y, p.z, fat])
 	_tube(st, pts, Color(0.055, 0.050, 0.050), Color(0.045, 0.040, 0.040))
+	return _done(st, 0.6)
+
+
+static func _braid(side: float, grey: bool) -> ArrayMesh:
+	var st := _start()
+	var way: Array[Vector3] = [Vector3(0.070, 0.110, -0.052), Vector3(0.090, 0.066, -0.040), Vector3(0.092, 0.016, -0.014), Vector3(0.092, -0.040, 0.030),
+			Vector3(0.088, -0.095, 0.078), Vector3(0.082, -0.160, 0.102), Vector3(0.080, -0.245, 0.108)]
+	var curve := Curve3D.new()
+	for i in way.size():
+		var t := (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]) / 6.0
+		curve.add_point(Vector3(way[i].x * side, way[i].y, way[i].z), Vector3(-t.x * side, -t.y, -t.z), Vector3(t.x * side, t.y, t.z))
+	var c := Color(0.50, 0.49, 0.48) if grey else Color(0.055, 0.045, 0.045)
+	var pts: Array = []
+	var tie: Array = []
+	const N := 56
+	for i in N + 1:
+		var t := float(i) / N
+		var p := curve.sample_baked(curve.get_baked_length() * t)
+		var fat := 0.0175 * (0.82 + 0.26 * absf(sin(i * 0.62))) * lerpf(1.0, 0.70, t) * smoothstep(-0.02, 0.05, t)
+		if t > 0.94:
+			fat = 0.011 * (1.0 - t) / 0.06
+		pts.append([p.x, p.y, p.z, fat])
+		if t > 0.86 and t < 0.94:
+			tie.append([p.x, p.y, p.z, 0.0165])
+	_tube(st, pts, c, c)
+	tie.push_front([tie[0][0], tie[0][1] + 0.001, tie[0][2], 0.0])
+	tie.append([tie[-1][0], tie[-1][1] - 0.001, tie[-1][2], 0.0])
+	_tube(st, tie, Color(0.50, 0.12, 0.09), Color(0.50, 0.12, 0.09))
+	return _done(st, 0.5)
+
+
+static func _mandan_hair(grey: bool) -> ArrayMesh:
+	## Down past the waist in flat plaits two inches wide, side by side, each
+	## barred across with red earth (Catlin, 1832).
+	var st := _start()
+	const PLAITS := 7
+	const ROWS := 46
+	for n in PLAITS:
+		var a := lerpf(1.95, TAU - 1.95, float(n) / (PLAITS - 1))
+		var long := lerpf(0.44, 0.60, 0.5 - 0.5 * cos(a * 2.0 + 1.0)) - 0.03 * (n % 2)
+		var last: Array[Vector3] = []
+		for r in ROWS + 1:
+			var t := float(r) / ROWS
+			var y := 0.175 - long * t
+			# On the head, then the neck, then laid down the back.
+			var out := Vector2(lerpf(0.090, 0.100, smoothstep(0.05, -0.12, y)), lerpf(0.114, 0.165, smoothstep(0.02, -0.14, y)))
+			var mid := Vector3(sin(a) * out.x, y, minf(cos(a) * out.y, lerpf(0.0, -0.105, smoothstep(0.02, -0.12, y))))
+			var side := Vector3(cos(a), 0.0, -sin(a) * 0.9).normalized() * 0.0185 * (1.0 if t < 0.94 else (1.0 - t) / 0.06) * (0.92 + 0.10 * absf(sin(r * 1.1)))
+			var puff := Vector3(sin(a), 0.0, cos(a)) * (0.006 + 0.003 * absf(sin(r * 1.1)))
+			var row: Array[Vector3] = [mid - side, mid + puff, mid + side]
+			if r > 0:
+				var c := Color(0.50, 0.49, 0.48) if grey else Color(0.055, 0.048, 0.048).lightened(0.03 * (n % 2))
+				if r % 9 in [0, 1] and y < 0.06:
+					c = Color(0.46, 0.15, 0.10)
+				for k in 2:
+					_quad(st, last[k], last[k + 1], row[k + 1], row[k], c)
+			last = row
 	return _done(st, 0.6)
 
 

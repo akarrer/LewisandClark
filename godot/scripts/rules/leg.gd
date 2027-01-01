@@ -33,14 +33,15 @@ static func arrival(state: ExpeditionState, leg: Dictionary) -> int:
 	return maxi(ExpeditionState.day_of(str(leg["arrive"])), state.day_number() + int(leg["days"]))
 
 
-static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int) -> void:
-	## Resolve every day between, writing the Journal as it goes.
+static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false) -> void:
+	## Resolve every day between, writing the Journal as it goes. ``camped`` is
+	## in winter quarters: nobody is at the oars, and a mess hunts every day.
 	var n := 0
 	var since := 0
 	while state.day_number() < day:
 		n += 1
 		since += 1
-		var stop := n % LAY_BY_EVERY == 0 or (since >= DRY_EVERY and not corps.wet.is_empty())
+		var stop := camped or n % LAY_BY_EVERY == 0 or (since >= DRY_EVERY and not corps.wet.is_empty())
 		if stop:
 			since = 0
 		var sky := Weather.day_pattern(state.current_month, state.current_day)
@@ -56,9 +57,12 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 		lines.append_array(Reputation.pass_day(state))
 		for line in lines:
 			state.add_journal(line)
+	if camped:
+		for boat in corps.boats:
+			corps.boats[boat] = maxf(float(corps.boats[boat]), 60.0)   # hauled out and caulked before spring
 	state.minute_of_day = 7 * 60
 	state.region_day_one = state.day_number()
 
 
 static func carry(region_id: String, state: ExpeditionState, corps: Corps, stores: Stores) -> void:
-	carried = {"region": region_id, "state": state.save_state(), "corps": corps.save_state(), "stores": stores.save_state()}
+	carried = {"region": region_id, "date": state.date_key(), "state": state.save_state(), "corps": corps.save_state(), "stores": stores.save_state()}

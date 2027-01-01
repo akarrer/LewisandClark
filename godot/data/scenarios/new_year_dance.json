@@ -1,0 +1,251 @@
+{
+ "id": "new_year_dance",
+ "title": "The fiddle in the town",
+ "note": "1 January 1805. Sixteen men crossed to the lower Mandan town with a fiddle, a tambourine and a horn, by the town's own asking, and danced in the lodges. One danced on his hands, head down, to great delight. They were given robes and corn. Clark asked York to dance, and wrote that they were astonished so large a man should be so active.",
+ "when": {
+  "region": "fort_mandan",
+  "date": "1805-01-01",
+  "after_hour": 9,
+  "requires": {
+   "standing_at_least": [
+    "mandan_hidatsa",
+    -39
+   ]
+  }
+ },
+ "nation": "mandan_hidatsa",
+ "cast": [
+  {
+   "id": "mandan",
+   "name": "Mandan",
+   "outfit": "mandan",
+   "hat": false,
+   "count": 6
+  },
+  {
+   "id": "women",
+   "name": "Mandan",
+   "outfit": "mandan_woman",
+   "hat": false,
+   "count": 4
+  }
+ ],
+ "stage": {
+  "from": "mandan_town",
+  "to": "town_ground",
+  "radius": 13.0,
+  "prompt": "Go over the ice to the town"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/1-jan-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "asked",
+ "nodes": {
+  "asked": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They have asked for the music, Captain. All of it. Jusseaume says the whole town has swept out its lodges."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take sixteen men over",
+     "effects": [
+      {
+       "cue": "salute"
+      }
+     ],
+     "next": "there"
+    },
+    {
+     "label": "Not today",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        -5
+       ]
+      },
+      {
+       "hearten": -4
+      }
+     ],
+     "next": "stayed"
+    }
+   ]
+  },
+  "there": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Sheheke",
+     "text": "Is that the box that cries? Let it cry."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "What shall I give them, Captain?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "A reel, and everyone who can stand",
+     "effects": [
+      {
+       "hearten": 7
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        6
+       ]
+      }
+     ],
+     "next": "reel"
+    },
+    {
+     "label": "Ask York if he cares to dance",
+     "note": "Ask. He may say no.",
+     "when": {
+      "present": "york"
+     },
+     "next": "york"
+    },
+    {
+     "label": "Ask for one of their songs first",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        9
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "song"
+    }
+   ]
+  },
+  "reel": {
+   "effects": [
+    {
+     "give": [
+      "corn_hominy",
+      2
+     ]
+    },
+    {
+     "journal": "The party danced in the lodges, one man upon his head, which pleased them very much. They were given several robes and some corn."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Look at that! He's going round on his hands!"
+    },
+    {
+     "speaker": "Sheheke",
+     "text": "Does he always walk that way, or only when he is happy?"
+    }
+   ],
+   "end": true
+  },
+  "york": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "You're asking, Captain? Well. Since you're asking."
+    },
+    {
+     "speaker": "York",
+     "text": "Cruzatte! Something with a back to it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Clap the time for him",
+     "effects": [
+      {
+       "hearten": 8
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        8
+       ]
+      }
+     ],
+     "next": "yorked"
+    },
+    {
+     "label": "Stand back, and let the town have the floor with him",
+     "effects": [
+      {
+       "hearten": 7
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        10
+       ]
+      }
+     ],
+     "next": "yorked"
+    }
+   ]
+  },
+  "yorked": {
+   "effects": [
+    {
+     "give": [
+      "corn_hominy",
+      2
+     ]
+    },
+    {
+     "journal": "York danced, and the whole town with him."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "There's a boy back there does it better than me now, and I only showed him once."
+    }
+   ],
+   "end": true
+  },
+  "song": {
+   "effects": [
+    {
+     "give": [
+      "corn_hominy",
+      3
+     ]
+    },
+    {
+     "journal": "They sang first, and we after. Brought home corn and robes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Jusseaume",
+     "text": "He says nobody from downriver has asked them that before."
+    }
+   ],
+   "end": true
+  },
+  "stayed": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They will have swept for nothing."
+    }
+   ],
+   "end": true
+  }
+ }
+}

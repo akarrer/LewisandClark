@@ -44,16 +44,31 @@ const OUTFITS := {
 	"oto": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.60, 0.42, 0.30)},
 	"yankton": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.58, 0.40, 0.29)},
 	"teton": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.57, 0.39, 0.28)},
+	"mandan": {"cut": "skins", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.63, 0.45, 0.33)},
+	# Hired at the fort in November 1804: a trader of the Hidatsa towns, in a blanket coat.
+	"charbonneau": {"cut": "capote", "queue": false, "hair": Color(0.25, 0.20, 0.16), "coat": Color(0.62, 0.56, 0.45), "facing": Color(0.17, 0.20, 0.30), "waistcoat": null, "breeches": Color(0.46, 0.37, 0.25), "legs": Color(0.42, 0.33, 0.22), "skin": Color(0.74, 0.54, 0.41)},
 }
 
 
 ## The Nations whose dress is known here: a key "<nation>_<n>" is a man of one.
-const NATIONS := ["oto", "yankton", "teton"]
+const NATIONS := ["oto", "yankton", "teton", "mandan"]
+
+## Winter: the men in blanket coats, caps and mittens (main.gd, from the Region's snow).
+static var winter := false
+const BLANKETS := [Color(0.74, 0.70, 0.60), Color(0.62, 0.58, 0.50), Color(0.19, 0.23, 0.32), Color(0.36, 0.35, 0.34), Color(0.50, 0.44, 0.34), Color(0.36, 0.17, 0.13)]
+
+
+func woman() -> bool:
+	return key == "sacagawea" or key.contains("_woman")
+
+
+func _wintry() -> bool:
+	return winter and nation() == "" and not OUTFITS.get(key, {}).has("cut")
 
 
 func nation() -> String:
 	## One of NATIONS, or "" for anyone who is not of a Nation.
-	var who := key.get_slice("_", 0)
+	var who := "mandan" if key == "sacagawea" else key.get_slice("_", 0)
 	return who if who in NATIONS else ""
 
 
@@ -89,6 +104,31 @@ func _nation_dress() -> Dictionary:
 		d["polecat"] = not d["soldier"] and absi(hash(key + "polecat")) % 3 == 0
 		if d["soldier"]:
 			d["cut"] = "clout"
+	if of == "mandan":
+		# A skin shirt and leggings, and in winter a robe over them. Women in a
+		# long dress of two skins, the top of it turned down and fringed.
+		var tan: Color = _pick("tan", [Color(0.62, 0.49, 0.33), Color(0.55, 0.42, 0.28), Color(0.70, 0.59, 0.43)])
+		d["coat"] = tan
+		d["facing"] = tan.darkened(0.15)
+		d["breeches"] = tan.darkened(0.10)
+		d["legs"] = tan.darkened(0.16)
+		d["cut"] = "skins_robe" if winter or _pick("robe", [0, 1]) == 1 else "skins"
+		d["robe"] = _pick("robe colour", [Color(0.78, 0.70, 0.56), Color(0.70, 0.58, 0.42), Color(0.52, 0.34, 0.22), Color(0.84, 0.78, 0.66)])
+		d["paint"] = _pick("paint", [0, 0, 1])
+		d["feathers"] = absi(hash(key + "feathers")) % 2
+		d["claws"] = false
+		# One in ten or twelve has hair of a silver grey from childhood (Catlin).
+		if absi(hash("silver" + key)) % 11 == 0:
+			d["hair"] = Color(0.50, 0.49, 0.48)
+		if woman():
+			d["cut"] = "dress_robe" if absi(hash(key + "robe")) % 3 > 0 and key != "sacagawea" else "dress"
+			d["feathers"] = 0
+			d["claws"] = false
+			d["paint"] = 0
+		if key == "sacagawea":
+			d["coat"] = Color(0.72, 0.60, 0.43)
+			d["hair"] = Color(0.05, 0.04, 0.04)
+			d["skin"] = Color(0.66, 0.47, 0.35)
 	return d
 
 
@@ -122,6 +162,9 @@ func _ready() -> void:
 	add_child(model)
 	_init_gait()
 	model.rotation.y = PI  # the mannequin faces +Z; start facing north (-Z)
+	if woman():
+		height *= 0.925
+		girth *= 0.93
 	model.scale = Vector3(girth, 1.0, girth) * height
 	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
@@ -166,6 +209,14 @@ func set_cheer(to: float) -> void:
 
 
 func _outfit() -> Dictionary:
+	if _wintry():
+		if _dress.is_empty():
+			_dress = OUTFITS.get(key, {}).duplicate()
+			_dress["cut"] = "capote"
+			_dress["waistcoat"] = null
+			coat = BLANKETS[absi(hash(key + "blanket")) % BLANKETS.size()]
+			_dress["facing"] = coat.darkened(0.45)
+		return _dress
 	if nation() == "":
 		return OUTFITS.get(key, {})
 	if _dress.is_empty():
@@ -182,6 +233,8 @@ func _armed() -> bool:
 		return false
 	# The Oto came in firing a salute. Of the Yankton Clark saw "some few" guns.
 	var of := nation()
+	if of == "mandan":
+		return false
 	return of == "" or absi(hash(key)) % (3 if of == "oto" else 7) == 0 and of != "teton"
 
 
@@ -215,6 +268,8 @@ func _outfit_material() -> ShaderMaterial:
 	var kit := bool(o.get("kit", true))
 	m.set_shader_parameter("has_kit", 1.0 if kit else 0.0)
 	m.set_shader_parameter("has_cuffs", 1.0 if kit else 0.0)
+	m.set_shader_parameter("mittens", 1.0 if winter and nation() == "" else 0.0)
+	m.set_shader_parameter("quilled", 1.0 if nation() == "mandan" else 0.0)
 	m.set_shader_parameter("linen", 0.0 if stock == null else 1.0)
 	var cut: Dictionary = Clothes.CUTS.get(_cut(), Clothes.CUTS["frock"])
 	m.set_shader_parameter("hem", float(cut["hem"]))
@@ -349,6 +404,9 @@ func _add_head(skeleton: Skeleton3D) -> void:
 	if nation() != "":
 		_face.set_shader_parameter("shaven" if nation() == "teton" else "parted", 1.0)
 		Adornments.hair(self, on)
+	if nation() == "mandan":
+		_face.set_shader_parameter("parting", Color(0.52, 0.12, 0.08))
+	_face.set_shader_parameter("lashes", 1.0 if woman() else 0.0)
 	_face.set_shader_parameter("cheer", cheer)
 	if hat:
 		var hat_mesh := MeshInstance3D.new()

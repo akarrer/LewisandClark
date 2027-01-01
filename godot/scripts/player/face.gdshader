@@ -23,6 +23,8 @@ uniform float cheer = 1.0;
 uniform vec3 paint : source_color = vec3(0.55, 0.16, 0.09);
 uniform float painted = 0.0;
 uniform float shaven = 0.0;  // all but a tuft at the crown
+uniform vec3 parting : source_color = vec3(0.0);   // painted down the parting; black for none
+uniform float lashes = 0.0;
 uniform float parted = 0.0;  // long hair, parted down the middle
 uniform vec2 drawn = vec2(1.0);   // how wide and how long his head is drawn
 
@@ -153,6 +155,10 @@ void fragment() {
 	float rim = abs((u.y - min(upper, sqrt(max(1.0 - u.x * u.x, 0.0)))) * size.y) - mix(0.0008, 0.0016, smoothstep(-0.9, 0.9, u.x));
 	c = mix(c, vec3(0.045, 0.028, 0.022), front * inside(max(rim, (abs(u.x) - 1.02) * size.x)) * 0.92);
 
+	// A woman's lashes, swept out past the corner of the eye.
+	vec2 lash = vec2(u.x - 1.0, u.y - min(upper, 0.35) - 0.55 * (u.x - 0.75));
+	c = mix(c, vec3(0.045, 0.028, 0.022), lashes * front * inside(max(abs(lash.y) * size.y - 0.0012 * clamp(1.35 - u.x, 0.0, 1.0) * 2.2, max(0.70 - u.x, u.x - 1.34) * size.x)));
+
 	// Brows, thick and easy; in trouble their inner ends go up.
 	float bu = clamp((ax - 0.0135) / 0.034, 0.0, 1.0);
 	float by = 0.1435 + brows + 0.0038 * sin(bu * 2.7) + 0.0022 * (1.0 - bu) - 0.0024 * bu * bu + 0.0022 * grin + low * mix(0.0045, -0.0040, bu);
@@ -170,7 +176,7 @@ void fragment() {
 	grown *= mix(1.0, tuft_at * step(0.18, hp.y), shaven);
 	float sheen = exp(-pow((hp.y - 0.165 - 0.016 * comb) / 0.016, 2.0));
 	c = mix(c, hair * (0.84 + 0.34 * smoothstep(0.35, 0.65, comb) + 0.40 * sheen) + 0.012 * sheen, grown);
-	c = mix(c, skin * 0.80, parted * grown * inside(ax - 0.0016) * step(-0.045, hp.z));
+	c = mix(c, dot(parting, vec3(1.0)) > 0.01 ? parting : skin * 0.80, parted * grown * inside(ax - 0.0016) * step(-0.045, hp.z));
 
 	ALBEDO = c * cloud_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	ROUGHNESS = mix(0.85, 0.55, seen);

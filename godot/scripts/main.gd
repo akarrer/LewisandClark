@@ -11,7 +11,7 @@ const SCENE_TIME := 0.1
 var state := ExpeditionState.new()
 ## Which Region is loaded. `--region=<id>` on the command line picks another,
 ## which is how a Region is proved to cost data and not code (ADR-0014).
-var terrain := Terrain.new(Region.load_region(Region.wanted()))
+var terrain := Terrain.new(Region.opening())
 var foliage := Foliage.new()
 var sky := SkyAndWeather.new()
 var hud := Hud.new()
@@ -41,6 +41,8 @@ var afoot: Array[Scenario] = []
 var _held: Scenario
 var _offers := {}  # Errand id -> the Interactable it is taken up at
 var _leaving := false
+## Opened again in the same Region after weeks in quarters (see _pass_the_winter).
+var _stayed := false
 ## The fight being fought, if there is one (scripts/world/skirmish_field.gd).
 var field: SkirmishField
 var _scenario_rng := RandomNumberGenerator.new()
@@ -82,6 +84,7 @@ func _ready() -> void:
 			snow = float(a.substr(7))
 	RenderingServer.global_shader_parameter_set("snow", snow)
 	sky.winter = snow > 0.0
+	CorpsFigure.winter = snow > 0.4
 	sky.name = "Sky"
 	add_child(sky)
 	sky.build()
@@ -116,7 +119,8 @@ func _ready() -> void:
 		return at == "" or terrain.points.has(at))
 	director = TrailMomentDirector.new(moments, moment_rng)
 	state.journal_added.connect(hud.toast)
-	state.add_journal(str(terrain.region.data.get("arrival", "The Corps comes ashore below Council Bluff.")))
+	if not _stayed:
+		state.add_journal(str(terrain.region.data.get("arrival", "The Corps comes ashore below Council Bluff.")))
 
 	if "--autopilot" in OS.get_cmdline_user_args():
 		var ap = load("res://scripts/debug/autopilot.gd").new()
@@ -157,9 +161,10 @@ func _come_into_the_region() -> void:
 		state.load_state(Leg.carried["state"])
 		the_corps.load_state(Leg.carried["corps"])
 		stores.load_state(Leg.carried["stores"])
+		_stayed = bool(Leg.carried.get("stayed", false))
 		Leg.carried = {}
 	elif terrain.region.data.has("arrive"):
-		Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(str(terrain.region.data["arrive"])))
+		Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(Region.asked_date() if Region.asked_date() != "" else str(terrain.region.data["arrive"])))
 	# `--standing=oto_missouria:-40` opens with a Nation already thinking so, to
 	# see what becomes of a council when the Corps has behaved badly.
 	for a in OS.get_cmdline_user_args():
@@ -722,6 +727,10 @@ func _scenario_over() -> void:
 		var until := float(state.flags["rest_until"])
 		state.flags.erase("rest_until")
 		_rest(until)
+	if state.flags.has("pass_to"):
+		var to := str(state.flags["pass_to"])
+		state.flags.erase("pass_to")
+		_pass_the_winter(to)
 	if state.flags.erase("set_out"):
 		_set_out()
 
@@ -759,8 +768,27 @@ func _set_out() -> void:
 	# One frame for the curtain to be drawn before the days are worked through.
 	await get_tree().create_timer(3.0).timeout
 	state.journal_added.disconnect(hud.toast)
-	Leg.live_until(state, the_corps, stores, arrives)
+	if leg.has("quarters"):
+		# The boats stop for the winter, and the rest of it is lived ashore.
+		Leg.live_until(state, the_corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])))
+		Leg.live_until(state, the_corps, stores, arrives, true)
+	else:
+		Leg.live_until(state, the_corps, stores, arrives)
 	Leg.carry(str(leg["to"]), state, the_corps, stores)
+	get_tree().reload_current_scene()
+
+
+func _pass_the_winter(to: String) -> void:
+	## Weeks in quarters, lived a day at a time behind the curtain; then the same
+	## Region again, as it is by then.
+	_leaving = true
+	var days := ExpeditionState.day_of(to) - state.day_number()
+	hud.curtain("%d days at the fort." % days)
+	await get_tree().create_timer(2.0).timeout
+	state.journal_added.disconnect(hud.toast)
+	Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(to), true)
+	Leg.carry(terrain.region.id, state, the_corps, stores)
+	Leg.carried["stayed"] = true
 	get_tree().reload_current_scene()
 
 

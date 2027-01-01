@@ -4,6 +4,7 @@
  "skirmishes": {
   "oto_fire": {"nation": "oto_missouria", "at": "oto_meeting", "theirs": 10, "break_at": 3, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
   "yankton_council": {"nation": "yankton", "at": "yankton_meeting", "theirs": 12, "break_at": 4, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
-  "teton_cable": {"nation": "teton", "at": "council_ground", "theirs": 15, "break_at": 6, "ours_break_at": 4, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse", "shields", "colter"]}
+  "teton_cable": {"nation": "teton", "at": "council_ground", "theirs": 15, "break_at": 6, "ours_break_at": 4, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse", "shields", "colter"]},
+  "sled_horses": {"nation": "teton", "at": "wood_edge", "theirs": 14, "break_at": 5, "ours_break_at": 4, "party": ["ordway", "gass", "shields", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "hall"]}
  }
 }

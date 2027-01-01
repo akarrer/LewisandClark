@@ -1,0 +1,327 @@
+{
+ "id": "herds_come_in",
+ "title": "The herds come in",
+ "note": "7 December 1804. Sheheke, chief of the lower Mandan town, came over the ice to say that the buffalo were close, and his people already among them with bows, on horseback. Lewis took fifteen men; they killed ten that day, and five reached the fort. By custom an unmarked carcass was whoever's came to it first.",
+ "when": {
+  "region": "fort_mandan",
+  "date": "1804-12-07",
+  "after_hour": 8,
+  "requires": {
+   "standing_at_least": [
+    "mandan_hidatsa",
+    -39
+   ]
+  }
+ },
+ "nation": "mandan_hidatsa",
+ "cast": [
+  {
+   "id": "mandan",
+   "name": "Sheheke",
+   "outfit": "mandan",
+   "hat": false,
+   "count": 4
+  }
+ ],
+ "stage": {
+  "from": "mandan_approach",
+  "to": "fort_gate",
+  "radius": 12.0,
+  "prompt": "Go out to the gate"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-dec-1804/",
+  "https://lewis-clark.org/day-by-day/8-dec-1804/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "word",
+ "nodes": {
+  "word": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "There's people on the ice, Captain. Coming straight over, and waving."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go out to the gate",
+     "next": "told"
+    },
+    {
+     "label": "Get the hunters up first",
+     "effects": [
+      {
+       "flag": "hunters_ready"
+      }
+     ],
+     "next": "told"
+    }
+   ]
+  },
+  "told": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Sheheke",
+     "text": "The buffalo have come down to the timber. My young men are with them now. You have guns, and no meat on your roof."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "How far?"
+    },
+    {
+     "speaker": "Sheheke",
+     "text": "You could hear them, if you would stop your axes."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go with them, fifteen men, on borrowed horses",
+     "note": "They ride with a halter and no saddle.",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "drouillard",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "flag": "hunters_ready"
+        },
+        "add": 0.1,
+        "why": "the hunters are ready"
+       },
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard rides well"
+       }
+      ]
+     },
+     "pass": "good",
+     "fail": "thin"
+    },
+    {
+     "label": "Ask how his people hunt, and do as they do",
+     "note": "No shooting until the riders are through.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        5
+       ]
+      },
+      {
+       "flag": "hunted_their_way"
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard has the signs for it"
+       }
+      ]
+     },
+     "pass": "good",
+     "fail": "thin"
+    },
+    {
+     "label": "Send the hunters out on our own account",
+     "note": "Guns on one side of a herd put it out on the other.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        -5
+       ]
+      },
+      {
+       "flag": "spoiled_the_hunt"
+      }
+     ],
+     "check": {
+      "base": 0.55,
+      "mods": []
+     },
+     "pass": "good",
+     "fail": "thin"
+    },
+    {
+     "label": "Thank him. There is a wall to finish",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        -3
+       ]
+      }
+     ],
+     "next": "stayed"
+    }
+   ]
+  },
+  "good": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Ten down, Captain. Five we can bring in before dark. The others, the wolves will have, or whoever comes to them first."
+    },
+    {
+     "speaker": "Sheheke",
+     "text": "If there is no arrow in it and no one by it, it belongs to the one who finds it hungry."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Carry in the five, and leave the rest to whoever comes",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        1500
+       ]
+      },
+      {
+       "hides": 5
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        4
+       ]
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Set a guard on all ten overnight",
+     "note": "At ten below.",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        2600
+       ]
+      },
+      {
+       "hides": 9
+      },
+      {
+       "fatigue": [
+        "colter",
+        18
+       ]
+      },
+      {
+       "fatigue": [
+        "windsor",
+        18
+       ]
+      },
+      {
+       "health": [
+        "windsor",
+        -12
+       ]
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        -4
+       ]
+      }
+     ],
+     "next": "cold"
+    }
+   ]
+  },
+  "thin": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      600
+     ]
+    },
+    {
+     "hides": 2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Two. The snow is up to the horses' bellies and the guns are freezing in our hands."
+    }
+   ],
+   "end": true
+  },
+  "cold": {
+   "effects": [
+    {
+     "hearten": -2
+    },
+    {
+     "journal": "The men who stood guard on the meat are frosted in the feet and ears."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Windsor's toes are white. He says he can't feel them, which he takes for good news."
+    }
+   ],
+   "end": true
+  },
+  "done": {
+   "effects": [
+    {
+     "hearten": 5
+    },
+    {
+     "journal": "Killed ten buffalo with the help of the Mandan, who are on horseback and use the arrow with great dexterity. Brought in five."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's the best-smelling roof on this river."
+    }
+   ],
+   "end": true
+  },
+  "stayed": {
+   "effects": [
+    {
+     "journal": "The chief came to tell us of buffalo. We did not go."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sheheke",
+     "text": "A wall is a good thing. You cannot eat it."
+    }
+   ],
+   "end": true
+  }
+ }
+}

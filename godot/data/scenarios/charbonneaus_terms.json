@@ -1,0 +1,140 @@
+{
+ "id": "charbonneaus_terms",
+ "title": "Charbonneau's terms",
+ "note": "11 to 17 March 1805. Offered his place as interpreter, Charbonneau said he would not work with the men or stand guard, and would go home if he fell out with anyone. The captains let him go. Four days later he sent word that he was sorry. Sacagawea spoke Shoshone, and the Corps would need the Shoshone's horses. Nobody wrote down what she wanted.",
+ "errand": {
+  "at": "camp",
+  "label": "Hear what Charbonneau wants",
+  "offset": [
+   -6,
+   1
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-03-12",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/11-mar-1805/",
+  "https://lewis-clark.org/day-by-day/17-mar-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "terms",
+ "nodes": {
+  "terms": {
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "I do not stand guard. I do not pull the boat. If a man speaks to me badly, I go home, and I take what food I like."
+    },
+    {
+     "speaker": "Clark",
+     "text": "And your wife?"
+    },
+    {
+     "speaker": "Charbonneau",
+     "text": "She goes where I go."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Show him the gate",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "gone"
+    },
+    {
+     "label": "Ask her whether she would go",
+     "note": "Through two languages and a husband.",
+     "next": "her"
+    },
+    {
+     "label": "Agree to all of it",
+     "effects": [
+      {
+       "hearten": -4
+      },
+      {
+       "flag": "charbonneau_indulged"
+      }
+     ],
+     "next": "kept"
+    }
+   ]
+  },
+  "her": {
+   "lines": [
+    {
+     "speaker": "Jusseaume",
+     "text": "She says she was ten or eleven when they took her. At the place where three rivers meet. She says she would know it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Then she had better see it again",
+     "note": "And let him think it over outside.",
+     "effects": [
+      {
+       "flag": "asked_sacagawea"
+      }
+     ],
+     "next": "gone"
+    }
+   ]
+  },
+  "gone": {
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "Captain. Captains. I was a fool. The North West Company talked to me. I will stand guard. I will pull."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take him on",
+     "effects": [
+      {
+       "fatigue": [
+        "clark",
+        1
+       ]
+      }
+     ],
+     "next": "kept"
+    },
+    {
+     "label": "Take them on. All three",
+     "effects": [
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "kept"
+    }
+   ]
+  },
+  "kept": {
+   "effects": [
+    {
+     "flag": "sacagawea_with_us"
+    },
+    {
+     "journal": "Charbonneau is to go with us as interpreter, with his wife, who is of the Snake nation, and the child."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "So we're thirty-one, and a very short one."
+    }
+   ],
+   "end": true
+  }
+ }
+}

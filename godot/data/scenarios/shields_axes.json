@@ -1,0 +1,181 @@
+{
+ "id": "shields_axes",
+ "title": "Iron for corn",
+ "note": "January and February 1805. The smiths' forge kept the Corps fed. The Mandan would give seven or eight gallons of corn for a piece of sheet iron four inches square cut from a burnt-out stove, and wanted most of all war axes of their own pattern. Lewis thought the blade too long and thin, and made them all the same.",
+ "errand": {
+  "at": "forge",
+  "label": "See what the smiths are at",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "after_hour": 8
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/5-jan-1805/",
+  "https://lewis-clark.org/day-by-day/1-feb-1805/",
+  "https://lewis-clark.org/day-by-day/6-feb-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "forge",
+ "nodes": {
+  "forge": {
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "That's every hoe in the town mended, Captain, and nobody breaking any more. What they want is axes. Not for wood."
+    },
+    {
+     "speaker": "Pvt. Willard",
+     "text": "He's drawn it for us. Long thin blade, and holes in it. It'd snap on a log."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Make what they ask for",
+     "note": "They will be carried against the Sioux.",
+     "effects": [
+      {
+       "give": [
+        "corn_hominy",
+        14
+       ]
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        8
+       ]
+      },
+      {
+       "flag": "war_axes"
+      },
+      {
+       "fatigue": [
+        "shields",
+        12
+       ]
+      }
+     ],
+     "next": "made"
+    },
+    {
+     "label": "Cut up the dead stove, and sell it by the square",
+     "note": "Four inches for eight gallons.",
+     "effects": [
+      {
+       "give": [
+        "corn_hominy",
+        8
+       ]
+      },
+      {
+       "standing": [
+        "mandan_hidatsa",
+        4
+       ]
+      },
+      {
+       "fatigue": [
+        "shields",
+        6
+       ]
+      }
+     ],
+     "next": "stove"
+    },
+    {
+     "label": "Mend their kettles for nothing",
+     "note": "There are people over there with no corn to spare.",
+     "effects": [
+      {
+       "give": [
+        "corn_hominy",
+        2
+       ]
+      },
+      {
+       "deed": [
+        "gift",
+        "mandan_hidatsa"
+       ]
+      },
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "stove"
+    },
+    {
+     "label": "Tell them the price is corn, and the rifles are the reason",
+     "note": "They have four thousand people. You have forty-five.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "mandan_hidatsa"
+       ]
+      },
+      {
+       "give": [
+        "corn_hominy",
+        10
+       ]
+      }
+     ],
+     "next": "forced"
+    }
+   ]
+  },
+  "made": {
+   "effects": [
+    {
+     "journal": "The blacksmiths take a considerable quantity of corn today in payment for their labour. They are making war axes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "Ugliest thing I ever made, and they're lined up for it to the river."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I counted, and we have told them eleven times this winter to live in peace."
+    }
+   ],
+   "end": true
+  },
+  "stove": {
+   "effects": [
+    {
+     "journal": "Permitted a sheet-iron stove, now nearly burnt out, to be cut up. Each piece of four inches square brings seven or eight gallons of corn."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Willard",
+     "text": "They scrape hides with it, and point arrows. That old stove'll be all over the prairie by spring."
+    }
+   ],
+   "end": true
+  },
+  "forced": {
+   "effects": [
+    {
+     "hearten": -4
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "They brought it. They put it down outside the gate, and they didn't look at us."
+    }
+   ],
+   "end": true
+  }
+ }
+}

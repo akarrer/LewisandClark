@@ -98,11 +98,12 @@ void fragment() {
 	c *= mix(base_shade, 1.08, smoothstep(0.0, 0.6, v_height));
 	float leafless = 1.0;
 	if (snow > 0.001) {
+		float bareness = smoothstep(0.0, 0.25, snow);
 		if (bark < 0.5) {
 			// The leaves are down. A few hang on, brown; low growth stands dead.
 			vec2 leaf_at = floor(v_local.xz * 9.0) + floor(v_local.y * 9.0) * 7.0;
-			leafless = mix(1.0, step(snow * 0.93, snow_hash(leaf_at)), step(2.0, plant_height));
-			c = mix(c, vec3(0.42, 0.33, 0.21) * (0.6 + 0.8 * dot(tex.rgb, vec3(0.3, 0.59, 0.11))), min(1.0, snow * 1.5));
+			leafless = mix(1.0, step(bareness * 0.80, snow_hash(leaf_at)), step(2.0, plant_height));
+			c = mix(c, vec3(0.42, 0.33, 0.21) * (0.6 + 0.8 * dot(tex.rgb, vec3(0.3, 0.59, 0.11))), bareness);
 		}
 		vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;

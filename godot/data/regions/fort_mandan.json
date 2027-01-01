@@ -46,6 +46,22 @@
       "toward_water": 17.0
     },
     {
+      "name": "mandan_approach",
+      "note": "Over the ice from the town.",
+      "rule": "offset_from",
+      "of": "fort_gate",
+      "toward_water": 46.0,
+      "along_bank": -34.0
+    },
+    {
+      "name": "raiders",
+      "note": "Out on the prairie behind the timber.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": -60.0,
+      "along_bank": -130.0
+    },
+    {
       "name": "landing_edge",
       "rule": "offset_from",
       "of": "start",
@@ -338,6 +354,14 @@
     {
       "at": "mandan_town",
       "radius": 62.0
+    }
+  ],
+  "seasons": [
+    {
+      "from": "1805-03-29",
+      "snow": 0.28,
+      "frozen": false,
+      "note": "The ice went out on the last days of March."
     }
   ]
 }

@@ -23,8 +23,12 @@ static func style_for(key: String, cocked: bool) -> Dictionary:
 	# Black, browns and greys, faded by three months of river sun.
 	var felts := [FELT, Color(0.20, 0.15, 0.11), Color(0.27, 0.22, 0.16), Color(0.24, 0.23, 0.21), Color(0.15, 0.12, 0.10)]
 	var felt: Color = felts[r.randi() % felts.size()]
-	if key.begins_with("camp") or key.begins_with("private"):
-		if r.randf() < 0.35:
+	if CorpsFigure.winter and key != "clark":
+		# Fur, or a knitted cap: nobody kept a felt hat on at forty below.
+		if r.randf() < 0.55:
+			return {"cap": true, "felt": [Color(0.24, 0.16, 0.10), Color(0.33, 0.25, 0.17), Color(0.15, 0.11, 0.08)][r.randi() % 3], "fall": 0.005, "fur": true}
+	if key.begins_with("camp") or key.begins_with("private") or CorpsFigure.winter:
+		if r.randf() < (0.35 if not CorpsFigure.winter else 1.0):
 			# A knitted cap, pulled down, as the boatmen wore.
 			var wool := [Color(0.36, 0.13, 0.10), Color(0.20, 0.23, 0.30), Color(0.33, 0.29, 0.22)]
 			return {"cap": true, "felt": wool[r.randi() % wool.size()], "fall": r.randf_range(0.02, 0.05)}
@@ -122,7 +126,7 @@ static func build(style: Dictionary) -> ArrayMesh:
 
 static func _cap(st: SurfaceTool, wool: Color, fall: float) -> ArrayMesh:
 	## Rolled at the edge, close to the head, its slack fallen to one side.
-	var rings := [[1.02, 0.158], [1.09, 0.164], [1.10, 0.180], [1.03, 0.190], [1.02, 0.205], [0.97, 0.232], [0.82, 0.260], [0.55, 0.282], [0.25, 0.292], [0.0, 0.294]]
+	var rings := [[1.02, 0.158], [1.09, 0.164], [1.10, 0.180], [1.07, 0.190], [1.09, 0.205], [1.06, 0.234], [0.92, 0.264], [0.64, 0.288], [0.30, 0.299], [0.0, 0.301]]
 	var pts: Array = []
 	for i in rings.size():
 		var row: Array = []

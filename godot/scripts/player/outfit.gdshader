@@ -22,6 +22,8 @@ uniform float hem = -1.0;
 uniform float caped = 0.0;
 uniform float has_cuffs = 1.0;
 uniform float has_kit = 1.0;      // the Corps' pouch belt and buckle
+uniform float mittens = 0.0;
+uniform float quilled = 0.0;      // bands of quillwork on a shirt or dress of skins
 uniform float linen = 1.0;        // 0 where the throat is bare: the stock is then his neck
 uniform float hide = 0.0;         // a breechcloth and leggings, and bare above the belt
 uniform vec3 robe : source_color = vec3(0.70, 0.58, 0.42);
@@ -207,6 +209,7 @@ void fragment() {
 	vec3 c = mix(coat, waistcoat, vest) * r.x + breeches * r.y + legs * r.z + skin * r.w;
 	c = mix(c, waistcoat, vest * (1.0 - r.w));
 	float bright = 0.0;       // buttons
+	if (mittens > 0.5 && on_arm && along > 0.728 && v_rest.w < 0.5) { c = legs * 1.1; r = vec4(0.0, 0.0, 1.0, 0.0); }
 	float raised = 0.0;       // what is turned back or laid over, standing off the rest
 	if (open_front > 0.5 && !on_arm && v_rest.w < 0.5 && rq.z > 0.0 && rq.y > 1.045 && r.x > 0.5 && vest < 0.5) {
 		// The breast of the coat turned back in its facing, buttoned down.
@@ -265,6 +268,14 @@ void fragment() {
 		else c = mix(c, vec3(0.13, 0.08, 0.045), step(rq.y, 0.545) + step(0.222, abs(rq.x)) * step(rq.y, 1.3));
 	} else if (code == 4.0) {
 		c = facing;
+	} else if (quilled > 0.5 && !leg && r.w < 0.5) {
+		// Dyed quills sewn flat: down each sleeve, across the yoke, round the hem.
+		float band = on_arm ? step(abs(rq.z + 0.07), 0.016) * step(0.27, along) * step(along, 0.64) * step(1.45, rq.y)
+				: (code == 1.0 ? step(abs(rq.y - hem - 0.055), 0.013) : step(0.5, 1.0 - step(0.012, abs(rq.y - 1.36))) * step(code, 2.5));
+		float run = on_arm ? along : (code == 1.0 ? atan(rq.x, rq.z + 0.02) * 0.2 : rq.x);
+		vec3 dyed = mix(vec3(0.86, 0.80, 0.66), vec3(0.50, 0.10, 0.07), step(0.5, fract(run * 22.0)));
+		dyed = mix(dyed, vec3(0.62, 0.42, 0.08), step(0.80, fract(run * 11.0)));
+		c = mix(c, dyed, band);
 	} else if (code == 5.0) {
 		c = stock * (1.0 - linen * 0.07 * (1.0 - sin(rq.y * 300.0 + rq.x * 30.0)));
 	}

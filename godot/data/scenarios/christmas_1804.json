@@ -1,0 +1,214 @@
+{
+ "id": "christmas_1804",
+ "title": "Christmas at Fort Mandan",
+ "note": "25 December 1804. The men fired three volleys at daybreak, and the flag went up over the finished fort for the first time. There was brandy, and one of the rooms was cleared for dancing until about eight at night. The captains had asked the Mandan not to come that day, telling them it was a great medicine day. The only women there were the interpreters' wives, who looked on.",
+ "when": {
+  "region": "fort_mandan",
+  "date": "1804-12-25",
+  "after_hour": 6.5
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/25-dec-1804/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "dawn",
+ "nodes": {
+  "dawn": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Permission to fire, Captain? The men have been lying awake for it."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "How many?"
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Three rounds, sir. And the swivel."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Let them have it",
+     "effects": [
+      {
+       "take": [
+        "powder",
+        1
+       ]
+      },
+      {
+       "cue": "salute"
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "flag"
+    },
+    {
+     "label": "One volley. We may want the powder",
+     "effects": [
+      {
+       "take": [
+        "powder",
+        0.4
+       ]
+      },
+      {
+       "cue": "salute"
+      },
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "flag"
+    }
+   ]
+  },
+  "flag": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Fort's done. That's the last picket in, on Christmas morning. Get the flag up."
+    },
+    {
+     "speaker": "York",
+     "text": "And a dram, Captain?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "A dram at the flag, another at ten, and another at dinner",
+     "cost": [
+      [
+       "whiskey",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 6
+      }
+     ],
+     "next": "dance"
+    },
+    {
+     "label": "One dram",
+     "cost": [
+      [
+       "whiskey",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "dance"
+    },
+    {
+     "label": "None. There are four months to go",
+     "effects": [
+      {
+       "hearten": -5
+      }
+     ],
+     "next": "dance"
+    }
+   ]
+  },
+  "dance": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They've cleared the end room. Cruzatte's rosined up. We've no partners, but that never stopped the army."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "Three ladies, Captain, and they say they will only watch."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dance",
+     "effects": [
+      {
+       "hearten": 5
+      },
+      {
+       "fatigue": [
+        "lewis",
+        4
+       ]
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "Sit with the women, and watch with them",
+     "effects": [
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "sat_with_sacagawea"
+      }
+     ],
+     "next": "watch"
+    },
+    {
+     "label": "Send word across that our friends may come after all",
+     "note": "They were asked to stay away today.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        6
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "night"
+    }
+   ]
+  },
+  "watch": {
+   "effects": [
+    {
+     "journal": "Sat a while with the interpreters' wives. One of them, not seventeen, was taken from the Rocky Mountains as a child. Her people have horses."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Jusseaume",
+     "text": "She asks why the men dance with each other. I have told her it is because they are far from home."
+    },
+    {
+     "speaker": "Jusseaume",
+     "text": "She says: so is she."
+    }
+   ],
+   "end": true
+  },
+  "night": {
+   "effects": [
+    {
+     "journal": "The men danced until eight at night, and all was in good order."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Eight o'clock, Captain, and not one of them fighting. I'd call that peace on earth."
+    }
+   ],
+   "end": true
+  }
+ }
+}

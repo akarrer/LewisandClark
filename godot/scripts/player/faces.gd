@@ -60,8 +60,12 @@ static func traits_for(key: String) -> Dictionary:
 	t["long"] = float(t["long"]) * float(SHAPES[t["shape"]]["long"])
 	t["chin"] = float(t["chin"]) * float(SHAPES[t["shape"]]["chin"])
 	t["hair"] = 1.0
-	if key.get_slice("_", 0) in CorpsFigure.NATIONS:
+	if key == "sacagawea" or key.get_slice("_", 0) in CorpsFigure.NATIONS:
 		t["hair"] = 0.12 if key.begins_with("teton") else 1.0   # shaven close, or thick
+	if key == "sacagawea" or key.contains("_woman"):
+		# Softer: a small nose, a round cheek, a finer brow, a larger eye.
+		t.merge({"hair": 1.0, "shape": ["round", "heart", "egg"][absi(hash(key)) % 3] if SHAPES.has("egg") else "heart", "nose": 0.55, "nose_wide": 0.88, "tip": 0.72, "turn": 0.0025,
+			"chin": 0.6, "cheek": 1.35, "bushy": 0.55, "brows": 0.003, "ears": 0.92, "eye": 1.12, "lid": 0.32, "neck": 0.86, "jaw": 0.0, "long": 0.97}, true)
 		t.merge({"stubble": 0.0, "beard": 0.0, "freckles": 0.0, "line": 0.016}, true)
 	return t
 
@@ -87,7 +91,7 @@ static func material(skin: Color, hair: Color, key: String) -> ShaderMaterial:
 	m.set_shader_parameter("drawn", Vector2(float(t["wide"]), float(t["long"])))
 	m.set_shader_parameter("blink", float(hash(key) % 1000) / 1000.0)
 	var iris := [Color(0.30, 0.46, 0.60), Color(0.42, 0.28, 0.13), Color(0.26, 0.14, 0.07), Color(0.34, 0.46, 0.26)]
-	m.set_shader_parameter("iris", iris[2] if skin.get_luminance() < 0.50 else iris[hash(key) % 4])
+	m.set_shader_parameter("iris", iris[2] if skin.get_luminance() < 0.50 or key in ["sacagawea", "drouillard"] or key.get_slice("_", 0) in CorpsFigure.NATIONS else iris[hash(key) % 4])
 	return m
 
 

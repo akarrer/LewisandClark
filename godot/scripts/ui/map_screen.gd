@@ -30,6 +30,9 @@ const NAMES := {
 	"council_ground": "Council",
 	"clay_hill": "Broken hills",
 	"creek_bend": "Teton River",
+	"fort": "Fort Mandan",
+	"mandan_town": "Mandan 1st village",
+	"north_hill": "Hill",
 }
 
 var terrain: Terrain

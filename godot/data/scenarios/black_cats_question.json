@@ -1,0 +1,161 @@
+{
+ "id": "black_cats_question",
+ "title": "Black Cat's question",
+ "note": "18 November 1804, moved to the winter here. Black Cat, whom the captains had named grand chief of the Mandan, told them his people had met and decided to put up with the slights they had been given and wait to see whether the Americans' promises were true. If not, they would go back to the British traders. Traders from St. Louis had promised them guns before, and not come.",
+ "errand": {
+  "at": "town_ground",
+  "label": "Go in to Black Cat's fire",
+  "offset": [
+   0,
+   -6
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "after_hour": 9,
+  "requires": {
+   "standing_at_least": [
+    "mandan_hidatsa",
+    -39
+   ]
+  }
+ },
+ "nation": "mandan_hidatsa",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-nov-1804/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "lodge",
+ "nodes": {
+  "lodge": {
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "Sit. A man named Evans sat there, nine winters ago. He promised us guns. Then he went home."
+    },
+    {
+     "speaker": "Black Cat",
+     "text": "Now you say: make peace, do not trade with the English, wait for us. I ask what I am to wait with."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Promise him traders from St. Louis by next year",
+     "note": "You cannot promise it.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        8
+       ]
+      },
+      {
+       "flag": "promised_mandan_trade"
+      }
+     ],
+     "next": "promised"
+    },
+    {
+     "label": "Tell him you do not know when they will come",
+     "note": "It is the truth.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        4
+       ]
+      },
+      {
+       "flag": "honest_with_black_cat"
+      }
+     ],
+     "next": "honest"
+    },
+    {
+     "label": "Ask him what he would do in our place",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        6
+       ]
+      }
+     ],
+     "next": "asked"
+    },
+    {
+     "label": "Remind him who has given him his medal",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "mandan_hidatsa"
+       ]
+      }
+     ],
+     "next": "medal"
+    }
+   ]
+  },
+  "promised": {
+   "effects": [
+    {
+     "journal": "The Black Cat has been promised a trade. It is now for others to keep my word."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "Good. I will count."
+    }
+   ],
+   "end": true
+  },
+  "honest": {
+   "effects": [
+    {
+     "journal": "The chief is a man of more honesty, firmness and sense than any I have met with in these parts."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "That is the first thing any of you has said that I can use."
+    }
+   ],
+   "end": true
+  },
+  "asked": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Talked some hours with the Black Cat, and for once did most of the listening."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "I would find out who lives here before I told them how to live. But you have come to it in the end. Eat something."
+    }
+   ],
+   "end": true
+  },
+  "medal": {
+   "effects": [
+    {
+     "hearten": -3
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "My people gave me my name. You gave me a piece of metal with a man's face on it. He looks tired."
+    }
+   ],
+   "end": true
+  }
+ }
+}

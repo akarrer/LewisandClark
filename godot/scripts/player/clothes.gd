@@ -43,6 +43,12 @@ const CUTS := {
 	# Breechcloth, leggings and moccasins; and the same with a buffalo robe.
 	"clout": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "clout": 0.62},
 	"robe": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "clout": 0.62, "robe": true},
+	# A shirt and a long dress of skins, without and with the robe; a blanket coat.
+	"skins": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "cape": true},
+	"skins_robe": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "robe": true},
+	"dress": {"hem": 0.30, "open": 0.0, "belt": true, "bare": true, "cape": true},
+	"dress_robe": {"hem": 0.30, "open": 0.0, "belt": true, "bare": true, "robe": true},
+	"capote": {"hem": 0.50, "open": 0.0, "belt": true, "collar": 0.066},
 	"shirt": {"hem": 0.78, "open": 0.0, "belt": true, "bare": true},     # a shirt worn out over the breeches
 }
 

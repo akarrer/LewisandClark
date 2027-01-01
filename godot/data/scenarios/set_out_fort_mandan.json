@@ -1,0 +1,80 @@
+{
+ "id": "set_out_fort_mandan",
+ "title": "Setting out",
+ "note": "7 April 1805, at four in the afternoon. The way out of this Region.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Give the word to set out",
+  "offset": [
+   12,
+   -2
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-04-01",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-apr-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Six canoes and the two pirogues, Captain. Thirty-two of us, and one of those asleep. There's nobody past here has ever seen a map of it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Push off",
+     "note": "Anything left undone here stays undone.",
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "journal": "This little fleet, although not quite so respectable as those of Columbus or Captain Cook, was still viewed by us with as much pleasure. I esteem this moment of departure as among the most happy of my life."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Shove off! Handsomely, now!"
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Aye, sir. It's waited this long."
+    }
+   ],
+   "end": true
+  }
+ }
+}

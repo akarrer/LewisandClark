@@ -1,0 +1,347 @@
+{
+ "id": "the_sled_horses",
+ "title": "Two horses and a sled",
+ "note": "14 and 15 February 1805. Four men going down for meat with sleds were rushed by about a hundred warriors, taken to be Sioux, who cut the horses out of their traces and took two. Lewis went after them at sunrise with twenty-four men and a few of the Mandan. He never came up with them, and came home six days later with three thousand pounds of meat.",
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-02-14",
+   15
+  ],
+  "requires": {
+   "before_date": "1805-03-10"
+  }
+ },
+ "nation": "teton",
+ "cast": [
+  {
+   "id": "teton",
+   "name": "Warrior",
+   "outfit": "teton",
+   "hat": false,
+   "count": 9
+  }
+ ],
+ "stage": {
+  "from": "raiders",
+  "to": "wood_edge",
+  "radius": 22.0,
+  "prompt": "Follow the tracks to the edge of the timber"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/14-feb-1805/",
+  "https://lewis-clark.org/day-by-day/15-feb-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "back",
+ "nodes": {
+  "back": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They were a hundred, Captain. They cut the traces and had two of the horses before we had our mittens off. One of them gave me back my knife. I do not know why."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Sioux?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "I think it. They were not in a hurry."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go after them at sunrise, twenty-four men",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        14
+       ]
+      },
+      {
+       "flag": "went_after_horses"
+      }
+     ],
+     "next": "track"
+    },
+    {
+     "label": "Send over to the Mandan, and go together",
+     "when": {
+      "standing_at_least": [
+       "mandan_hidatsa",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        5
+       ]
+      },
+      {
+       "flag": "mandan_with_us"
+      },
+      {
+       "fatigue": [
+        "lewis",
+        14
+       ]
+      }
+     ],
+     "next": "track"
+    },
+    {
+     "label": "Let the horses go, and send eight men with the sleds tomorrow",
+     "next": "let_go"
+    }
+   ]
+  },
+  "track": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "There. By the edge of the timber. They have stopped to eat, and they have seen us."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go forward alone, hands open, and ask for the horses",
+     "check": {
+      "base": 0.4,
+      "mods": [
+       {
+        "when": {
+         "standing_at_least": [
+          "teton",
+          -14
+         ]
+        },
+        "add": 0.2,
+        "why": "the Teton think no worse of us than of others"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.25,
+        "why": "they know the Corps has killed"
+       },
+       {
+        "when": {
+         "flag": "promised_teton_trade"
+        },
+        "add": 0.1,
+        "why": "you spoke for their trade"
+       }
+      ]
+     },
+     "pass": "given",
+     "fail": "laughed"
+    },
+    {
+     "label": "Show them the whole line of rifles",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "teton"
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "mandan_with_us"
+        },
+        "add": 0.1,
+        "why": "the Mandan are with us"
+       }
+      ]
+     },
+     "pass": "given",
+     "fail": "stand"
+    },
+    {
+     "label": "Turn back. Two horses are not worth a man",
+     "next": "hunt"
+    }
+   ]
+  },
+  "stand": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They're not running, sir. They're spreading out."
+    },
+    {
+     "speaker": "York",
+     "text": "It's two horses, Captain."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Lower the rifles, and back away",
+     "effects": [
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "hunt"
+    },
+    {
+     "label": "Give the order to fire",
+     "note": "Over two horses.",
+     "effects": [
+      {
+       "hearten": -6
+      },
+      {
+       "flag": "fired_first"
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "laughed": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says: the sled you may keep."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Laugh too, and go hunting",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "hunt"
+    },
+    {
+     "label": "Call up the line",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "teton"
+       ]
+      }
+     ],
+     "next": "stand"
+    }
+   ]
+  },
+  "given": {
+   "effects": [
+    {
+     "horses": 1
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Recovered one of the horses, and without a shot."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "One. He says the other has gone ahead, and cannot be called."
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:sled_horses",
+   "hint": "Shots! Take cover, or call the men off",
+   "effects": [
+    {
+     "flag": "fought_on_the_ice"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Call them in! Who's down?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "There were two horses, this morning."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bring in the hurt, and go home",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "effects": [
+    {
+     "standing": [
+      "mandan_hidatsa",
+      4
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "The Mandan want to know if it is war now. They would like it to be. I didn't know what to tell them."
+    }
+   ],
+   "end": true
+  },
+  "hunt": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      3000
+     ]
+    },
+    {
+     "hides": 14
+    },
+    {
+     "journal": "Could not come up with the thieves, but hunted, and brought home about three thousand pounds of meat."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Since we are here, Captain, there are elk."
+    }
+   ],
+   "end": true
+  },
+  "let_go": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      700
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Eight men this time, and eyes open."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -157,6 +157,29 @@ func test_the_stores_last_the_summer():
 	t.check(float(corps.boats["keelboat"]) > float(corps.rules["leak_below_hull"]), "and the keelboat is sound: %s" % corps.boats)
 
 
+func test_the_winter_can_be_lived_through():
+	# Out to the Mandan towns and five months at the fort, day by day.
+	var s := _state()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	s.set_date("1804-09-29")
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1804-11-03"))
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1805-04-01"), true)
+	t.eq(s.date_key(), "1805-04-01", "and the year turned")
+	var left := stores.days_of_provisions(44)
+	t.check(left > 20, "%d days of food are left in the spring" % left)
+	t.check(corps.fit_count() >= 30, "%d men fit in the spring" % corps.fit_count())
+	t.check(corps.mean_morale() > 35.0, "in some heart: %d" % corps.mean_morale())
+
+
+func test_a_region_turns_with_the_year():
+	var r := Region.load_region("fort_mandan")
+	r.turn("1804-12-25")
+	t.check(r.data["frozen"], "ice at Christmas")
+	r.turn("1805-04-01")
+	t.check(not r.data["frozen"] and float(r.data["snow"]) < 0.5, "and open water in April")
+
+
 func test_a_late_start_is_a_late_arrival():
 	var s := _state()
 	s.set_date("1804-08-20")
