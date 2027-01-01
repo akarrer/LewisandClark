@@ -1,0 +1,142 @@
+{
+ "id": "yankton_arrival",
+ "title": "Across the river",
+ "note": "29 August 1804. Sergeant Pryor and old Dorion came in with about seventy Yankton. The captains sent over kettles, tobacco and corn, and word that the council would be next day.",
+ "when": {
+  "region": "spirit_mound",
+  "day": 6,
+  "after_hour": 16,
+  "requires": {
+   "standing_at_least": [
+    "yankton",
+    -39
+   ]
+  }
+ },
+ "nation": "yankton",
+ "cast": [
+  {
+   "id": "dorion",
+   "name": "Dorion",
+   "outfit": "trader",
+   "hat": true,
+   "count": 1
+  },
+  {
+   "id": "yankton",
+   "name": "Yankton",
+   "outfit": "messenger",
+   "hat": false,
+   "count": 9
+  }
+ ],
+ "stage": {
+  "from": "yankton_approach",
+  "to": "yankton_meeting",
+  "radius": 14.0,
+  "prompt": "Meet the Yankton"
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-29"
+ ],
+ "portrayal": "Presence, speech and dress are placeholders to be finished from published sources (ADR-0018).",
+ "start": "come",
+ "nodes": {
+  "come": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "They used us very well, Captain. They'd have carried us into the village on a robe if we'd let them."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Here they come now, with Dorion's boy."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go out to meet them",
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        3
+       ]
+      }
+     ],
+     "next": "met"
+    },
+    {
+     "label": "Receive them with the swivel gun manned",
+     "note": "A plain warning to people who have come to talk.",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "yankton"
+       ]
+      },
+      {
+       "flag": "yankton_gun"
+      }
+     ],
+     "next": "met"
+    }
+   ]
+  },
+  "met": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "I have lived with them twenty years, messieurs. They are poor in everything but manners. They will hear you tomorrow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send over tobacco, corn and kettles",
+     "note": "What the captains sent.",
+     "cost": [
+      [
+       "tobacco",
+       4
+      ],
+      [
+       "corn_hominy",
+       2
+      ],
+      [
+       "gift_kettles",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "yankton"
+       ]
+      },
+      {
+       "journal": "Sent the chiefs tobacco, a few bushels of corn, and kettles to cook in."
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "Wish them good night",
+     "next": "night"
+    }
+   ]
+  },
+  "night": {
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "You will hear the drum. It is for pleasure. Sleep."
+    }
+   ],
+   "end": true
+  }
+ }
+}

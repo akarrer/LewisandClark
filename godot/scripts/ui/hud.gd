@@ -7,6 +7,7 @@ var when: Label
 var supplies: Label
 var weather: Label
 var prompt: Label
+var errands: Label
 var subtitle: Label
 var toasts: VBoxContainer
 var fps: Label
@@ -57,6 +58,9 @@ func _ready() -> void:
 	weather = _label(root, 18, Color(0.86, 0.88, 0.82))
 	weather.position = Vector2(30, 116)
 
+	errands = _label(root, 18, Color(0.78, 0.90, 0.98))
+	errands.position = Vector2(30, 150)
+
 	prompt = _label(root, 24, Color(1.0, 0.86, 0.5))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(prompt, 0.5, 1.0, -450, -270, 450, -230)
@@ -102,6 +106,33 @@ func say(speaker: String, text: String, seconds: float) -> void:
 	_subtitle_left = seconds
 
 
+const WINDS := ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+
+
+static func way_to(from: Vector3, to: Vector3) -> String:
+	## How far and which way, as a man would point: north is -z.
+	var d := Vector2(to.x - from.x, to.z - from.z)
+	var eighth := posmod(roundi(atan2(d.x, -d.y) / (PI / 4.0)), 8)
+	return "%d yards %s" % [roundi(d.length() * 1.094 / 10.0) * 10, WINDS[eighth]]
+
+
+func show_errands(lines: Array[String]) -> void:
+	errands.text = "\n".join(lines)
+
+
+func curtain(text: String) -> void:
+	## Black, and a few words, while the Corps is on the river between Regions.
+	var black := ColorRect.new()
+	black.color = Color(0.04, 0.035, 0.03)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(black)
+	var l := _label(black, 30, Color(0.94, 0.90, 0.80))
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.text = text
+
+
 func toast(text: String) -> void:
 	var l := _label(toasts, 18, Color(0.96, 0.92, 0.82))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -135,4 +166,5 @@ func update(state: ExpeditionState, delta: float, prompt_text: String, sky: SkyA
 		c.modulate.a = clampf(left / 1.0, 0.0, 1.0)
 		if left <= 0.0:
 			c.queue_free()
+	fps.visible = OS.is_debug_build() and "--fps" in OS.get_cmdline_user_args()
 	fps.text = "%d fps" % Engine.get_frames_per_second()

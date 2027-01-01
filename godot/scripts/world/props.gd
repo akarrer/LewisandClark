@@ -59,7 +59,9 @@ static func ring(radius: float, color: Color) -> Decal:
 	var inner := (radius - 0.6) / radius
 	var mid := (radius - 0.25) / radius
 	g.offsets = PackedFloat32Array([0.0, inner, mid, 0.97, 1.0])
-	var clear := Color(color, 0.0)
+	# Black as well as clear: the glow is read from the colour and not the alpha,
+	# and a tinted "clear" lit the whole square of the decal.
+	var clear := Color(0.0, 0.0, 0.0, 0.0)
 	g.colors = PackedColorArray([clear, clear, Color(color, 0.8), clear, clear])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g

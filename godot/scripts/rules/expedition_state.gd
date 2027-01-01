@@ -23,6 +23,12 @@ var landmarks_visited: Array[String] = []
 var flags := {}
 ## Each Nation's regard for the Corps, carried from one meeting to the next.
 var standing := {}
+## Deeds done to or for a Nation, and the word of them still travelling
+## (scripts/rules/reputation.gd).
+var deeds: Array = []
+var word: Array = []
+## The day the Corps came into this Region, which its Scenarios count from.
+var region_day_one := 0
 var discoveries: Array[String] = []
 var journal: Array[String] = []
 
@@ -59,6 +65,47 @@ func advance_minutes(minutes: int) -> int:
 			advance_date(1)
 			day_passed.emit(current_day)
 	return days
+
+
+func date_key() -> String:
+	return "%d-%02d-%02d" % [current_year, current_month, current_day]
+
+
+static func day_of(key: String) -> int:
+	## A date as a count of days, so that days can be added up across months.
+	return int(Time.get_unix_time_from_datetime_string(key + "T00:00:00") / 86400)
+
+
+func day_number() -> int:
+	return day_of(date_key())
+
+
+func set_date(key: String) -> void:
+	var ymd := key.split("-")
+	current_year = int(ymd[0])
+	current_month = int(ymd[1])
+	current_day = int(ymd[2])
+
+
+const SAVED := ["current_year", "current_month", "current_day", "minute_of_day", "food", "flags", "standing",
+		"deeds", "word", "region_day_one"]
+const SAVED_LISTS := ["landmarks_visited", "discoveries", "journal"]
+
+
+func save_state() -> Dictionary:
+	var out := {}
+	for k in SAVED + SAVED_LISTS:
+		var v = get(k)
+		out[k] = v.duplicate(true) if v is Array or v is Dictionary else v
+	return out
+
+
+func load_state(saved: Dictionary) -> void:
+	for k in SAVED:
+		if saved.has(k):
+			set(k, saved[k])
+	for k in SAVED_LISTS:
+		get(k).assign(saved.get(k, []))
 
 
 func full_date_str() -> String:

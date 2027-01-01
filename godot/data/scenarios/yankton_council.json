@@ -1,0 +1,274 @@
+{
+ "id": "yankton_council",
+ "title": "The council at Calumet Bluff",
+ "note": "30 and 31 August 1804, brought into one day. The captains gave a flag, medals, and a coat and hat to the first chief, Weuche. The chiefs answered that they were poor, and asked for powder, for traders, and for Dorion to stay and make peace among the Nations. They warned that those upriver would not open their ears.",
+ "when": {
+  "region": "spirit_mound",
+  "day": 7,
+  "after_hour": 9.5,
+  "requires": {
+   "standing_at_least": [
+    "yankton",
+    -39
+   ]
+  }
+ },
+ "nation": "yankton",
+ "cast": [
+  {
+   "id": "dorion",
+   "name": "Dorion",
+   "outfit": "trader",
+   "hat": true,
+   "count": 1
+  },
+  {
+   "id": "yankton",
+   "name": "Yankton",
+   "outfit": "messenger",
+   "hat": false,
+   "count": 9
+  }
+ ],
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-30",
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-31"
+ ],
+ "portrayal": "Presence, speech and dress are placeholders to be finished from published sources (ADR-0018).",
+ "start": "sit",
+ "nodes": {
+  "sit": {
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "They are ready. Weuche speaks for them first."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Make the speech, and give the flag, coat and medals",
+     "note": "What was done.",
+     "cost": [
+      [
+       "medals",
+       5
+      ],
+      [
+       "flags",
+       1
+      ],
+      [
+       "chief_coats",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "yankton_medals"
+      }
+     ],
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "flag": "yankton_gun"
+        },
+        "add": -0.15,
+        "why": "they were met with a loaded gun"
+       },
+       {
+        "when": {
+         "standing_at_least": [
+          "yankton",
+          15
+         ]
+        },
+        "add": 0.15,
+        "why": "they already think well of the Corps"
+       },
+       {
+        "when": {
+         "deed": "threat"
+        },
+        "add": -0.15,
+        "why": "they have heard how the Oto were spoken to"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.3,
+        "why": "they have heard that the Corps has killed"
+       }
+      ]
+     },
+     "pass": "glad",
+     "fail": "polite"
+    },
+    {
+     "label": "Make the speech, and give nothing",
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        -8
+       ]
+      }
+     ],
+     "next": "polite"
+    },
+    {
+     "label": "Tell them what becomes of those who stop the boats",
+     "note": "No goods spent. It will reach the Teton before you do.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "yankton"
+       ]
+      }
+     ],
+     "next": "cold"
+    }
+   ]
+  },
+  "glad": {
+   "effects": [
+    {
+     "standing": [
+      "yankton",
+      12
+     ]
+    },
+    {
+     "hearten": 3
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "He says: I see my two fathers before me. We are very poor. We have no powder and ball, and our women have no clothes. He says he will go to see the great father in the spring."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hear their ask",
+     "next": "ask"
+    }
+   ]
+  },
+  "polite": {
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "They thank you for the speech. They had hoped it was not all you carried."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hear their ask",
+     "next": "ask"
+    }
+   ]
+  },
+  "ask": {
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "They ask that I stay with them, and bring their chiefs to Washington. And he says: those above will not open their ears. You cannot, I fear, open them."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave Dorion with them to make the peace",
+     "note": "He is the only man aboard who speaks the Teton's tongue.",
+     "effects": [
+      {
+       "flag": "dorion_left"
+      },
+      {
+       "deed": [
+        "kept_word",
+        "yankton"
+       ]
+      },
+      {
+       "journal": "Left old Mr. Dorion with the Yanktons, with instructions to make peace among the Nations, and a bottle of whiskey."
+      }
+     ],
+     "next": "close"
+    },
+    {
+     "label": "Keep him for the Teton",
+     "note": "You will need his tongue at the Bad River.",
+     "effects": [
+      {
+       "flag": "dorion_kept"
+      },
+      {
+       "standing": [
+        "yankton",
+        -6
+       ]
+      },
+      {
+       "journal": "We judged we could not spare Mr. Dorion, there being no other who speaks the Sioux."
+      }
+     ],
+     "next": "close"
+    },
+    {
+     "label": "Keep two of their young men aboard as surety for the river",
+     "note": "Hostages, by any name.",
+     "effects": [
+      {
+       "deed": [
+        "hostage",
+        "yankton"
+       ]
+      },
+      {
+       "flag": "yankton_hostages"
+      },
+      {
+       "journal": "Two young men of the Yanktons were taken aboard as surety for the good conduct of those above."
+      }
+     ],
+     "next": "cold"
+    }
+   ]
+  },
+  "close": {
+   "effects": [
+    {
+     "journal": "The council with the Yanktons is concluded."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "The stoutest, best looking people I have seen on this river, and the best mannered."
+    }
+   ],
+   "end": true
+  },
+  "cold": {
+   "effects": [
+    {
+     "flag": "yankton_cold"
+    },
+    {
+     "journal": "The Yanktons left the council ground without smoking."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Dorion",
+     "text": "Then I have nothing more to put into their tongue, messieurs."
+    }
+   ],
+   "end": true
+  }
+ }
+}

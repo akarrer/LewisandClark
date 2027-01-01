@@ -17,6 +17,7 @@ const DEER := Color(0.62, 0.44, 0.28)
 ## it stays, how loosely a group stands, and its size against an elk.
 const HERDS := {
 	"elk": {"ground": "upland", "clear_of": 140.0, "spread": 16.0, "size": 1.0},
+	"bison": {"ground": "upland", "clear_of": 110.0, "spread": 24.0, "size": 1.12},
 	"deer": {"ground": "edge", "clear_of": 90.0, "spread": 6.0, "size": 0.62},
 }
 ## Every group a Region may ask for, and the fields each one must give.
@@ -84,6 +85,8 @@ func _place_herds(spec: Dictionary) -> void:
 			var animal: Node3D
 			if kind == "elk":
 				animal = quadruped(ELK, i == 0, true)
+			elif kind == "bison":
+				animal = bison(i % 3 == 0)
 			else:
 				animal = quadruped(DEER, i == 0 and _rng.randf() < 0.5, false)
 			_add(animal, c + Vector3(_rng.randf_range(-spread, spread), 0, _rng.randf_range(-spread, spread)), float(how["size"]))
@@ -247,6 +250,28 @@ static func quadruped(coat: Color, antlered: bool, rump_patch: bool) -> Node3D:
 				var tine := Props.cylinder(0.014, 0.34, bone, Vector3(side * (0.18 + k * 0.06), 1.0 + k * 0.2, 0.2 - k * 0.12), 0.006)
 				tine.rotation_degrees = Vector3(40, 0, side * -10.0)
 				neck.add_child(tine)
+	for c in a.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).visibility_range_end = 700.0
+	return a
+
+
+static func bison(bull: bool) -> Node3D:
+	## The same frame, built up: the hump over the shoulders, the head slung low
+	## in front of it, and the dark wool of the forequarters.
+	var wool := Color(0.16, 0.10, 0.07)
+	var a := quadruped(Color(0.30, 0.20, 0.13), false, false)
+	a.add_child(_blob(Vector3(0.95, 1.25, 1.15), wool, Vector3(0, 1.48, 0.42)))
+	a.add_child(_blob(Vector3(0.78, 0.85, 1.5), Color(0.27, 0.18, 0.12), Vector3(0, 1.24, -0.25)))
+	var neck: Node3D = a.get_node("Neck")
+	neck.position = Vector3(0, 1.02, 0.72)
+	neck.scale = Vector3(1.0, 0.45, 1.0)
+	neck.add_child(_blob(Vector3(0.52, 1.25, 0.6), wool, Vector3(0, 0.35, 0.42)))
+	neck.add_child(_blob(Vector3(0.24, 0.9, 0.24), wool, Vector3(0, -0.35, 0.45)))
+	for side in [-1.0, 1.0]:
+		var horn := Props.cylinder(0.035, 0.34, Color(0.12, 0.11, 0.10), Vector3(side * 0.30, 1.05, 0.42), 0.01)
+		horn.rotation_degrees.z = side * -35.0
+		neck.add_child(horn)
+	a.scale = Vector3.ONE * (1.15 if bull else 1.0)
 	for c in a.find_children("*", "GeometryInstance3D", true, false):
 		(c as GeometryInstance3D).visibility_range_end = 700.0
 	return a

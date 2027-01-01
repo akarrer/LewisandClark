@@ -69,7 +69,15 @@ func begin(p_main) -> void:
 			var ymd := str(when.get("date", "1804-08-01")).split("-")
 			main.state.current_month = int(ymd[1])
 			main.state.current_day = int(ymd[2])
-			main.state.minute_of_day = int(float(when.get("after_hour", 12.0)) * 60.0) - 1
+			if when.has("day") or not when.has("date"):
+				# Counted from the day the Corps came in, not one of history's.
+				main.state.set_date(str(main.terrain.region.data.get("arrive", "1804-08-01")))
+				main.state.advance_date(int(when.get("day", when.get("from_day", [1])[0])) - 1)
+				if when.has("from"):
+					# The day after, clear of whatever else that day holds.
+					main.state.set_date(str(when["from"][0]))
+					main.state.advance_date(1)
+			main.state.minute_of_day = int(float(when.get("after_hour", 14.0)) * 60.0) - 1
 			main._today = main._date_key()
 			main.scenario_prompt.auto_choose = true
 			var meet := str(sc.def.get("stage", {}).get("to", "start"))
@@ -77,13 +85,24 @@ func begin(p_main) -> void:
 			var from: Vector3 = main.terrain.points.get(str(sc.def.get("stage", {}).get("from", "start")), l.global_position)
 			l._yaw = rad_to_deg(atan2(-(from.x - l.global_position.x), -(from.z - l.global_position.z)))
 			l._pitch = -4.0
+			if sc.is_errand():
+				# Walk to where it is taken up, take it up, and see it through.
+				_steps = [["wait", 2.0], ["walk_to", str(sc.def["errand"]["at"]), 2.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]
+				for nid in sc.def["nodes"]:
+					var wait := str(sc.def["nodes"][nid].get("wait", ""))
+					if wait.begins_with("at:"):
+						_steps.append_array([["walk_to", wait.substr(3), 6.0], ["wait", 3.0], ["shot", nid], ["wait", 14.0]])
+					elif wait.begins_with("hour:"):
+						_steps.append_array([["set_hour", float(wait.substr(5)) - 0.05], ["wait", 5.0], ["shot", nid], ["wait", 14.0]])
+				_steps.append_array([["shot", "the_end"], ["report"]])
+				return
 			if sc.def.has("stage"):
 				_steps = [["wait", 2.2], ["shot", "opening"], ["wait", 16.0], ["walk_to", meet, 7.0], ["wait", 3.0],
 						["shot", "gathered"], ["wait", 30.0], ["shot", "later"], ["wait", 30.0], ["shot", "last"], ["report"]]
 				return
 			# Unstaged: play the morning, wind on to whatever hour a node waits
 			# for, walk to whatever place one waits at, and photograph each.
-			_steps = [["wait", 2.5], ["shot", "morning"], ["wait", 12.0]]
+			_steps = [["wait", 2.5], ["shot", "morning"], ["wait", 10.0], ["shot", "deciding"], ["wait", 2.0]]
 			for nid in sc.def["nodes"]:
 				var wait := str(sc.def["nodes"][nid].get("wait", ""))
 				if wait.begins_with("hour:"):
@@ -91,7 +110,7 @@ func begin(p_main) -> void:
 					_steps.append(["wait", 5.0])
 				elif wait.begins_with("at:"):
 					_steps.append(["walk_to", wait.substr(3), 6.0])
-					_steps.append(["wait", 7.0])
+					_steps.append(["wait", 16.0])
 					_steps.append(["shot", nid])
 			_steps.append_array([["wait", 20.0], ["shot", "the_end"], ["report"]])
 			return
@@ -614,6 +633,8 @@ func _process(delta: float) -> void:
 			_next()
 		"walk_to":
 			var p: Vector3 = _point(s[1])
+			if _wait == 0.0 and "--brisk" in OS.get_cmdline_user_args():
+				_put_near(p)
 			_wait += delta
 			if _drive_toward(p, float(s[2]), delta):
 				_release()
@@ -635,6 +656,13 @@ func _process(delta: float) -> void:
 				main._nearby.interact()
 			else:
 				_log.append("interact: nothing in range")
+			_next()
+		"take_up":
+			# The named Errand, not merely whatever ring is nearest.
+			var offer: Interactable = main._offers.get(str(s[1]))
+			_log.append("take_up %s: %s" % [s[1], "open" if offer != null and offer.enabled else "NOT OPEN"])
+			if offer != null:
+				offer.interact()
 			_next()
 		"face_river":
 			var l: Leader = main.leader
@@ -810,6 +838,17 @@ func _drive_toward(goal: Vector3, arrive: float, delta: float) -> bool:
 
 static func lerp_angle_deg(a: float, b: float, w: float) -> float:
 	return rad_to_deg(lerp_angle(deg_to_rad(a), deg_to_rad(b), w))
+
+
+func _put_near(p: Vector3) -> void:
+	## --brisk: set him down a few strides short of a place, for a run about what
+	## happens there and not about the walk to it.
+	var who: Leader = main.leader
+	var back := Vector3(who.global_position.x - p.x, 0, who.global_position.z - p.z).limit_length(20.0)
+	who.global_position = main.terrain.on_ground(p.x + back.x, p.z + back.z) + Vector3(0, 0.4, 0)
+	who.velocity = Vector3.ZERO
+	who._yaw = rad_to_deg(atan2(back.x, back.z))
+	_route_goal = Vector3.INF
 
 
 func _release() -> void:

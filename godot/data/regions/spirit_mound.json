@@ -1,0 +1,439 @@
+{
+  "id": "spirit_mound",
+  "name": "Spirit Mound",
+  "note": "24 to 31 August 1804, between the mouth of the White Stone (Vermillion) River and the Calumet Bluff. Two places some forty miles apart by water are brought onto one map: the mound the captains walked to on the 25th, and the camp where the Yankton council sat on the 30th and 31st. The real council was on the south shore, under the bluff; here it is on the near shore, because the Leader cannot cross the river, and the bluff stands over the water behind it.",
+  "terrain": "res://data/terrain/spirit_mound",
+  "arrive": "1804-08-24",
+  "arrival": "Came to under the larboard shore, near the mouth of the White Stone River. Sergeant Floyd lies four days behind us. To the north a single hill stands up out of the plain.",
+  "leg": {
+    "note": "Bad River is not built yet: the boats push off and the story stops there. Give this a 'to', 'arrive' and 'days' when it is.",
+    "says": "Up the Missouri, September 1804. The Teton hold the river ahead."
+  },
+  "points": [
+    {
+      "name": "spirit_mound",
+      "note": "The level top of the mound.",
+      "rule": "highest",
+      "rect": [
+        480,
+        130,
+        120,
+        160
+      ]
+    },
+    {
+      "name": "mound_foot",
+      "note": "On the plain south of it, where the way up begins.",
+      "rule": "level_with",
+      "of": "creek_rest",
+      "rect_of": "spirit_mound",
+      "rect_offset": [
+        -30,
+        125
+      ],
+      "rect_size": [
+        60,
+        40
+      ]
+    },
+    {
+      "name": "start",
+      "note": "The landing.",
+      "rule": "bank_stand",
+      "rect": [
+        530,
+        660,
+        60,
+        50
+      ],
+      "from_water": 75.0
+    },
+    {
+      "name": "camp",
+      "note": "Back from the landing.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -6.0,
+      "along_bank": 10.0
+    },
+    {
+      "name": "landing_edge",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 5.0
+    },
+    {
+      "name": "creek_rest",
+      "note": "Halfway over the prairie, where the dog gave out.",
+      "rule": "flat_upland",
+      "rect": [
+        500,
+        400,
+        90,
+        50
+      ],
+      "above_flood": 4.0
+    },
+    {
+      "name": "lee_side",
+      "note": "Under the mound, out of the wind.",
+      "rule": "offset_from",
+      "of": "mound_foot",
+      "toward_water": 0.0,
+      "along_bank": 45.0
+    },
+    {
+      "name": "herd_rise",
+      "note": "A swell of the prairie with the buffalo beyond it.",
+      "rule": "flat_upland",
+      "rect": [
+        220,
+        230,
+        110,
+        100
+      ],
+      "above_flood": 5.0
+    },
+    {
+      "name": "hot_bluff",
+      "note": "Where the bottom meets the prairie, and the bank is burnt.",
+      "rule": "level_with",
+      "of": "creek_rest",
+      "rect": [
+        280,
+        500,
+        90,
+        70
+      ]
+    },
+    {
+      "name": "horse_ground",
+      "note": "Good grass and no one on it.",
+      "rule": "flat_upland",
+      "rect": [
+        760,
+        330,
+        110,
+        90
+      ],
+      "above_flood": 4.0
+    },
+    {
+      "name": "mooring_0",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 0.0,
+      "clearance": 7.0,
+      "draught": 0.95
+    },
+    {
+      "name": "mooring_1",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": -26.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    },
+    {
+      "name": "mooring_2",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": -42.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    },
+    {
+      "name": "yankton_meeting",
+      "note": "The flat beside the camp, where the council sits.",
+      "rule": "bank_stand",
+      "rect_of": "camp",
+      "rect_offset": [
+        -60,
+        -40
+      ],
+      "rect_size": [
+        45,
+        35
+      ],
+      "from_water": 100.0
+    },
+    {
+      "name": "yankton_approach",
+      "note": "Along the bottom from the west.",
+      "rule": "bank_stand",
+      "rect_of": "camp",
+      "rect_offset": [
+        -120,
+        -40
+      ],
+      "rect_size": [
+        40,
+        35
+      ],
+      "from_water": 95.0
+    }
+  ],
+  "features": {
+    "landmark": {
+      "at": "spirit_mound",
+      "name": "Spirit Mound",
+      "staff": false,
+      "note": "No flag: the Nations around hold the place sacred.",
+      "journal": "From the top of the mound we beheld a most beautiful landscape; numerous herds of buffalo were seen feeding in various directions; the plain to the north, west and north-east extends without interruption as far as can be seen."
+    },
+    "council": {
+      "at": "yankton_meeting",
+      "nation": "yankton",
+      "scenario": "yankton_council"
+    },
+    "fleet": true,
+    "camp": true
+  },
+  "wildlife": {
+    "note": "Joseph Field killed the Corps' first buffalo on 23 August 1804, and from the mound on the 25th Clark counted upward of eight hundred. Elk were with them. Birds sheltered on the lee side in great numbers after the flying ants.",
+    "seed": 1825,
+    "herds": [
+      {
+        "kind": "bison",
+        "groups": 9,
+        "size": [
+          6,
+          12
+        ]
+      },
+      {
+        "kind": "elk",
+        "groups": 2,
+        "size": [
+          4,
+          7
+        ]
+      },
+      {
+        "kind": "deer",
+        "groups": 2,
+        "size": [
+          2,
+          3
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 4
+    },
+    "waders": {
+      "count": 4
+    },
+    "swallows": {
+      "at": "lee_side",
+      "count": 14
+    },
+    "soarers": {
+      "over": "spirit_mound",
+      "vultures": 2,
+      "hawks": 2
+    },
+    "river": {
+      "fish_rise_every": 2.2,
+      "drift_logs": 5
+    }
+  },
+  "foliage": {
+    "note": "Open prairie with timber only along the river: Clark saw no tree from the mound but those on the water courses. Drawn from the Council Bluff stands, thinned on the upland.",
+    "seed": 1825,
+    "stands": {
+      "cottonwoods": {
+        "canopy": 4500,
+        "tries": 1800,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "groves": {
+        "tries": 130,
+        "note": "Bur oak country in the draws: old open-grown oaks, low and spreading on crooked limbs, some young ones coming up among them, and the odd lightning-struck snag. Dead trees are kit 3 and 4 only: 1, 2 and 5 are conifer snags, and there is no pine on this reach.",
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "young": [
+          "tree_3",
+          "tree_4",
+          "tree_5"
+        ],
+        "young_share": 0.3,
+        "snags": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ],
+        "snag_share": 0.08
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "sandbar": {
+        "thickets": 9000,
+        "margin": 26000,
+        "tufts": [
+          "grass_wispy_1",
+          "grass_wispy_2",
+          "tall_grass_1"
+        ],
+        "stones": [
+          "pebble_round_1",
+          "pebble_round_2",
+          "pebble_round_3",
+          "pebble_round_4",
+          "rock_path_round_small_1",
+          "rock_path_round_small_2"
+        ]
+      },
+      "far_country": {
+        "tries": 70000
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 18000
+      },
+      "bushes": {
+        "tries": 500,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 220,
+        "note": "Loess country has few stones: an occasional weathered boulder, mostly in the draws.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 42000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      },
+      "flowers": {
+        "tries": 5200,
+        "variants": [
+          "flower_group_1",
+          "flower_single_1",
+          "clover_1"
+        ]
+      }
+    },
+    "wildflowers_note": "The flowers of this reach in high summer, in stands of one kind: sunflowers in the bottoms, purple coneflower and blazing star on the dry upland, goldenrod coming on in the draws, yarrow underfoot everywhere. Lewis pressed all of them that season. 'low' keeps a species to the bottomland; false keeps it to the upland. Each kind needs a look in foliage.gd PROFILES.",
+    "wildflowers": [
+      {
+        "kind": "sunflower",
+        "variants": [
+          "flower_petal_3"
+        ],
+        "seed": 311,
+        "freq": 0.03333333333333333,
+        "threshold": 0.32,
+        "tries": 26000,
+        "smin": 0.45,
+        "smax": 0.8,
+        "stretch": [
+          1.0,
+          1.45,
+          1.0
+        ],
+        "low": true
+      },
+      {
+        "kind": "coneflower",
+        "variants": [
+          "flower_petal_2",
+          "flower_petal_4"
+        ],
+        "seed": 512,
+        "freq": 0.045454545454545456,
+        "threshold": 0.36,
+        "tries": 24000,
+        "smin": 0.3,
+        "smax": 0.55,
+        "stretch": [
+          1.0,
+          1.2,
+          1.0
+        ],
+        "low": false
+      },
+      {
+        "kind": "goldenrod",
+        "variants": [
+          "plant_1",
+          "plant_2"
+        ],
+        "seed": 733,
+        "freq": 0.029411764705882353,
+        "threshold": 0.34,
+        "tries": 20000,
+        "smin": 0.35,
+        "smax": 0.7,
+        "stretch": [
+          0.85,
+          1.7,
+          0.85
+        ],
+        "low": false
+      },
+      {
+        "kind": "yarrow",
+        "variants": [
+          "flower_petal_1",
+          "clover_1"
+        ],
+        "seed": 947,
+        "freq": 0.05555555555555555,
+        "threshold": 0.28,
+        "tries": 26000,
+        "smin": 0.3,
+        "smax": 0.5,
+        "stretch": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "low": true
+      }
+    ]
+  }
+}

@@ -432,5 +432,11 @@
       "drift_logs": 6
     }
   },
-  "_prairie_dogs": "The dog town was moved out: the Corps first met prairie dogs on 7 September 1804, far upriver (docs/research/species-of-the-expedition.md). It belongs to that Region."
+  "_prairie_dogs": "The dog town was moved out: the Corps first met prairie dogs on 7 September 1804, far upriver (docs/research/species-of-the-expedition.md). It belongs to that Region.",
+  "leg": {
+    "to": "spirit_mound",
+    "arrive": "1804-08-24",
+    "days": 12,
+    "says": "Up the Missouri, August 1804"
+  }
 }

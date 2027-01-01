@@ -23,6 +23,8 @@ var _strength: Label
 var _messes_box: VBoxContainer
 var _stores_box: VBoxContainer
 var _lines: Array = []
+## How the Nations stand toward the Corps (Reputation.summary).
+var _regard: Array[String] = []
 
 
 func build() -> void:
@@ -85,7 +87,8 @@ func build() -> void:
 	rows.add_child(dismiss)
 
 
-func begin(p_corps: Corps, p_stores: Stores, p_date: String) -> void:
+func begin(p_corps: Corps, p_stores: Stores, p_date: String, p_regard: Array[String] = []) -> void:
+	_regard = p_regard
 	corps = p_corps
 	stores = p_stores
 	date = p_date
@@ -129,6 +132,13 @@ func _refresh() -> void:
 		l.text = str(line)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(400, 0)
+	if not _regard.is_empty():
+		_label(_stores_box, 19, GOLD).text = "Captain Clark, on the Nations"
+		for line in _regard:
+			var n := _label(_stores_box, 16, PARCHMENT)
+			n.text = line
+			n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			n.custom_minimum_size = Vector2(400, 0)
 
 
 func _duty_row(mess_id: String, current: String) -> void:

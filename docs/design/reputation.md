@@ -1,0 +1,23 @@
+# Reputation, Deeds and word
+
+Rules in `godot/scripts/rules/reputation.gd`, numbers in `godot/data/nations.json`, decided in ADR-0017.
+
+- **Standing** runs -100 to 100 per Nation, in `state.standing`. Every change goes through `Reputation.change`, or nobody upriver hears of it.
+- **Deeds** (`{"deed": [kind, nation]}`): `gift`, `kept_word`, `theft`, `insult`, `threat`, `hostage`, `blood`. Each has its standing, its effect on the men, how far it carries, and for the worst a ceiling.
+- **Word** goes to the Nations listed under `word`, after so many days, at a share, and on from there until it is faint. It never comes back round. The Journal says when it has arrived.
+- **Bands**, shown in the Morning Report under "Captain Clark, on the Nations": Friends (40+), Well disposed (15+), Watchful, Offended (below -14), Closed to us (below -39).
+
+Ask after it with `standing_at_least`, `standing_below`, `deed`, `no_deed`, as conditions or as odds on a Skill Check. `--standing=yankton:-60` opens a Region with a Nation already thinking so.
+
+## Where it bites so far
+
+| Conduct | What follows |
+|---|---|
+| Oto standing below -24 on 3 August | No council; "The empty awning" plays, and can end in killing |
+| Threats or killing at Council Bluff | The Yankton hear in 14 days; worse odds at their council |
+| Yankton below -39 | They do not come in at all |
+| Dorion left or kept; Yankton hostages | Flags waiting for the Stand-off at Bad River |
+
+## Writing a hostile choice
+
+Say what it gains and what it risks in the `note`. Let someone in the Corps object, in a few words. Show what is left afterwards. Put it last in the list, so it is never the default.

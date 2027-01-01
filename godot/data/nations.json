@@ -1,0 +1,28 @@
+{
+ "_note": "How each Nation's regard for the Corps moves, and how word of it travels (docs/design/reputation.md). 'word' is who hears next: [nation, days, share]. The routes follow the river and the trade, and the shares are game tuning, not history. No Nation is an enemy here: standing says only what the Corps has earned.",
+ "nations": {
+  "oto_missouria": {"name": "Oto and Missouria", "word": [["yankton", 14, 0.35]]},
+  "yankton": {"name": "Yankton", "word": [["teton", 12, 0.45], ["oto_missouria", 14, 0.35]]},
+  "teton": {"name": "Teton", "word": [["yankton", 12, 0.45], ["mandan_hidatsa", 25, 0.25]]},
+  "mandan_hidatsa": {"name": "Mandan and Hidatsa", "word": [["teton", 25, 0.2], ["shoshone", 120, 0.25]]},
+  "shoshone": {"name": "Lemhi Shoshone", "word": [["nez_perce", 20, 0.35]]},
+  "nez_perce": {"name": "Nez Perce", "word": [["clatsop_chinook", 30, 0.35], ["shoshone", 20, 0.35]]},
+  "clatsop_chinook": {"name": "Clatsop and Chinook", "word": [["nez_perce", 40, 0.25]]}
+ },
+ "bands": [
+  {"from": 40, "name": "Friends", "says": "They speak for the Corps to others."},
+  {"from": 15, "name": "Well disposed", "says": "They will trade, and look for a strayed man."},
+  {"from": -14, "name": "Watchful", "says": "They wait to see what the Corps does."},
+  {"from": -39, "name": "Offended", "says": "They keep what they know to themselves."},
+  {"from": -100, "name": "Closed to us", "says": "No council, no trade, no guides."}
+ ],
+ "deeds": {
+  "gift": {"standing": 6, "morale": 0, "carry": 1.0, "word": "that the Corps gives freely"},
+  "kept_word": {"standing": 8, "morale": 1, "carry": 1.0, "word": "that the Corps keeps its word"},
+  "theft": {"standing": -14, "morale": 0, "carry": 1.0, "word": "that the Corps takes what is not its own"},
+  "insult": {"standing": -8, "morale": 0, "carry": 0.6, "word": "that the captains have a hard mouth"},
+  "threat": {"standing": -18, "ceiling": 10, "morale": -2, "carry": 1.0, "word": "that the Corps levels its guns to get its way"},
+  "hostage": {"standing": -32, "ceiling": -15, "morale": -5, "carry": 1.2, "word": "that the Corps seizes men under a white flag"},
+  "blood": {"standing": -60, "ceiling": -50, "morale": -12, "carry": 1.5, "word": "that the Corps has killed"}
+ }
+}

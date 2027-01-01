@@ -609,7 +609,7 @@ func save_state() -> Dictionary:
 	var leaders := {}
 	for ms in messes:
 		leaders[ms["id"]] = ms["leader"]
-	return {"men": roll, "leaders": leaders, "boats": boats.duplicate(), "hides": hides, "wet": wet.duplicate(),
+	return {"men": roll, "leaders": leaders, "boats": boats.duplicate(), "hides": hides, "horses": horses, "wet": wet.duplicate(),
 			"duties": duties.duplicate(), "low_morale_days": low_morale_days, "rng": rng.state}
 
 
@@ -623,6 +623,7 @@ func load_state(saved: Dictionary) -> void:
 		ms["leader"] = saved.get("leaders", {}).get(ms["id"], ms["leader"])
 	boats = saved.get("boats", boats)
 	hides = float(saved.get("hides", hides))
+	horses = int(saved.get("horses", horses))
 	wet = saved.get("wet", {})
 	duties = saved.get("duties", duties)
 	low_morale_days = int(saved.get("low_morale_days", 0))

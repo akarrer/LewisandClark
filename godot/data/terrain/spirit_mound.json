@@ -1,0 +1,44 @@
+{
+ "source": "Drawn by hand from the captains' descriptions, 25 August 1804; to be replaced by USGS 3DEP.",
+ "drawn": true,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.5,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   -40,
+   690
+  ],
+  [
+   110,
+   745
+  ],
+  [
+   270,
+   800
+  ],
+  [
+   430,
+   800
+  ],
+  [
+   590,
+   775
+  ],
+  [
+   750,
+   800
+  ],
+  [
+   900,
+   860
+  ],
+  [
+   1080,
+   900
+  ]
+ ]
+}

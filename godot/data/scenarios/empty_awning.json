@@ -1,0 +1,258 @@
+{
+ "id": "empty_awning",
+ "title": "The empty awning",
+ "note": "What becomes of 3 August if the Oto and Missouria have been used badly enough to stay away. Invented: history's council was held.",
+ "when": {
+  "region": "council_bluff",
+  "date": "1804-08-03",
+  "after_hour": 8.5,
+  "requires": {
+   "standing_below": [
+    "oto_missouria",
+    -24
+   ]
+  }
+ },
+ "nation": "oto_missouria",
+ "mood": -0.4,
+ "portrayal": "Presence, speech and dress are placeholders to be finished from published sources (ADR-0018).",
+ "start": "nobody",
+ "nodes": {
+  "nobody": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The awning's up, Captain, and nobody under it. Their fire's out."
+    },
+    {
+     "speaker": "Fairfong",
+     "text": "They will not sit with you, messieurs. They are packing their horses."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send Fairfong after them with presents and the captains' regret",
+     "note": "Coats, tobacco and a flag. It may not be enough.",
+     "cost": [
+      [
+       "chief_coats",
+       2
+      ],
+      [
+       "tobacco",
+       6
+      ],
+      [
+       "flags",
+       1
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard can say it with his hands"
+       },
+       {
+        "when": {
+         "flag": "oto_disarmed"
+        },
+        "add": -0.15,
+        "why": "their guns were taken from them"
+       },
+       {
+        "when": {
+         "deed": "theft"
+        },
+        "add": -0.1,
+        "why": "the Corps took their meat"
+       }
+      ]
+     },
+     "pass": "heard",
+     "fail": "unheard"
+    },
+    {
+     "label": "Let them go, and load the boats",
+     "note": "No council, no chiefs made, no one to speak for the Corps upriver.",
+     "effects": [
+      {
+       "standing": [
+        "oto_missouria",
+        -4
+       ]
+      },
+      {
+       "journal": "The Otoes and Missouris went off without a council. Nothing was settled with them."
+      }
+     ],
+     "next": "gone"
+    },
+    {
+     "label": "March to their fire and make them hear the speech",
+     "note": "Armed men walking on a camp that is leaving. This is how men get killed.",
+     "check": {
+      "base": 0.3,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard may hold them"
+       },
+       {
+        "when": {
+         "flag": "oto_disarmed"
+        },
+        "add": -0.15,
+        "why": "they have been under the Corps' guns once already"
+       }
+      ]
+     },
+     "pass": "heard_under_arms",
+     "fail": "shots"
+    }
+   ]
+  },
+  "heard": {
+   "effects": [
+    {
+     "deed": [
+      "gift",
+      "oto_missouria"
+     ]
+    },
+    {
+     "standing": [
+      "oto_missouria",
+      10
+     ]
+    },
+    {
+     "journal": "Presents were sent after the Otoes with our regret. They were taken."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Fairfong",
+     "text": "They took the coats. They say the next captain should be a better guest."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Load the boats",
+     "next": "gone"
+    }
+   ]
+  },
+  "unheard": {
+   "effects": [
+    {
+     "journal": "Our presents to the Otoes were left where they were laid down."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Fairfong",
+     "text": "They left your coats lying on the grass, messieurs."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Load the boats",
+     "next": "gone"
+    }
+   ]
+  },
+  "heard_under_arms": {
+   "effects": [
+    {
+     "deed": [
+      "threat",
+      "oto_missouria"
+     ]
+    },
+    {
+     "journal": "The speech was read to the Otoes with the party standing under arms. They heard it in silence and rode away."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "They stood and heard it. I could not say they listened."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Load the boats",
+     "next": "gone"
+    }
+   ]
+  },
+  "shots": {
+   "effects": [
+    {
+     "deed": [
+      "blood",
+      "oto_missouria"
+     ]
+    },
+    {
+     "cue": "their_guns"
+    },
+    {
+     "health": [
+      "windsor",
+      -55
+     ]
+    },
+    {
+     "take": [
+      "powder",
+      1
+     ]
+    },
+    {
+     "flag": "blood_at_council_bluff"
+    },
+    {
+     "journal": "This day two men of the Otoes were killed by our party, and Windsor is shot through the thigh. They had come to hold a council with us. I do not know how this is to be written to the President."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Cease fire! Cease fire!"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Who fired? Who fired first?"
+    },
+    {
+     "speaker": "York",
+     "text": "It don't matter now, Captain. Two of theirs are down."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Carry Windsor to the boats and go",
+     "next": "gone"
+    }
+   ]
+  },
+  "gone": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Boats loaded, Captain."
+    }
+   ],
+   "end": true
+  }
+ }
+}

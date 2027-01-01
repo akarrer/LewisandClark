@@ -27,6 +27,8 @@ static func wanted() -> String:
 	## Which Region to open: `--region=<id>` on the command line, else the one
 	## the Slice starts in. This is how a new Region is proved to cost a data
 	## file and not code (ADR-0014).
+	if Leg.carried.has("region"):
+		return str(Leg.carried["region"])
 	for a in OS.get_cmdline_user_args():
 		if str(a).begins_with("--region="):
 			return str(a).split("=")[1]

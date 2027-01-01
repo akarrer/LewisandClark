@@ -6,11 +6,17 @@
  "sources": [
   "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-03"
  ],
- "review": "Oto and Missouria presence, speech and dress are placeholders pending the paid cultural review (ADR-0004, ADR-0013). Their words are only what Fairfong and the journals report.",
+ "portrayal": "Oto and Missouria presence, speech and dress are placeholders to be finished from published sources (ADR-0018). Their words are only what Fairfong and the journals report.",
  "when": {
   "region": "council_bluff",
   "date": "1804-08-03",
-  "after_hour": 8.5
+  "after_hour": 8.5,
+  "requires": {
+   "standing_at_least": [
+    "oto_missouria",
+    -24
+   ]
+  }
  },
  "nation": "oto_missouria",
  "council": "council_bluff_1804",
@@ -238,6 +244,31 @@
       "refuse": true
      },
      "next": "send_after"
+    },
+    {
+     "label": "Show them the swivel gun, and say that is the answer",
+     "note": "No powder leaves the boat. Nor does any good will.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "oto_missouria"
+       ]
+      },
+      {
+       "cue": "salute"
+      },
+      {
+       "journal": "Being pressed for powder and whiskey, we had the swivel gun fired over the council ground. They asked for nothing more."
+      }
+     ],
+     "reply": [
+      {
+       "speaker": "Fairfong",
+       "text": "They have understood you, messieurs. So will everyone they meet."
+      }
+     ],
+     "next": "send_after"
     }
    ]
   },
@@ -263,6 +294,41 @@
       "step": "send_after",
       "refuse": true
      },
+     "next": "parting"
+    },
+    {
+     "label": "Hold two of the chiefs aboard until La Liberté is given up",
+     "note": "They do not have him. They have said so.",
+     "when": {
+      "status": [
+       "la_liberte",
+       "missing"
+      ]
+     },
+     "effects": [
+      {
+       "deed": [
+        "hostage",
+        "oto_missouria"
+       ]
+      },
+      {
+       "flag": "oto_hostages"
+      },
+      {
+       "journal": "Two of the chiefs were kept aboard the keelboat against the return of La Liberté. At noon, no one having come, they were put ashore."
+      }
+     ],
+     "reply": [
+      {
+       "speaker": "Fairfong",
+       "text": "They sat down under your flag. I do not think anyone will sit under it again."
+      },
+      {
+       "speaker": "York",
+       "text": "Captain. They came in friendly."
+      }
+     ],
      "next": "parting"
     }
    ]

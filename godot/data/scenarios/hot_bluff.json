@@ -1,0 +1,122 @@
+{
+ "id": "hot_bluff",
+ "title": "The bluff that burned",
+ "note": "Clark noted on 24 August 1804 a blue clay bluff lately on fire and still too hot to hold a hand in. On the 22nd Lewis was made ill by the fumes and taste of minerals he was testing.",
+ "errand": {
+  "at": "hot_bluff",
+  "label": "Look at the scorched bank",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "after_hour": 7
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-24"
+ ],
+ "start": "heat",
+ "nodes": {
+  "heat": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Put your hand there. No, don't. It has been on fire, underneath, and it's still at it."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Alum. Copperas. And something I don't know."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Taste it",
+     "note": "It is how one tells minerals apart.",
+     "next": "ill"
+    },
+    {
+     "label": "Wrap a piece in paper for Philadelphia",
+     "next": "packed"
+    },
+    {
+     "label": "Ask Drouillard what people here do with it",
+     "when": {
+      "present": "drouillard"
+     },
+     "next": "asked"
+    }
+   ]
+  },
+  "ill": {
+   "effects": [
+    {
+     "health": [
+      "lewis",
+      -15
+     ]
+    },
+    {
+     "fatigue": [
+      "captains",
+      5
+     ]
+    },
+    {
+     "discovery": [
+      "burning_bluff",
+      "Discovery: a bluff of blue earth that burns beneath the surface. The taste is not recommended."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Sit down, Captain. Sit down. Where's the salts?"
+    }
+   ],
+   "end": true
+  },
+  "packed": {
+   "effects": [
+    {
+     "discovery": [
+      "burning_bluff",
+      "Discovery: a bluff of blue earth that burns beneath the surface, with alum and copperas in it. A specimen is packed for Philadelphia."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Let Dr. Rush taste it."
+    }
+   ],
+   "end": true
+  },
+  "asked": {
+   "effects": [
+    {
+     "standing": [
+      "yankton",
+      2
+     ]
+    },
+    {
+     "discovery": [
+      "burning_bluff",
+      "Discovery: a burning bluff of blue earth, which the Nations about here use for their paints, and have names for that we did not ask in time."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Colours. The blue, the white. They come a long way for it. So don't dig it all up."
+    }
+   ],
+   "end": true
+  }
+ }
+}

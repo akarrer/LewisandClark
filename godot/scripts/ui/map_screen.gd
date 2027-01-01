@@ -24,6 +24,8 @@ const NAMES := {
 	"camp": "Camp",
 	"prairie_dog_town": "Barking squirrels",
 	"smoke_ridge": "Smoke seen",
+	"spirit_mound": "Mountain of spirits",
+	"calumet_bluff": "Calumet Bluff",
 }
 
 var terrain: Terrain

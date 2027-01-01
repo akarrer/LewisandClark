@@ -1,0 +1,134 @@
+extends RefCounted
+## Errands: Scenarios nobody has to play, taken up at a place in the Region.
+
+var t
+
+const AT_LEAST := 5  # Errands in every finished Region, not counting the way out
+
+
+func _errands() -> Array[Scenario]:
+	var out: Array[Scenario] = []
+	for id in Scenario.all_ids():
+		var s := Scenario.load_scenario(id)
+		if s.is_errand():
+			out.append(s)
+	return out
+
+
+func test_errands_are_taken_up_at_places_he_can_walk_to():
+	var by_region := {}
+	for s in _errands():
+		if s.def["when"].has("region"):
+			by_region.get_or_add(str(s.def["when"]["region"]), []).append(s)
+	for region in by_region:
+		var terrain := Terrain.new(Region.load_region(region))
+		terrain.define_points()
+		var reached := terrain.reach(terrain.points["start"], 1400.0)
+		for s in by_region[region]:
+			var places: Array[String] = [str(s.def["errand"]["at"])]
+			for nid in s.def["nodes"]:
+				var wait := str(s.def["nodes"][nid].get("wait", ""))
+				t.check(wait != "arrival", "%s.%s: an Errand cannot bring on a cast" % [s.id, nid])
+				if wait.begins_with("at:"):
+					places.append(wait.substr(3))
+			for place in places:
+				t.check(terrain.points.has(place), "%s: no place %s in %s" % [s.id, place, region])
+				var p: Vector3 = terrain.points.get(place, Vector3.ZERO)
+				t.check(Terrain.reaches(reached, p.x, p.z), "%s: %s cannot be walked to" % [s.id, place])
+			var off: Array = s.def["errand"].get("offset", [0, 0])
+			var at: Vector3 = terrain.points.get(places[0], Vector3.ZERO)
+			t.check(Terrain.reaches(reached, at.x + float(off[0]), at.z + float(off[1])), "%s: its ring is out of reach" % s.id)
+		terrain.free()
+
+
+func test_every_region_with_a_way_out_has_errands_enough():
+	for f in DirAccess.get_files_at(Region.DIR):
+		if not f.ends_with(".json"):
+			continue
+		var r := Region.load_region(f.get_basename())
+		if not r.data.has("leg"):
+			continue
+		var n := 0
+		var out := 0
+		for s in _errands():
+			if str(s.def["when"].get("region", "")) == r.id:
+				if s.id.begins_with("set_out"):
+					out += 1
+				else:
+					n += 1
+		t.check(n >= AT_LEAST, "%s has %d Errands" % [r.id, n])
+		t.eq(out, 1, "%s: ways out" % r.id)
+
+
+func test_rings_do_not_lie_on_one_another():
+	var at := {}
+	for s in _errands():
+		var off: Array = s.def["errand"].get("offset", [0, 0])
+		var where := "%s/%s" % [s.def["when"].get("region", "any"), s.def["errand"]["at"]]
+		for other in at.get(where, []):
+			t.check(Vector2(off[0], off[1]).distance_to(other) > 8.0, "%s: its ring lies on another at %s" % [s.id, where])
+		at.get_or_add(where, []).append(Vector2(off[0], off[1]))
+
+
+func test_an_errand_put_off_can_be_taken_up_again():
+	var w := _world("council_bluff")
+	var s := Scenario.load_scenario("goodrich_line")
+	t.check(s.offered(w["state"], "council_bluff", w), "Goodrich is asking")
+	t.check(not s.due(w["state"], "council_bluff", w), "but it never starts by itself")
+	s.begin(w)
+	s.choose(2, w, 0.0)
+	t.check(s.done and s.offered(w["state"], "council_bluff", w), "put off, he asks again")
+	s.begin(w)
+	t.check(not s.done, "and it opens afresh")
+
+
+func test_shannon_comes_back_or_does_not():
+	for roll in [0.0, 0.99]:
+		var w := _world("spirit_mound")
+		var s := Scenario.load_scenario("shannons_trail")
+		s.begin(w)
+		s.choose(0, w, 0.0)
+		t.eq(w["corps"].man("shannon")["status"], "away", "he is out")
+		s.resume(w)
+		s.choose(0, w, roll)
+		t.eq(w["corps"].man("shannon")["status"], "present" if roll == 0.0 else "missing", "at a roll of %s" % roll)
+
+
+func test_every_scenario_can_be_played_to_an_end():
+	## Forty random ways through each: no dead end, no choice list left empty.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1804
+	for id in Scenario.all_ids():
+		var s := Scenario.load_scenario(id)
+		for run in 40:
+			var w := _world(str(s.def["when"].get("region", "council_bluff")))
+			w["state"].standing["oto_missouria"] = rng.randi_range(-90, 60)
+			if rng.randf() < 0.5:
+				w["corps"].man("la_liberte")["status"] = "missing"
+			if rng.randf() < 0.3:
+				Reputation.deed(w["state"], "blood", "oto_missouria")
+			s.begin(w)
+			var steps := 0
+			while not s.done and steps < 30:
+				steps += 1
+				if s.waits_for() != "":
+					s.resume(w)
+					if s.done:
+						break
+				var open := s.choices(w).filter(func(c): return c["available"])
+				t.check(not open.is_empty(), "%s.%s: nothing can be chosen" % [id, s.node_id])
+				if open.is_empty():
+					break
+				s.choose(int(open[rng.randi() % open.size()]["index"]), w, rng.randf())
+			t.check(s.done, "%s does not end" % id)
+
+
+func _world(region: String) -> Dictionary:
+	var state := ExpeditionState.new()
+	var corps := Corps.load_corps()
+	state.minute_of_day = 12 * 60
+	if region == "spirit_mound":
+		state.set_date("1804-08-26")
+		corps.man("floyd")["status"] = "dead"
+	state.region_day_one = state.day_number()
+	return {"state": state, "corps": corps, "stores": Stores.load_manifest()}

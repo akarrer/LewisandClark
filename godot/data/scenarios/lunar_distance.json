@@ -1,0 +1,151 @@
+{
+ "id": "lunar_distance",
+ "title": "The moon's distance",
+ "note": "Lewis took observations at this camp to fix the longitude. The mishap is invented.",
+ "errand": {
+  "at": "camp",
+  "label": "Talk over the night's observation",
+  "offset": [
+   -8,
+   -6
+  ]
+ },
+ "when": {
+  "region": "council_bluff",
+  "after_hour": 12
+ },
+ "start": "plan",
+ "nodes": {
+  "plan": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "A clear night, and the moon well placed. If the chronometer is honest we may know where we are."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Set up on the bluff tonight",
+     "next": "night"
+    },
+    {
+     "label": "Leave it; the men need their sleep",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "end"
+    }
+   ]
+  },
+  "night": {
+   "wait": "hour:21.5",
+   "hint": "Wait for dark, and the moon",
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Hold the lantern lower. I have her. Mark!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take it once, carefully",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "item": [
+          "sextant",
+          1
+         ]
+        },
+        "add": 0.15,
+        "why": "the sextant came through dry"
+       },
+       {
+        "when": {
+         "present": "clark"
+        },
+        "add": 0.1,
+        "why": "Clark keeps the time"
+       }
+      ]
+     },
+     "pass": "good",
+     "fail": "poor"
+    },
+    {
+     "label": "Take it again and again until they agree",
+     "note": "Half the night, on a day's work.",
+     "effects": [
+      {
+       "fatigue": [
+        "captains",
+        14
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "present": "clark"
+        },
+        "add": 0.1,
+        "why": "Clark keeps the time"
+       }
+      ]
+     },
+     "pass": "good",
+     "fail": "poor"
+    }
+   ]
+  },
+  "good": {
+   "effects": [
+    {
+     "flag": "fixed_position"
+    },
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Took the moon's distance from a star, and have the place of this camp to my satisfaction."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Forty-one degrees and eighteen minutes north. That is a figure I would put on a map."
+    }
+   ],
+   "end": true
+  },
+  "poor": {
+   "effects": [
+    {
+     "journal": "Observed the moon this night. The results do not agree."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "These two are thirty miles apart. We have either found our place or lost it."
+    }
+   ],
+   "end": true
+  },
+  "end": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Another night, then."
+    }
+   ],
+   "end": true
+  }
+ }
+}

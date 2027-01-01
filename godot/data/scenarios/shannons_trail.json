@@ -1,0 +1,195 @@
+{
+ "id": "shannons_trail",
+ "title": "Shannon is not come up",
+ "note": "George Shannon was sent after two horses on 26 August 1804, thought the boats were ahead of him, and hurried on upriver. He was sixteen days alone, lived on grapes and one rabbit shot with a stick for a ball, and was found on 11 September.",
+ "errand": {
+  "at": "camp",
+  "label": "Ask after Shannon",
+  "offset": [
+   -8,
+   -7
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "from_day": [
+   4,
+   9
+  ],
+  "requires": {
+   "present": "shannon"
+  }
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-27"
+ ],
+ "start": "missing",
+ "nodes": {
+  "missing": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Shannon went out after the strayed horses yesterday, Captain. He's the youngest of us, and no hunter."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Look for his tracks yourself",
+     "effects": [
+      {
+       "status": [
+        "shannon",
+        "away"
+       ]
+      }
+     ],
+     "next": "tracks"
+    },
+    {
+     "label": "Send Colter after him",
+     "note": "Colter is quick, and will be gone a day.",
+     "when": {
+      "present": "colter"
+     },
+     "effects": [
+      {
+       "status": [
+        "shannon",
+        "away"
+       ]
+      },
+      {
+       "status": [
+        "colter",
+        "away"
+       ]
+      }
+     ],
+     "next": "sent"
+    }
+   ]
+  },
+  "tracks": {
+   "wait": "at:horse_ground",
+   "hint": "Look for sign on the good grass to the east",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Here. Running, and the horses ahead of him. He thinks the boats have passed him. He is chasing us, Captain, and we are behind him."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fire the guns, and light a smoke he can see",
+     "cost": [
+      [
+       "powder",
+       0.5
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.2,
+        "why": "Drouillard reads sign"
+       }
+      ]
+     },
+     "pass": "found",
+     "fail": "lost"
+    },
+    {
+     "label": "Leave powder and biscuit on a pole, and go back",
+     "note": "If he turns round he will find it.",
+     "cost": [
+      [
+       "biscuit",
+       0.2
+      ]
+     ],
+     "next": "lost"
+    }
+   ]
+  },
+  "sent": {
+   "wait": "hour:19",
+   "hint": "Colter is out after Shannon until evening",
+   "effects": [
+    {
+     "status": [
+      "colter",
+      "present"
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Colter",
+     "text": "His track goes upriver, sir, and he's making better time than I was. He thinks he's behind."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Then we shall have to catch him",
+     "next": "lost"
+    }
+   ]
+  },
+  "found": {
+   "effects": [
+    {
+     "status": [
+      "shannon",
+      "present"
+     ]
+    },
+    {
+     "horses": 1
+    },
+    {
+     "hearten": 7
+    },
+    {
+     "journal": "Shannon is found, having believed us ahead of him. The men made a good deal of him."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "I thought you'd gone on, sir. I thought you'd all gone on."
+    }
+   ],
+   "end": true
+  },
+  "lost": {
+   "effects": [
+    {
+     "status": [
+      "shannon",
+      "missing"
+     ]
+    },
+    {
+     "flag": "shannon_ahead"
+    },
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "Shannon is still out, and we believe ahead of us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "A man had like to have starved to death in a land of plenty, for the want of bullets. I'd rather not have to write that."
+    }
+   ],
+   "end": true
+  }
+ }
+}

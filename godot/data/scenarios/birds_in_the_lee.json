@@ -1,0 +1,76 @@
+{
+ "id": "birds_in_the_lee",
+ "title": "Birds in the lee",
+ "note": "25 August 1804: the captains saw great numbers of birds on the sheltered side of the mound, and worked out that they were after insects driven there by the wind.",
+ "errand": {
+  "at": "lee_side",
+  "label": "Watch the birds",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "after_hour": 8
+ },
+ "start": "many",
+ "nodes": {
+  "many": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Swallows, and martins, hundreds of them, and all on this one side. Why here?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sit still and watch until you know",
+     "next": "know"
+    },
+    {
+     "label": "Shoot one for the book",
+     "effects": [
+      {
+       "journal": "Shot a small martin near the mound, for its skin."
+      }
+     ],
+     "next": "shot"
+    }
+   ]
+  },
+  "know": {
+   "effects": [
+    {
+     "hearten": 1
+    },
+    {
+     "discovery": [
+      "mound_birds",
+      "Discovery: birds gather in the lee of a lone hill to feed on insects the wind drops there. It needs no spirits to explain the birds, and the birds do not disprove them."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "The wind drives the flying ants against the hill, and they drop in the quiet on this side. The birds have only to open their mouths."
+    },
+    {
+     "speaker": "York",
+     "text": "Smarter than us. We walked here."
+    }
+   ],
+   "end": true
+  },
+  "shot": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Well. They've left."
+    }
+   ],
+   "end": true
+  }
+ }
+}

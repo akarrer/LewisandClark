@@ -102,6 +102,10 @@ _Avoid_: freeze, winter penalty
 A branching, choice-driven story moment, whether historical, random, or a consequence of an earlier choice.
 _Avoid_: event, dialogue, quest
 
+**Errand**:
+An optional Scenario taken up at a place in a Region, which never starts by itself and never holds up the day's own.
+_Avoid_: side quest, mission, task
+
 **Random Event**:
 A Scenario that fires by chance, weighted by Region, season, time of day, and the state of the Corps.
 _Avoid_: random encounter
@@ -159,6 +163,14 @@ _Avoid_: tribe (in design and player-facing text), faction, enemy
 **Reputation**:
 How a single Nation regards the Corps; changes partly carry over to that Nation's neighbours.
 _Avoid_: faction standing, hostility
+
+**Deed**:
+Something the Corps does to or for a Nation that people will tell of: a gift, a promise kept, a theft, a threat, a hostage, a killing.
+_Avoid_: crime, karma, morality points
+
+**Word**:
+The news of a Deed or a change in Reputation, travelling from Nation to Nation and arriving days later.
+_Avoid_: rumour system, aggro
 
 ### Outcomes
 

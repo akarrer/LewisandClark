@@ -1,0 +1,70 @@
+{
+ "id": "set_out_spirit_mound",
+ "title": "Setting out",
+ "note": "The way out of this Region: the Leg begins when the boats push off.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Give the word to set out",
+  "offset": [
+   6,
+   8
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "from_day": [
+   7,
+   13
+  ]
+ },
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "That's the last of the kettles aboard, Captain. It's the Teton next. Upriver?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Push off",
+     "note": "Anything left undone here stays undone.",
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Shove off! Handsomely, now!"
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Aye, sir. They'll keep."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -34,6 +34,13 @@ var scenario: Scenario:
 var stage: ScenarioStage
 var scenario_prompt: ScenarioPrompt
 var _scenario_waiting := false
+## Errands taken up and waiting on the Leader to go somewhere or on the hour.
+## They wait beside the day's own Scenarios and never hold them up.
+var afoot: Array[Scenario] = []
+## The day's Scenario, waiting, while an Errand is being played over it.
+var _held: Scenario
+var _offers := {}  # Errand id -> the Interactable it is taken up at
+var _leaving := false
 var _scenario_rng := RandomNumberGenerator.new()
 var _seeded := false
 ## The date being lived, as "1804-08-01": the Corps resolves a day at the
@@ -56,6 +63,9 @@ var _moment: Dictionary = {}  # the running Moment's def + progress
 
 
 func _ready() -> void:
+	stores = Stores.load_manifest()
+	the_corps = Corps.load_corps()
+	_come_into_the_region()
 	terrain.name = "Terrain"
 	hud.place_name = terrain.region.display_name
 	add_child(terrain)
@@ -113,15 +123,39 @@ func _ready() -> void:
 			moment_rng.seed = int(a.substr(7))
 			_scenario_rng.seed = int(a.substr(7)) + 1
 			_seeded = true
-	director = TrailMomentDirector.new(TrailMomentDirector.load_defs("res://data/trail_moments.json"), moment_rng)
+	# A Moment that happens at a place belongs to the Regions that have it.
+	var moments := TrailMomentDirector.load_defs("res://data/trail_moments.json").filter(func(d):
+		var at := str(d.get("scenario_hook", {}).get("point", d.get("trigger", {}).get("point", "")))
+		return at == "" or terrain.points.has(at))
+	director = TrailMomentDirector.new(moments, moment_rng)
 	state.journal_added.connect(hud.toast)
-	state.add_journal("The Corps comes ashore below Council Bluff.")
+	state.add_journal(str(terrain.region.data.get("arrival", "The Corps comes ashore below Council Bluff.")))
 
 	if "--autopilot" in OS.get_cmdline_user_args():
 		var ap = load("res://scripts/debug/autopilot.gd").new()
 		ap.name = "Autopilot"
 		add_child(ap)
 		ap.begin(self)
+
+
+func _come_into_the_region() -> void:
+	## Off a Leg with what the last Region left, or opened by itself, in which
+	## case the Corps lives the days up to it so the roll is as it should be.
+	if not Leg.carried.is_empty():
+		state.load_state(Leg.carried["state"])
+		the_corps.load_state(Leg.carried["corps"])
+		stores.load_state(Leg.carried["stores"])
+		Leg.carried = {}
+	elif terrain.region.data.has("arrive"):
+		Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(str(terrain.region.data["arrive"])))
+	# `--standing=oto_missouria:-40` opens with a Nation already thinking so, to
+	# see what becomes of a council when the Corps has behaved badly.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--standing="):
+			var said := a.substr(11).split(":")
+			state.standing[said[0]] = int(said[1])
+	state.region_day_one = state.day_number()
+	state.current_region = terrain.region.id
 
 
 func _spawn_corps() -> void:
@@ -141,6 +175,9 @@ func _spawn_corps() -> void:
 		["private1", "Pvt. Collins", Color(0.33, 0.33, 0.36), true],
 		["private2", "Pvt. Shannon", Color(0.40, 0.35, 0.30), false],
 	]
+	# Gass walks where Floyd did, once Floyd is buried.
+	if the_corps.man("floyd")["status"] != "present":
+		line[3] = ["gass", "Sgt. Gass", Color(0.28, 0.32, 0.40), true]
 	for i in line.size():
 		var f := Follower.new()
 		f.name = line[i][1]
@@ -162,7 +199,7 @@ func _place_world_features() -> void:
 	var mark := region.feature("landmark")
 	if not mark.is_empty():
 		var at: Vector3 = terrain.points[str(mark["at"])]
-		var bluff := Interactable.landmark_marker(at, str(mark["name"]))
+		var bluff := Interactable.landmark_marker(at, str(mark["name"]), bool(mark.get("staff", true)))
 		bluff.on_interact = func():
 			if state.visit_landmark(str(mark["at"]), str(mark["journal"])):
 				bluff.enabled = false
@@ -177,8 +214,6 @@ func _place_world_features() -> void:
 	if region.has_feature("camp"):
 		add_child(Camp.pitch(terrain))
 
-	stores = Stores.load_manifest()
-	the_corps = Corps.load_corps()
 	_today = _date_key()
 	_count_the_corps()
 	state.day_passed.connect(_feed_the_corps)
@@ -195,6 +230,7 @@ func _place_world_features() -> void:
 	if not "--scenery" in OS.get_cmdline_user_args():
 		for id in Scenario.all_ids():
 			scenarios.append(Scenario.load_scenario(id))
+		_lay_out_errands()
 	if not _seeded:
 		_scenario_rng.randomize()
 	scenario_prompt = ScenarioPrompt.new()
@@ -273,6 +309,8 @@ func _process(delta: float) -> void:
 		_clock -= whole
 		state.advance_minutes(whole)
 
+	if _leaving:
+		return
 	sky.moon_phase = SkyAndWeather.moon_phase_for(state.current_year, state.current_month, state.current_day)
 	sky.meteor_rate = SkyAndWeather.meteors_for(state.current_month, state.current_day)
 	# The Day Clock counts whole minutes, which is what the Journal and the
@@ -290,6 +328,7 @@ func _process(delta: float) -> void:
 		Interactable.animate_prairie_dogs(prairie_dogs, _time, scatter)
 
 	_run_scenario()
+	_watch_errands()
 	# Trail Moments hold their tongues while a Scenario is being played, not
 	# while one waits on the evening.
 	var started := "" if scenario != null and not _scenario_waiting else director.update(delta, leader.ground_speed() > 0.5, _moment_context())
@@ -515,6 +554,7 @@ func _feed_the_corps(_day: int) -> void:
 	## (scripts/rules/corps.gd). In a Region the Corps is in camp; a Leg's days
 	## will pass with ``travel`` set.
 	var lines := the_corps.pass_day({"ended": _today, "travel": false, "storm": _day_storm, "hot_f": _day_high}, stores)
+	lines.append_array(Reputation.pass_day(state))
 	for line in lines:
 		state.add_journal(line)
 	_today = _date_key()
@@ -562,8 +602,7 @@ func _run_scenario() -> void:
 		scenario.cues.clear()
 	if _scenario_waiting and scenario.lapsed(state):
 		# Let it go; whoever it staged stays where they stand.
-		_scenario_waiting = false
-		scenario = null
+		_scenario_over()
 		return
 	if _scenario_waiting and _wait_met(scenario.waits_for()):
 		_scenario_waiting = false
@@ -572,8 +611,116 @@ func _run_scenario() -> void:
 		_speak_node()
 
 
+func _lay_out_errands() -> void:
+	## A ring on the ground wherever an Errand of this Region can be taken up.
+	for s in scenarios:
+		if not s.is_errand() or str(s.def["when"].get("region", terrain.region.id)) != terrain.region.id:
+			continue
+		var spec: Dictionary = s.def["errand"]
+		if not terrain.points.has(str(spec["at"])):
+			continue
+		var off: Array = spec.get("offset", [0, 0])
+		var anchor: Vector3 = terrain.points[str(spec["at"])]
+		var offer := Interactable.errand(terrain.on_ground(anchor.x + float(off[0]), anchor.z + float(off[1])), str(spec["label"]))
+		offer.on_interact = func():
+			if _can_take_up():
+				_held = scenario
+				_start_scenario(s)
+		_offers[s.id] = offer
+		add_child(offer)
+
+
+func _can_take_up() -> bool:
+	## Nothing being said or decided, and no more than one thing waiting under it.
+	return not _leaving and (scenario == null or (_scenario_waiting and _held == null))
+
+
+func _watch_errands() -> void:
+	for s in scenarios:
+		if _offers.has(s.id):
+			var open: bool = s != scenario and not s in afoot and s.offered(state, terrain.region.id, _world())
+			_offers[s.id].enabled = open and _can_take_up()
+			_offers[s.id].visible = open
+	var lines: Array[String] = []
+	for s in afoot:
+		var line := "%s: %s" % [s.def["title"], s.node().get("hint", "")]
+		var wait := s.waits_for()
+		if wait.begins_with("at:"):
+			var p: Vector3 = terrain.points[wait.substr(3)]
+			line += "  (%s)" % Hud.way_to(leader.global_position, p)
+		lines.append(line)
+	hud.show_errands(lines)
+	if not _can_take_up():
+		return
+	for s in afoot:
+		if s.lapsed(state):
+			afoot.erase(s)
+			return
+		if _wait_met(s.waits_for()):
+			afoot.erase(s)
+			_held = scenario
+			scenario = s
+			_scenario_waiting = false
+			s.resume(_world())
+			_count_the_corps()
+			_speak_node()
+			return
+
+
+func _scenario_over() -> void:
+	## Back to whatever the day was waiting on, or to nothing.
+	scenario = _held
+	_scenario_waiting = _held != null
+	_held = null
+	if state.flags.has("rest_until"):
+		var until := float(state.flags["rest_until"])
+		state.flags.erase("rest_until")
+		_rest(until)
+	if state.flags.erase("set_out"):
+		_set_out()
+
+
+func _rest(until: float) -> void:
+	## Ten minutes at a time, so that guns on the prairie wake him.
+	var minutes := posmod(roundi(until * 60.0) - state.minute_of_day, 24 * 60)
+	while minutes > 0:
+		state.advance_minutes(mini(10, minutes))
+		minutes -= 10
+		if scenario == null and scenarios.any(func(s): return s.due(state, terrain.region.id, _world())):
+			break
+		if scenario != null and (_wait_met(scenario.waits_for()) or scenario.waits_for() == "arrival"):
+			break
+		if afoot.any(func(s): return s.waits_for().begins_with("hour:") and _wait_met(s.waits_for())):
+			break
+	hud.toast("You rest until %s." % state.clock_str())
+
+
+func _set_out() -> void:
+	## Load the boats and go: the Leg is lived day by day, then the next Region
+	## opens with what is left.
+	_leaving = true
+	var leg: Dictionary = terrain.region.data["leg"]
+	if not leg.has("to"):
+		# The last Region built so far. Say so, and how the Corps stands.
+		var told: Array[String] = [str(leg["says"]), "", "This is as far as the river goes for now.", "",
+				"%d of %d men fit   ·   morale %d   ·   %d Discoveries" % [state.fit, state.men, state.morale, state.discoveries.size()]]
+		told.append_array(Reputation.summary(state))
+		leader.input_enabled = false
+		hud.curtain("\n".join(told))
+		return
+	var arrives := Leg.arrival(state, leg)
+	hud.curtain("%s\n\n%d days on the river." % [leg["says"], arrives - state.day_number()])
+	# One frame for the curtain to be drawn before the days are worked through.
+	await get_tree().create_timer(3.0).timeout
+	state.journal_added.disconnect(hud.toast)
+	Leg.live_until(state, the_corps, stores, arrives)
+	Leg.carry(str(leg["to"]), state, the_corps, stores)
+	get_tree().reload_current_scene()
+
+
 func _start_scenario(s: Scenario) -> void:
 	scenario = s
+	_scenario_waiting = false
 	s.begin(_world())
 	if s.def.has("stage"):
 		# The same people, walked on to the next place, if they are still here:
@@ -606,6 +753,11 @@ func _wait_met(wait: String) -> bool:
 
 func _advance_scenario() -> void:
 	if not _wait_met(scenario.waits_for()):
+		if scenario.is_errand():
+			hud.toast("%s." % str(scenario.node().get("hint", "")))
+			afoot.append(scenario)
+			_scenario_over()
+			return
 		_scenario_waiting = true
 		var hint := str(scenario.node().get("hint", ""))
 		if scenario.waits_for() == "arrival":
@@ -619,7 +771,7 @@ func _advance_scenario() -> void:
 func _speak_node() -> void:
 	scenario_prompt.play(scenario.lines(), func():
 		if scenario.done:
-			scenario = null
+			_scenario_over()
 			return
 		leader.input_enabled = false
 		leader.look_enabled = false
@@ -660,11 +812,11 @@ func _show_spirits() -> void:
 
 
 func _date_key() -> String:
-	return "%d-%02d-%02d" % [state.current_year, state.current_month, state.current_day]
+	return state.date_key()
 
 
 func _open_report() -> void:
-	morning_report.begin(the_corps, stores, state.full_date_str())
+	morning_report.begin(the_corps, stores, state.full_date_str(), Reputation.summary(state))
 	leader.input_enabled = false
 	leader.look_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

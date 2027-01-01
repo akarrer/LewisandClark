@@ -40,7 +40,7 @@ const OUTFITS := {
 	# A French trader living among the Oto: a trade coat gone brown, leggings.
 	"trader": {"cut": "coat", "queue": false, "hair": Color(0.20, 0.14, 0.09), "coat": Color(0.36, 0.27, 0.18), "facing": Color(0.30, 0.22, 0.15), "waistcoat": null, "breeches": Color(0.46, 0.37, 0.25), "legs": Color(0.42, 0.33, 0.22), "skin": Color(0.78, 0.58, 0.45)},
 	# The Oto and Missouria: plain dress, and none of the Corps' kit. What they
-	# should wear waits on the cultural review (ADR-0004, ADR-0013).
+	# should wear is still to be done from published sources (ADR-0018).
 	"messenger": {"cut": "shirt", "kit": false, "hair": Color(0.05, 0.05, 0.05), "facing": Color(0.62, 0.18, 0.14), "waistcoat": null, "stock": null, "breeches": Color(0.48, 0.38, 0.26), "legs": Color(0.44, 0.34, 0.23), "skin": Color(0.58, 0.40, 0.29)},
 }
 

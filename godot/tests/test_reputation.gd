@@ -1,0 +1,150 @@
+extends RefCounted
+## What a Nation makes of the Corps, and the word that goes ahead of it.
+
+var t
+
+
+func _state() -> ExpeditionState:
+	return ExpeditionState.new()
+
+
+func _live(state: ExpeditionState, days: int) -> Array[String]:
+	var lines: Array[String] = []
+	for i in days:
+		state.advance_date(1)
+		lines.append_array(Reputation.pass_day(state))
+	return lines
+
+
+func test_word_of_a_threat_goes_upriver_and_takes_its_time():
+	var s := _state()
+	Reputation.deed(s, "threat", "oto_missouria")
+	t.eq(Reputation.standing(s, "oto_missouria"), -18, "the Oto feel it at once")
+	_live(s, 13)
+	t.eq(Reputation.standing(s, "yankton"), 0, "the Yankton have not heard by the thirteenth day")
+	var lines := _live(s, 1)
+	t.check(Reputation.standing(s, "yankton") < 0, "they have on the fourteenth")
+	t.check(lines.size() == 1 and lines[0].contains("levels its guns"), "and the Journal says what was told")
+
+
+func test_good_report_travels_too():
+	var s := _state()
+	Reputation.deed(s, "kept_word", "yankton")
+	_live(s, 12)
+	t.check(Reputation.standing(s, "teton") > 0, "the Teton hear of a promise kept")
+
+
+func test_a_killing_is_heard_of_further_than_a_slight():
+	var slight := _state()
+	Reputation.deed(slight, "insult", "oto_missouria")
+	_live(slight, 200)
+	var killing := _state()
+	Reputation.deed(killing, "blood", "oto_missouria")
+	_live(killing, 200)
+	t.check(not slight.standing.has("teton"), "a slight dies out on the way")
+	t.check(int(killing.standing.get("mandan_hidatsa", 0)) < 0, "a killing does not: %s" % killing.standing)
+
+
+func test_word_comes_to_an_end():
+	var s := _state()
+	for i in 6:
+		Reputation.deed(s, "blood", "teton")
+	_live(s, 900)
+	t.check(s.word.is_empty(), "no story goes round for ever")
+	for n in s.standing:
+		t.check(int(s.standing[n]) >= -100, "%s is within bounds" % n)
+
+
+func test_every_nation_named_is_one():
+	var d := Reputation.data()
+	for n in d["nations"]:
+		for w in d["nations"][n]["word"]:
+			t.check(d["nations"].has(str(w[0])), "%s sends word to unknown %s" % [n, w[0]])
+	for id in Scenario.all_ids():
+		var text := FileAccess.get_file_as_string(Scenario.DIR + id + ".json")
+		var def: Dictionary = JSON.parse_string(text)
+		if def.has("nation"):
+			t.check(d["nations"].has(str(def["nation"])), "%s: unknown nation" % id)
+		_check_named(id, def, d)
+
+
+func _check_named(id: String, v, d: Dictionary) -> void:
+	if v is Array:
+		for x in v:
+			_check_named(id, x, d)
+	elif v is Dictionary:
+		for k in v:
+			if k in ["standing", "standing_at_least", "standing_below"]:
+				t.check(d["nations"].has(str(v[k][0])), "%s: standing of unknown %s" % [id, v[k][0]])
+			elif k == "deed" and v[k] is Array:
+				t.check(d["deeds"].has(str(v[k][0])) and d["nations"].has(str(v[k][1])), "%s: unknown deed %s" % [id, v[k]])
+			elif k in ["deed", "no_deed"]:
+				t.check(d["deeds"].has(str(v[k])) or str(v[k]) == "hard", "%s: asks after unknown deed %s" % [id, v[k]])
+			else:
+				_check_named(id, v[k], d)
+
+
+func test_hard_use_of_the_oto_empties_the_council():
+	var s := _state()
+	s.current_day = 3
+	s.minute_of_day = 9 * 60
+	var w := {"state": s, "corps": Corps.load_corps(), "stores": Stores.load_manifest()}
+	var council := Scenario.load_scenario("council_bluff_1804")
+	var empty := Scenario.load_scenario("empty_awning")
+	t.check(council.due(s, "council_bluff", w) and not empty.due(s, "council_bluff", w), "by default the council sits")
+	Reputation.deed(s, "threat", "oto_missouria")
+	Reputation.deed(s, "theft", "oto_missouria")
+	t.check(empty.due(s, "council_bluff", w) and not council.due(s, "council_bluff", w), "used badly, they do not come")
+
+
+func test_a_hostage_taken_in_council_is_not_forgotten_when_it_closes():
+	var s := _state()
+	s.current_day = 3
+	var w := {"state": s, "corps": Corps.load_corps(), "stores": Stores.load_manifest()}
+	w["corps"].man("la_liberte")["status"] = "missing"
+	var c := Scenario.load_scenario("council_bluff_1804")
+	c.begin(w)
+	var guard := 0
+	while not c.done and guard < 20:
+		guard += 1
+		var open := c.choices(w)
+		var pick: Dictionary = open[0]
+		for o in open:
+			if str(o["label"]).begins_with("Hold two"):
+				pick = o
+		c.choose(int(pick["index"]), w, 0.0)
+	t.eq(Reputation.count(s, "hostage"), 1, "two chiefs were held")
+	t.check(Reputation.standing(s, "oto_missouria") < 0, "the council's good will does not hide it: %s" % s.standing)
+
+
+func test_an_expedition_survives_a_leg():
+	var s := _state()
+	s.set_date("1804-08-03")
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Reputation.deed(s, "theft", "oto_missouria")
+	var leg: Dictionary = Region.load_region("council_bluff").data["leg"]
+	Leg.live_until(s, corps, stores, Leg.arrival(s, leg))
+	t.eq(s.date_key(), "1804-08-24", "history's day at the mound")
+	t.eq(corps.man("floyd")["status"], "dead", "Floyd is buried on the way")
+	t.check(corps.fit_count() > 20, "the Corps comes in able to work: %d" % corps.fit_count())
+	t.check(Reputation.standing(s, "yankton") < 0, "and the Yankton have heard")
+	corps.horses = 5
+	# Through JSON, as a save would go.
+	var packed = JSON.parse_string(JSON.stringify({"s": s.save_state(), "c": corps.save_state(), "st": stores.save_state()}))
+	var s2 := ExpeditionState.new()
+	s2.load_state(packed["s"])
+	var corps2 := Corps.load_corps()
+	corps2.load_state(packed["c"])
+	t.eq(s2.date_key(), s.date_key(), "the date is carried")
+	t.eq(Reputation.standing(s2, "oto_missouria"), -14, "and standing")
+	t.eq(s2.journal.size(), s.journal.size(), "and the Journal")
+	t.eq(corps2.man("floyd")["status"], "dead", "and the dead")
+	t.eq(corps2.horses, 5, "and the horses")
+	_live(s2, 30)
+
+
+func test_a_late_start_is_a_late_arrival():
+	var s := _state()
+	s.set_date("1804-08-20")
+	t.eq(Leg.arrival(s, {"arrive": "1804-08-24", "days": 12}), ExpeditionState.day_of("1804-09-01"), "the boats take what they take")

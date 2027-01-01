@@ -21,13 +21,17 @@ func interact() -> void:
 # ---------------------------------------------------------------- builders
 
 
-static func landmark_marker(pos: Vector3, title: String) -> Interactable:
-	## A flagstaff with a 15-star banner and a glowing ring on the ground.
+static func landmark_marker(pos: Vector3, title: String, staff := true) -> Interactable:
+	## A flagstaff with a 15-star banner and a glowing ring on the ground. A place
+	## that was never the Corps' to put a flag on has the ring alone.
 	var it := Interactable.new()
 	it.name = "Landmark_" + title.replace(" ", "")
 	it.position = pos
 	it.label = "Visit " + title
 	it.radius = 6.0
+	if not staff:
+		it.add_child(Props.ring(3.0, Color(1.0, 0.8, 0.35)))
+		return it
 	# A staff cut from a young ash, tapering, with a turned ball at the head and
 	# the halyard run down it to a cleat.
 	var wood := Color(0.36, 0.26, 0.16)
@@ -42,6 +46,17 @@ static func landmark_marker(pos: Vector3, title: String) -> Interactable:
 	it.add_child(colours)
 	var r := Props.ring(3.0, Color(1.0, 0.8, 0.35))
 	it.add_child(r)
+	return it
+
+
+static func errand(pos: Vector3, title: String) -> Interactable:
+	## Where an Errand is taken up: a ring, cooler than a Landmark's gold.
+	var it := Interactable.new()
+	it.name = "Errand_" + title.replace(" ", "")
+	it.position = pos
+	it.label = title
+	it.radius = 5.0
+	it.add_child(Props.ring(1.8, Color(0.72, 0.90, 1.0)))
 	return it
 
 

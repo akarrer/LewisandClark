@@ -21,17 +21,26 @@ A Scenario is a branching, choice-driven story moment (CONTEXT.md), authored as 
 
 Conditions: `present`, `absent`, `status`, `sick_with`, `flag`, `not_flag`, `all_flags`, `no_flags`, `item`, `fit_at_least`, `standing_at_least`. Effects: `journal`, `standing`, `hearten`, `flag`, `status`, `take`, `give`, `hides`, `fatigue`, `cue`, `physic` (Lewis's physic from the medicine chest), `excuse`, `health`. Tests reject anything else.
 
+## Errands
+
+An Errand has an `"errand": {"at", "label", "offset"}`: a pale ring at that place, where the Leader takes it up. It is open whenever its `when` holds. It may wait on `at:` or `hour:` but not on `arrival`, and while it waits the HUD says where to go and the day's own Scenarios carry on. Effect `again` leaves it open to be taken up another time. `rest.json` (Rest by the fire, in every camp) and the `set_out_*` Errands (the way out of a Region) are made the same way.
+
+`when` may also give `day` (counted from the day the Corps came into the Region), or `from` / `from_day` with an hour: open from then on. Later conditions: `standing_below`, `deed`, `no_deed`, `before_hour`. Later effects: `deed`, `appoint`, `discovery`, `horses`, `rest`, `set_out`, `again`. See [reputation.md](reputation.md) for Deeds.
+
+Verify an Errand in about a minute with `-- --region=<id> --autopilot --brisk --scenario=<id> --shots=<dir>`.
+
 ## Standing carries between meetings
 
 `state.standing[nation]` is each Nation's regard for the Corps. The Oto arrival sets it the evening before the council; the council opens at it and writes back what it ends at. This is the first half of the councils doc's "standing should persist per Nation".
 
 ## Built so far
 
+- **Spirit Mound**: `the_mound`, `new_sergeant`, `yankton_arrival`, `yankton_council`, `yankton_stay_away`, and five Errands. **`empty_awning`** is 3 August at Council Bluff when the Oto stay away.
 - **`la_liberte`** — 3 August, after the council, while the engagé sent to the Oto towns is still not come up. Send Drouillard and Reubin Field (they leave camp, and Drouillard off the hunt), or ask the Oto to look as they go home (open only if they think well enough of the Corps), or let him go. The party is out until dark: the node waits, and its effects hold until it does. He may be brought in or not — only deaths are fixed (ADR-0003).
 - **`clark_birthday`** — 1 August 1804, the morning the game opens: Clark's thirty-fourth birthday. Send the hunters (a Skill Check that reads who is in camp: Drouillard's traps, Joseph Field, Gibson, Shields), send Pryor's mess for fruit, or neither. At the fire that evening the table is what the day brought, up to Clark's own: a saddle of venison, an elk fleece, a beaver tail, and a dessert of cherries, plums, raspberries, currants and grapes. An extra gill for his health costs a gallon and a half of whiskey.
 - **`floyd_sick_call`** — 2 August, morning, only while Floyd is still sick with his colic ("I am verry Sick and has been for Somtime", 31 July). Rush's pills, the lancet, rest in the boat, or his word that he is mending. None of it changes 20 August (ADR-0012).
 - **`council_bluff_1804`** — 3 August, morning: parade the Corps or not; the chiefs walk up from last night's fire to the mainsail awning at the camp; the speech, the medals (six, in three grades), the air gun, their ask for powder and "a drop of milk", Little Thief's medal sent after him. Odds and presents are the Council rules; the Corps sets out at three.
-- **`oto_arrival`** — 2 August 1804, toward sunset: the Oto and Missouria come in up the bottom firing guns, with Fairfong. Answer with the swivel gun or stand to arms; ask after La Liberté (he becomes missing); send pork, flour and meal, or tobacco, or nothing, as a Skill Check that watermelons come back; set the guard. Oto and Missouria presence, speech and dress are placeholders pending the cultural review (ADR-0004, ADR-0013).
+- **`oto_arrival`** — 2 August 1804, toward sunset: the Oto and Missouria come in up the bottom firing guns, with Fairfong. Answer with the swivel gun or stand to arms; ask after La Liberté (he becomes missing); send pork, flour and meal, or tobacco, or nothing, as a Skill Check that watermelons come back; set the guard. Oto and Missouria presence, speech and dress are placeholders, to be finished from published sources (ADR-0018).
 
 Verify any of them with `-- --autopilot --scenario=<id> --shots=<dir>`: it jumps to the date and hour, chooses for itself, winds the clock to any hour a node waits for, walks to any place one waits at (or out to meet a cast), and photographs each step.
 

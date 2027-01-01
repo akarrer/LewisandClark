@@ -14,10 +14,10 @@ const DIR := "res://data/scenarios/"
 
 ## What a choice's ``when``, or a Skill Check modifier's, may ask.
 const CONDITIONS := ["present", "absent", "status", "sick_with", "flag", "not_flag", "all_flags", "no_flags",
-		"item", "fit_at_least", "standing_at_least"]
+		"item", "fit_at_least", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour"]
 ## What an outcome may do.
 const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "give", "hides", "fatigue", "cue",
-		"physic", "excuse", "health", "council_close"]
+		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest"]
 ## What a node may wait on before it plays: "arrival" (the cast is in and the
 ## Leader has gone to them), "hour:<h>" (the Day Clock), "at:<place>" (the
 ## Leader has walked there).
@@ -52,12 +52,26 @@ static func load_scenario(scenario_id: String) -> Scenario:
 
 
 static func date_key(state: ExpeditionState) -> String:
-	return "%d-%02d-%02d" % [state.current_year, state.current_month, state.current_day]
+	return state.date_key()
+
+
+func is_errand() -> bool:
+	## An Errand is a Scenario nobody has to play: it stands at a place in the
+	## Region until the Leader goes and takes it up (docs/design/scenarios.md).
+	return def.has("errand")
+
+
+func offered(state: ExpeditionState, region_id: String, world: Dictionary) -> bool:
+	return is_errand() and _open(state, region_id, world)
 
 
 func due(state: ExpeditionState, region_id: String, world: Dictionary = {}) -> bool:
 	## Its day and hour have come, in its Region, it has not been played, and
 	## whatever it ``requires`` of the Corps holds (Floyd still sick, say).
+	return not is_errand() and _open(state, region_id, world)
+
+
+func _open(state: ExpeditionState, region_id: String, world: Dictionary) -> bool:
 	var w: Dictionary = def.get("when", {})
 	if w.has("requires") and not world.is_empty() and not met(w["requires"], world):
 		return false
@@ -65,7 +79,7 @@ func due(state: ExpeditionState, region_id: String, world: Dictionary = {}) -> b
 		return false
 	if w.has("region") and str(w["region"]) != region_id:
 		return false
-	if w.has("date") and str(w["date"]) != date_key(state):
+	if not _its_day(state):
 		return false
 	return state.hour() >= float(w.get("after_hour", 0.0))
 
@@ -73,12 +87,30 @@ func due(state: ExpeditionState, region_id: String, world: Dictionary = {}) -> b
 func lapsed(state: ExpeditionState) -> bool:
 	## Its day is over. A dinner nobody came down to is not held the next
 	## morning, and it must not stand in the way of the next day's Scenarios.
+	return not _its_day(state)
+
+
+func _its_day(state: ExpeditionState) -> bool:
+	## A Scenario keeps a date of history's, or a ``day`` counted from the one
+	## the Corps came into the Region on, which holds however late it came.
 	var w: Dictionary = def.get("when", {})
-	return w.has("date") and str(w["date"]) != date_key(state)
+	if w.has("date") and str(w["date"]) != date_key(state):
+		return false
+	# Open from a date or a day on, at an hour that counts on that first day only.
+	if w.has("from"):
+		var late := state.day_number() - ExpeditionState.day_of(str(w["from"][0]))
+		if late < 0 or (late == 0 and state.hour() < float(w["from"][1])):
+			return false
+	if w.has("from_day"):
+		var into := state.day_number() - state.region_day_one + 1 - int(w["from_day"][0])
+		if into < 0 or (into == 0 and state.hour() < float(w["from_day"][1])):
+			return false
+	return not w.has("day") or state.day_number() - state.region_day_one + 1 == int(w["day"])
 
 
 func begin(world: Dictionary) -> void:
 	world["state"].flags["scenario:" + id] = true
+	done = false
 	if def.has("council"):
 		council = Council.open(str(def["council"]), world["stores"])
 		# What the evening before left them thinking.
@@ -255,6 +287,18 @@ func met(when: Dictionary, world: Dictionary) -> bool:
 			"standing_at_least":
 				if int(state.standing.get(str(v[0]), 0)) < int(v[1]):
 					return false
+			"standing_below":
+				if int(state.standing.get(str(v[0]), 0)) >= int(v[1]):
+					return false
+			"deed":
+				if Reputation.count(state, str(v)) == 0:
+					return false
+			"before_hour":
+				if state.hour() >= float(v):
+					return false
+			"no_deed":
+				if Reputation.count(state, str(v)) > 0:
+					return false
 			_:
 				push_error("Scenario %s: unknown condition %s" % [id, k])
 				return false
@@ -271,7 +315,7 @@ func apply(effects: Array, world: Dictionary) -> void:
 				"journal":
 					state.add_journal(str(v))
 				"standing":
-					state.standing[str(v[0])] = int(state.standing.get(str(v[0]), 0)) + int(v[1])
+					Reputation.change(state, str(v[0]), float(v[1]))
 				"hearten":
 					corps.hearten(float(v))
 				"flag":
@@ -301,8 +345,29 @@ func apply(effects: Array, world: Dictionary) -> void:
 				"council_close":
 					# How the Nation parts from the Corps: carried on to the next
 					# meeting, felt in camp, and set down in the Journal.
-					state.standing[str(def.get("nation", ""))] = council.standing
+					Reputation.settle(state, str(def.get("nation", "")), council.standing)
 					corps.hearten(council.standing / 4.0)
 					state.add_journal("Council with the %s: %s" % [council.nation, council.verdict()])
+				"deed":
+					var was := Reputation.standing(state, str(v[1]))
+					corps.hearten(Reputation.deed(state, str(v[0]), str(v[1])))
+					# Done in the middle of a council, the council feels it too.
+					if council != null and str(v[1]) == str(def.get("nation", "")):
+						council.standing = mini(council.standing + Reputation.standing(state, str(v[1])) - was,
+								Reputation.ceiling(str(v[0])))
+				"again":
+					# Not settled: it may be taken up another time.
+					state.flags.erase("scenario:" + id)
+				"rest":
+					# Until this hour next comes round; main.gd runs the clock.
+					state.flags["rest_until"] = float(v)
+				"horses":
+					corps.horses = maxi(0, corps.horses + int(v))
+				"set_out":
+					state.flags["set_out"] = true
+				"appoint":
+					corps.appoint(str(v[0]), str(v[1]))
+				"discovery":
+					state.add_discovery(str(v[0]), str(v[1]))
 				_:
 					push_error("Scenario %s: unknown effect %s" % [id, k])
