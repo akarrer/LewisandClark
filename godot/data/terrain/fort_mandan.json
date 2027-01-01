@@ -1,0 +1,44 @@
+{
+ "source": "Drawn by hand from the 1814 edition's account of the fort and the towns; to be replaced by USGS 3DEP.",
+ "drawn": true,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.5,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   -40,
+   430
+  ],
+  [
+   110,
+   470
+  ],
+  [
+   250,
+   520
+  ],
+  [
+   400,
+   560
+  ],
+  [
+   560,
+   575
+  ],
+  [
+   720,
+   560
+  ],
+  [
+   880,
+   590
+  ],
+  [
+   1080,
+   650
+  ]
+ ]
+}

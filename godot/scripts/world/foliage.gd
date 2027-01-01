@@ -271,6 +271,11 @@ func _in_draw(p: Vector3) -> bool:
 
 
 func _near_point(p: Vector3, radius: float) -> bool:
+	# Ground a Region wants bare for what is built on it ("clear": [{"at", "radius"}]).
+	for c in terrain.region.data.get("clear", []):
+		var mid: Vector3 = terrain.points[str(c["at"])]
+		if Vector2(p.x - mid.x, p.z - mid.z).length() < float(c["radius"]):
+			return true
 	for key in terrain.points:
 		var q: Vector3 = terrain.points[key]
 		if Vector2(p.x - q.x, p.z - q.z).length() < radius:

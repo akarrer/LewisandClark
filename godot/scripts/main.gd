@@ -224,6 +224,10 @@ func _place_world_features() -> void:
 
 	if region.has_feature("fleet"):
 		add_child(Boats.fleet(terrain))
+	if region.has_feature("fort"):
+		add_child(Buildings.fort(terrain, region.feature("fort")))
+	if region.has_feature("earth_lodges"):
+		add_child(Buildings.town(terrain, region.feature("earth_lodges")))
 	if region.has_feature("camp"):
 		add_child(Camp.pitch(terrain))
 

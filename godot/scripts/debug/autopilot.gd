@@ -59,8 +59,18 @@ func begin(p_main) -> void:
 		main.director.cadence_min = 1e9
 		main.director._schedule()
 		_steps = [["wait", 2.0]]
+		# --only=fort,camp visits those places and no others.
+		var only := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--only="):
+				only = a.substr(7)
+			if a.begins_with("--look="):
+				# --look=x,z,tx,tz,arm;...: stand here and look there.
+				for one in a.substr(7).split(";"):
+					var v: PackedFloat64Array = one.split_floats(",")
+					_steps.append_array([["view", "look", v[0], v[1], rad_to_deg(atan2(-(v[2] - v[0]), -(v[3] - v[1]))), -6.0, v[4], 0.0], ["wait", 1.5], ["shot", "look_%d" % _steps.size()]])
 		for place in main.terrain.points:
-			if str(place).begins_with("mooring"):
+			if str(place).begins_with("mooring") or (only != "" and not str(place) in only.split(",")):
 				continue
 			var p: Vector3 = main.terrain.points[place]
 			var eye: Vector3 = p

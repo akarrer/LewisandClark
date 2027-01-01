@@ -55,6 +55,14 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 	pm.set_shader_parameter("max_dist", rows * spacing * 0.5 - 2.0)
 	pm.set_shader_parameter("min_dist", min_dist)
 	var town: Vector3 = terrain.points.get("prairie_dog_town", Vector3(-1000, 0, -1000))
+	# Ground trodden bare round what is built, the first of it the camp's own.
+	var bare: Array = terrain.region.data.get("clear", [])
+	if bare.size() > 1:
+		town = terrain.points[str(bare[1]["at"])]
+		pm.set_shader_parameter("town_radius", float(bare[1]["radius"]) * 1.15)
+		pm.set_shader_parameter("town_keep", 0.0)
+	if bare.size() > 0:
+		pm.set_shader_parameter("camp_clear", float(bare[0]["radius"]))
 	pm.set_shader_parameter("town", Vector2(town.x, town.z))
 	var camp: Vector3 = terrain.points.get("camp", Vector3(-1000, 0, -1000))
 	pm.set_shader_parameter("camp", Vector2(camp.x, camp.z))

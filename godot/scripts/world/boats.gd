@@ -10,11 +10,14 @@ const TAR := Color(0.13, 0.11, 0.09)
 const CANVAS := Color(0.82, 0.78, 0.68)
 
 var _hulls: Array[Node3D] = []
+## Locked in the ice, where nothing rocks.
+var _fast := false
 
 
 static func fleet(terrain: Terrain) -> Boats:
 	var b := Boats.new()
 	b.name = "Fleet"
+	b._fast = terrain.frozen()
 	var start: Vector3 = terrain.points["start"]
 	var to_water := terrain.toward_river(start.x, start.z)
 	var along := Vector3(-to_water.z, 0.0, to_water.x)
@@ -45,6 +48,8 @@ var _clock := 0.0
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _fast:
+		return
 	var t := _clock
 	for i in _hulls.size():
 		var h := _hulls[i]

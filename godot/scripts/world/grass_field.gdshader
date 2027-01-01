@@ -22,6 +22,7 @@ uniform float camp_radius = 9.0;
 uniform float camp_clear = 13.5;
 uniform vec2 town = vec2(-1000.0);   // a dog town, where the grass is kept cropped
 uniform float town_radius = 24.0;
+uniform float town_keep = 0.3;   // how much of it is left standing in the middle
 uniform vec2 trace_a = vec2(-1000.0);
 uniform vec2 trace_b = vec2(-1000.0);
 uniform vec2 trace_c = vec2(-1000.0);
@@ -110,7 +111,7 @@ void process() {
 	s *= mix(0.45, 1.0, smoothstep(half_w, half_w * 2.4, to_path));
 	s *= mix(0.55, 1.0, smoothstep(camp_clear, camp_clear * 1.7, distance(p, camp)));
 	// A dog town is mown to the ground: they keep it short to see what is coming.
-	s *= mix(0.3, 1.0, smoothstep(town_radius * 0.45, town_radius, distance(p, town)));
+	s *= mix(town_keep, 1.0, smoothstep(town_radius * mix(0.8, 0.45, step(0.001, town_keep)), town_radius, distance(p, town)));
 	// Under snow most of it is down, and what stands is half buried.
 	s *= mix(1.0, step(0.55, hash(c + 21.0)) * 0.72, step(0.001, snow));
 	float ang = hash(c + 9.7) * 6.2831;

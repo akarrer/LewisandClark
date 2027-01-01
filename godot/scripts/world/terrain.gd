@@ -77,6 +77,8 @@ func build() -> void:
 	mat.set_shader_parameter("map_res", float(RES))
 	var camp: Vector3 = points.get("camp", Vector3(-1000, 0, -1000))
 	mat.set_shader_parameter("camp", Vector2(camp.x, camp.z))
+	if region != null and not region.data.get("clear", []).is_empty():
+		mat.set_shader_parameter("camp_radius", float(region.data["clear"][0]["radius"]) * 0.5)
 	var edge: Vector3 = points.get("landing_edge", camp)
 	mat.set_shader_parameter("trace_a", Vector2(camp.x, camp.z))
 	mat.set_shader_parameter("trace_b", Vector2(edge.x, edge.z))

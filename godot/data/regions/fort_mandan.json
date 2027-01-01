@@ -1,0 +1,343 @@
+{
+  "id": "fort_mandan",
+  "name": "Fort Mandan",
+  "note": "7 December 1804 to 7 April 1805. The fort is in the timber on the north bank. The lower Mandan town stood three miles up on the other side; here it is a walk over the ice. Everything is under snow and the river can be crossed anywhere (docs/research/fort-mandan-winter.md).",
+  "terrain": "res://data/terrain/fort_mandan",
+  "facing": 20,
+  "arrive": "1804-12-07",
+  "arrival": "The huts are roofed and the men are in them. The river closed in the night, and this morning a man walked over it. The Mandan say the herds are coming in off the prairie for the timber.",
+  "leg": {
+    "note": "The Great Falls are not built yet: the boats push off and the story stops there. Give this a 'to', 'arrive' and 'days' when they are.",
+    "says": "Up the Missouri, April 1805. Two pirogues and six canoes, and thirty-two people, into country none of them has seen."
+  },
+  "points": [
+    {
+      "name": "start",
+      "note": "The landing, between the fort and the boats.",
+      "rule": "bank_stand",
+      "rect": [
+        610,
+        455,
+        60,
+        50
+      ],
+      "from_water": 72.0
+    },
+    {
+      "name": "fort",
+      "note": "Fort Mandan, its gate to the river.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -44.0,
+      "along_bank": -16.0
+    },
+    {
+      "name": "camp",
+      "note": "The yard of the fort.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": 3.0
+    },
+    {
+      "name": "fort_gate",
+      "note": "Outside the gate.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": 17.0
+    },
+    {
+      "name": "landing_edge",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 10.0
+    },
+    {
+      "name": "forge",
+      "note": "Shields's forge, out of the wind beside the fort.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": 4.0,
+      "along_bank": 26.0
+    },
+    {
+      "name": "sentry_rise",
+      "note": "Where the night sentry walks.",
+      "rule": "offset_from",
+      "of": "fort",
+      "toward_water": -6.0,
+      "along_bank": -34.0
+    },
+    {
+      "name": "mandan_town",
+      "note": "The lower Mandan town, over the river.",
+      "rule": "bank_stand",
+      "rect": [
+        330,
+        670,
+        70,
+        60
+      ],
+      "from_water": 140.0
+    },
+    {
+      "name": "town_gate",
+      "note": "Where a visitor is met.",
+      "rule": "offset_from",
+      "of": "mandan_town",
+      "toward_water": 64.0
+    },
+    {
+      "name": "town_ground",
+      "note": "The open ground among the lodges.",
+      "rule": "offset_from",
+      "of": "mandan_town",
+      "toward_water": 2.0
+    },
+    {
+      "name": "ice_crossing",
+      "note": "Out on the ice.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 72.0,
+      "along_bank": -90.0
+    },
+    {
+      "name": "buffalo_ground",
+      "note": "Where the herds come down toward the timber.",
+      "rule": "flat_upland",
+      "rect": [
+        760,
+        690,
+        130,
+        110
+      ],
+      "above_flood": 3.0
+    },
+    {
+      "name": "wood_edge",
+      "note": "The edge of the timber upriver.",
+      "rule": "bank_stand",
+      "rect": [
+        330,
+        400,
+        70,
+        60
+      ],
+      "from_water": 120.0
+    },
+    {
+      "name": "north_hill",
+      "note": "The hill behind the fort. From it he can see the towns.",
+      "rule": "highest",
+      "rect": [
+        440,
+        50,
+        160,
+        90
+      ]
+    },
+    {
+      "name": "mooring_0",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 10.0,
+      "clearance": 7.0,
+      "draught": 0.95
+    },
+    {
+      "name": "mooring_1",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 36.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    },
+    {
+      "name": "mooring_2",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 52.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    }
+  ],
+  "features": {
+    "landmark": {
+      "at": "north_hill",
+      "name": "The hill behind the fort",
+      "staff": false,
+      "journal": "From the hill I could count the smokes of five towns. There are more people within six miles of this fort than in St. Louis."
+    },
+    "fort": {
+      "at": "fort"
+    },
+    "earth_lodges": {
+      "at": "mandan_town",
+      "rings": [
+        [
+          23,
+          7
+        ],
+        [
+          43,
+          14
+        ]
+      ],
+      "note": "Forty to fifty in the journals."
+    },
+    "fleet": true
+  },
+  "wildlife": {
+    "note": "December to April: buffalo in off the prairie, elk and deer in the timber. The birds are gone south but for hawks and ravens.",
+    "seed": 1804,
+    "herds": [
+      {
+        "kind": "bison",
+        "groups": 6,
+        "size": [
+          6,
+          12
+        ]
+      },
+      {
+        "kind": "elk",
+        "groups": 2,
+        "size": [
+          4,
+          6
+        ]
+      },
+      {
+        "kind": "deer",
+        "groups": 3,
+        "size": [
+          2,
+          3
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 0
+    },
+    "waders": {
+      "count": 0
+    },
+    "soarers": {
+      "over": "north_hill",
+      "vultures": 0,
+      "hawks": 2
+    },
+    "river": {
+      "fish_rise_every": 0,
+      "drift_logs": 0
+    }
+  },
+  "foliage": {
+    "note": "Tall cottonwoods in the bottoms, leafless. The shaders take the leaves off where there is snow.",
+    "seed": 1804,
+    "stands": {
+      "cottonwoods": {
+        "canopy": 3000,
+        "tries": 1700,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "groves": {
+        "tries": 45,
+        "note": "Green ash and box elder in the draws.",
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "young": [
+          "tree_3",
+          "tree_4",
+          "tree_5"
+        ],
+        "young_share": 0.3,
+        "snags": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ],
+        "snag_share": 0.08
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "far_country": {
+        "tries": 70000
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 18000
+      },
+      "bushes": {
+        "tries": 420,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 420,
+        "note": "Broken clay and shale hills.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 30000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      }
+    },
+    "wildflowers": []
+  },
+  "snow": 0.85,
+  "frozen": true,
+  "clear": [
+    {
+      "at": "fort",
+      "radius": 34.0
+    },
+    {
+      "at": "mandan_town",
+      "radius": 62.0
+    }
+  ]
+}
