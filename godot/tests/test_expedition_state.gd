@@ -72,3 +72,21 @@ func test_the_corps_comes_to_the_sea_and_winters_alive():
 	print("  home: %d on the roll, %d fit" % [corps.present().size(), corps.fit_count()])
 	t.eq(s.date_key(), "1806-03-23", "they come to the day")
 	t.check(corps.fit_count() >= 10, "and can still row")
+
+
+func test_they_eat_on_the_way_down_to_the_sea():
+	## From Weippe as a player leaves it, its stores buried on the mountain: not
+	## as history's stores would have had them.
+	var s := ExpeditionState.new()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Leg.live_to(s, corps, stores, ExpeditionState.day_of("1805-09-20"))
+	var weippe := Region.load_region("weippe").data
+	s.current_region = "weippe"
+	Leg.hard_road(s, corps, stores, weippe["road"])
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1805-10-07"), true)
+	var before := corps.fit_count()
+	var leg: Dictionary = weippe["leg"]
+	Leg.live_until(s, corps, stores, Leg.arrival(s, leg), false, false, leg.get("table", {}))
+	print("  the sea: %d fit at Weippe, %d at Fort Clatsop, morale %d" % [before, corps.fit_count(), roundi(corps.mean_morale())])
+	t.check(corps.fit_count() >= 18, "most of them can stand, got %d" % corps.fit_count())

@@ -23,6 +23,7 @@ var _shot_n := 0
 var _stuck_t := 0.0
 var _last_pos := Vector3.ZERO
 var _storm_shot := false
+static var _gone_on := false   # a departure was seen off, and main has opened afresh
 var _detour := ""
 var _free_cam: Camera3D
 var _debug_t := 0.0
@@ -136,6 +137,9 @@ func begin(p_main) -> void:
 			var from: Vector3 = main.terrain.points.get(str(sc.def.get("stage", {}).get("from", "start")), l.global_position)
 			l._yaw = rad_to_deg(atan2(-(from.x - l.global_position.x), -(from.z - l.global_position.z)))
 			l._pitch = -4.0
+			if _gone_on:
+				_steps = [["wait", 6.0], ["shot", "arrived"], ["wait", 20.0], ["shot", "arrived_later"], ["report"]]
+				return
 			if sc.is_errand():
 				# Walk to where it is taken up, take it up, and see it through.
 				_steps = [["wait", 2.0], ["walk_to", str(sc.def["errand"]["at"]), 2.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]
@@ -145,7 +149,13 @@ func begin(p_main) -> void:
 						_steps.append_array([["walk_to", wait.substr(3), 6.0], ["wait", 3.0], ["shot", nid], ["wait", 14.0]])
 					elif wait.begins_with("hour:"):
 						_steps.append_array([["set_hour", float(wait.substr(5)) - 0.05], ["wait", 5.0], ["shot", nid], ["wait", 14.0]])
-				_steps.append_array([["shot", "the_end"], ["report"]])
+				_steps.append(["shot", "the_end"])
+				if sc.id.begins_with("set_out"):
+					_gone_on = true
+					# The curtain, and then the Epilogue. To another Region, main
+					# opens afresh and so does this: see "arrived" above.
+					_steps.append_array([["wait", 1.0], ["shot", "curtain"], ["wait", 14.0], ["shot", "told"]])
+				_steps.append(["report"])
 				return
 			var fight: bool = sc.def["nodes"].values().any(func(nd): return str(nd.get("wait", "")).begins_with("skirmish:"))
 			if sc.def.has("stage") and fight and "--fight" in OS.get_cmdline_user_args():

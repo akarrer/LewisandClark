@@ -33,9 +33,10 @@ static func arrival(state: ExpeditionState, leg: Dictionary) -> int:
 	return maxi(ExpeditionState.day_of(str(leg["arrive"])), state.day_number() + int(leg["days"]))
 
 
-static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false, by_land := false) -> void:
+static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false, by_land := false, table := {}) -> void:
 	## Resolve every day between, writing the Journal as it goes. ``camped`` is
 	## in winter quarters: nobody is at the oars, and a mess hunts every day.
+	## ``table`` is food bought along the way: {"item": pounds a day}.
 	var n := 0
 	var since := 0
 	while state.day_number() < day:
@@ -49,6 +50,8 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] and not by_land else 0.0,   # no boats for the rain to get into
 				
 				"hot_f": Weather.temperature_f(state.current_month, state.current_day, 15.0, float(sky["cover"]), 0.0)}
+		for id in table:
+			stores.add(str(id), float(table[id]))
 		var orders := corps.duties.duplicate()
 		if not ctx["travel"]:
 			corps.duties.merge(_lay_by_orders(corps), true)

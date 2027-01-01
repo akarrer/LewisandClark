@@ -800,7 +800,7 @@ func _set_out() -> void:
 		Leg.live_until(state, the_corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])))
 		Leg.live_until(state, the_corps, stores, arrives, true)
 	else:
-		Leg.live_until(state, the_corps, stores, arrives, false, str(leg.get("by", "river")) != "river")
+		Leg.live_until(state, the_corps, stores, arrives, false, str(leg.get("by", "river")) != "river", leg.get("table", {}))
 	Leg.carry(str(leg["to"]), state, the_corps, stores)
 	get_tree().reload_current_scene()
 

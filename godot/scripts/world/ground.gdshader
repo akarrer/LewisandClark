@@ -489,8 +489,10 @@ void fragment() {
 		glaze = bare * (1.0 - lie);
 	}
 	ALBEDO = c * cloud_light(v_world) * mix(1.0, 0.62, wetness);
-	ROUGHNESS = mix(0.95, 0.42, max(wetness, sand * max(wet * 0.55, swash * 0.6)));
-	SPECULAR = mix(0.2, 0.5, wetness);
+	// Wet turf is dull; wet sand shines. Given the sand's gloss, every bump in
+	// the grass caught the light, and a rainy lawn glittered like tinsel.
+	ROUGHNESS = mix(0.95, 0.42, max(wetness * mix(1.0, 0.3, prairie), sand * max(wet * 0.55, swash * 0.6)));
+	SPECULAR = mix(0.2, mix(0.5, 0.25, prairie), wetness);
 	ROUGHNESS = mix(ROUGHNESS, 0.22, glaze);
 	SPECULAR = mix(SPECULAR, 0.55, glaze);
 }

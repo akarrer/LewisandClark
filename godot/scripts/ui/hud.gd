@@ -141,10 +141,10 @@ func curtain(text: String) -> void:
 	## Black, and a few words, while the Corps is on the river between Regions.
 	var black := ColorRect.new()
 	black.color = Color(0.04, 0.035, 0.03)
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(black)
 	var l := _label(black, 30, Color(0.94, 0.90, 0.80))
-	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.text = text
