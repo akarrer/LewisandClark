@@ -100,6 +100,12 @@ func _shot(at: Vector3, after: float, size := 1.0) -> void:
 static func gunshot(on: Node3D, at: Vector3, after: float, size := 1.0) -> void:
 	## A flash and a round puff of white powder smoke that swells and drifts.
 	# A soft billboard, not a ball: a sphere read as a white orb against dusk.
+	if after <= 0.0:
+		Sounds.at(on, at, "shot", 2.0)
+	else:
+		on.get_tree().create_timer(after, false).timeout.connect(func():
+			if is_instance_valid(on) and on.is_inside_tree():
+				Sounds.at(on, at, "shot", 2.0))
 	var puff := Sprite3D.new()
 	puff.texture = Props.puff_texture()
 	puff.billboard = BaseMaterial3D.BILLBOARD_ENABLED

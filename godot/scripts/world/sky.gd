@@ -396,7 +396,7 @@ func update(hour: float, delta: float) -> void:
 	if follow:
 		rain.global_position = follow.global_position + Vector3(0, 18, 0)
 	_flash = max(0.0, _flash - delta * 3.0)
-	if storm > 0.7 and not winter and _rng.randf() < delta * 0.18:
+	if storm > 0.7 and not winter and Weather.own.is_empty() and _rng.randf() < delta * 0.18:
 		_flash = 1.0
 		_strike()
 	_bolt_left = maxf(_bolt_left - delta, 0.0)

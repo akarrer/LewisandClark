@@ -8,6 +8,7 @@ extends RefCounted
 const VERSION := 1
 
 static var path := "user://expedition.save"
+static var settings := "user://settings.cfg"
 
 
 static func write(save: Dictionary) -> bool:
@@ -37,3 +38,25 @@ static func read() -> Dictionary:
 		if not save.has(k):
 			return {}
 	return save if FileAccess.file_exists(Region.DIR + str(save["region"]) + ".json") else {}
+
+
+const LOUDNESS := [-80.0, -12.0, 0.0]   # off, quiet, full
+
+
+static func sound() -> int:
+	var c := ConfigFile.new()
+	c.load(settings)
+	return clampi(int(c.get_value("sound", "level", 2)), 0, 2)
+
+
+static func set_sound(level: int) -> void:
+	var c := ConfigFile.new()
+	c.load(settings)
+	c.set_value("sound", "level", level)
+	c.save(settings)
+	apply_sound()
+
+
+static func apply_sound() -> void:
+	AudioServer.set_bus_volume_db(0, LOUDNESS[sound()])
+	AudioServer.set_bus_mute(0, sound() == 0)

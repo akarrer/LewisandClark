@@ -99,6 +99,10 @@ func _ready() -> void:
 	add_child(Wildlife.populate(terrain, leader))
 	_place_world_features()
 	sky.follow = leader.camera
+	SaveGame.apply_sound()
+	var sounds := Sounds.new()
+	sounds.build(terrain, sky, leader)
+	add_child(sounds)
 	for grass in GrassField.fields(terrain, leader.camera):
 		add_child(grass)
 	var dust := Dust.new()

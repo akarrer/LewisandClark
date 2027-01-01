@@ -46,6 +46,20 @@ func test_a_damaged_save_is_no_save() -> void:
 	_clear()
 
 
+func test_the_sound_setting_is_kept() -> void:
+	# In a file of its own, never the player's.
+	var theirs := SaveGame.settings
+	SaveGame.settings = "user://test_only.cfg"
+	t.eq(SaveGame.sound(), 2, "full, until somebody says otherwise")
+	for level in [0, 1, 2]:
+		SaveGame.set_sound(level)
+		t.eq(SaveGame.sound(), level, "kept")
+		t.eq(AudioServer.is_bus_mute(0), level == 0, "silent only when off")
+		t.check(absf(AudioServer.get_bus_volume_db(0) - float(SaveGame.LOUDNESS[level])) < 0.01, "as loud as it says")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.settings))
+	SaveGame.settings = theirs
+
+
 func _aside() -> void:
 	# Never the player's own.
 	SaveGame.path = "user://test_only.save"

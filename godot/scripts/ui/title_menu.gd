@@ -50,6 +50,9 @@ func _front() -> void:
 	_gap(18)
 	if pausing:
 		_button("Go on", _resume)
+		_button("Sound: %s" % ["off", "quiet", "full"][SaveGame.sound()], func():
+			SaveGame.set_sound((SaveGame.sound() + 1) % 3)
+			_front())
 		if can_save:
 			_button("Save", func():
 				save_asked.emit()
