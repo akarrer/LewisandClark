@@ -71,6 +71,8 @@ You direct. One Claude session at a time does the work, wearing one hat. Hats ar
 | 5 Mar | Fixes only; build to Steam for review | Playtest changes | | |
 | 12 Mar | Release candidate | | | **17 March** |
 
+**Where it stands, 31 December 2026:** all eight Regions, the Epilogue, saving and a title menu are built, on drawn ground. What is left is settings, a Windows export, real ground, and people playing it. The dates above still hold for those.
+
 ## The gate on 31 January
 
 Going on to all eight needs Regions 1 to 4 playable start to finish, and Region 4 to have taken no more than nine days. If not, 17 March ships Acts I and II: four Regions, ending in the winter at Fort Mandan, sold as the first part with the rest to follow. That is a whole story with a real ending, and a better game than eight thin Regions.

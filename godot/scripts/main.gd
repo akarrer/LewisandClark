@@ -43,6 +43,10 @@ var _offers := {}  # Errand id -> the Interactable it is taken up at
 var _leaving := false
 ## Opened again in the same Region after weeks in quarters (see _pass_the_winter).
 var _stayed := false
+## Where he was standing, when the expedition is taken up again from a save.
+var _back_at := {}
+## Somebody is playing: not the autopilot, nor a Region opened to be looked at.
+var _played := OS.get_cmdline_user_args().is_empty() or "--title" in OS.get_cmdline_user_args()
 ## The fight being fought, if there is one (scripts/world/skirmish_field.gd).
 var field: SkirmishField
 var _scenario_rng := RandomNumberGenerator.new()
@@ -128,6 +132,54 @@ func _ready() -> void:
 		ap.name = "Autopilot"
 		add_child(ap)
 		ap.begin(self)
+	if _played:
+		if "--title-check=" in " ".join(OS.get_cmdline_user_args()):
+			SaveGame.path = "user://title_check.save"
+		get_tree().auto_accept_quit = false
+		state.day_passed.connect(func(_d): _save_due = true)
+		if not TitleMenu.passed:
+			_stop(false)
+		_save_due = true
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--title-check="):
+				var check = load("res://scripts/debug/title_check.gd").new()
+				add_child(check)
+				check.begin(self, a.substr(14))
+
+
+var _save_due := false
+
+
+func _can_save() -> bool:
+	return not _leaving and scenario == null and afoot.is_empty() and not _fighting()
+
+
+func _save() -> void:
+	if not _can_save():
+		return
+	_save_due = false
+	SaveGame.write({"region": terrain.region.id, "state": state.save_state(), "corps": the_corps.save_state(), "stores": stores.save_state(),
+			"stayed": true, "leader": {"x": leader.global_position.x, "z": leader.global_position.z, "yaw": leader._yaw},
+			"label": "%s, %s" % [terrain.region.display_name, state.full_date_str()]})
+
+
+func _stop(pausing := true) -> void:
+	## The title, or the same again in the middle of things.
+	var menu := TitleMenu.new(pausing, _can_save())
+	hud.visible = pausing
+	menu.save_asked.connect(_save)
+	menu.resumed.connect(func():
+		hud.visible = true
+		if not scenario_prompt.choosing and not morning_report.open and not inventory.open and not map_screen.open:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	add_child(menu)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _played:
+		_save()
+		get_tree().quit()
+
 
 
 func _add_summer() -> void:
@@ -164,6 +216,7 @@ func _come_into_the_region() -> void:
 		the_corps.load_state(Leg.carried["corps"])
 		stores.load_state(Leg.carried["stores"])
 		_stayed = bool(Leg.carried.get("stayed", false))
+		_back_at = Leg.carried.get("leader", {})
 		Leg.carried = {}
 	elif terrain.region.data.has("arrive"):
 		Leg.live_to(state, the_corps, stores, ExpeditionState.day_of(Region.asked_date() if Region.asked_date() != "" else str(terrain.region.data["arrive"])))
@@ -177,7 +230,8 @@ func _come_into_the_region() -> void:
 		if a.begins_with("--standing="):
 			var said := a.substr(11).split(":")
 			state.standing[said[0]] = int(said[1])
-	state.region_day_one = state.day_number()
+	if _back_at.is_empty():
+		state.region_day_one = state.day_number()
 	state.current_region = terrain.region.id
 	Leg.hard_road(state, the_corps, stores, terrain.region.data.get("road", {}))
 
@@ -190,6 +244,10 @@ func _spawn_corps() -> void:
 	leader.position = start + Vector3(0, 0.5, 0)
 	# North unless the Region would rather he looked another way, in degrees to the left.
 	leader._yaw = float(terrain.region.data.get("facing", 0.0))
+	if not _back_at.is_empty():
+		var p := terrain.on_ground(float(_back_at["x"]), float(_back_at["z"]))
+		leader.position = p + Vector3(0, 0.5, 0)
+		leader._yaw = float(_back_at["yaw"])
 	add_child(leader)
 	corps["lewis"] = leader
 	var line := [
@@ -368,6 +426,8 @@ func _process(delta: float) -> void:
 		var scatter := _leader_near(prairie_dogs.position, 10.0) and leader.ground_speed() > 2.5
 		Interactable.animate_prairie_dogs(prairie_dogs, _time, scatter)
 
+	if _save_due and _played and TitleMenu.passed and _can_save():
+		_save()
 	_run_skirmish(delta)
 	_run_scenario()
 	_watch_errands()
@@ -387,6 +447,7 @@ func _process(delta: float) -> void:
 	# The map: whatever ground has been walked goes onto it as he walks it.
 	map_screen.note(leader.global_position)
 	map_screen.set_date("%s   ·   the ground as far as the Corps has come" % state.full_date_str())
+	var sheets := map_screen.open or inventory.open or morning_report.open
 	var map_key := Input.is_action_just_pressed("toggle_map") 			or (map_screen.open and Input.is_action_just_pressed("menu"))
 	if map_key and not inventory.open and not scenario_prompt.choosing:
 		map_screen.toggle()
@@ -411,8 +472,8 @@ func _process(delta: float) -> void:
 	hud.show_spyglass(leader.glass_amount)
 	if Input.is_action_just_pressed("interact") and _nearby:
 		_nearby.interact()
-	if Input.is_action_just_pressed("menu"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if Input.is_action_just_pressed("menu") and not sheets:
+		_stop()
 
 
 func _leader_near(p: Vector3, r: float) -> bool:
@@ -741,6 +802,7 @@ func _scenario_over() -> void:
 	scenario = _held
 	_scenario_waiting = _held != null
 	_held = null
+	_save_due = true
 	if state.flags.has("rest_until"):
 		var until := float(state.flags["rest_until"])
 		state.flags.erase("rest_until")
@@ -779,7 +841,9 @@ func _set_out() -> void:
 		hud.curtain(str(leg["says"]))
 		await get_tree().create_timer(4.0).timeout
 		var book := EpilogueView.new(Epilogue.pages(_world()))
-		book.closed.connect(get_tree().quit)
+		book.closed.connect(func():
+			TitleMenu.passed = false
+			get_tree().reload_current_scene())
 		add_child(book)
 		return
 	if not leg.has("to"):
