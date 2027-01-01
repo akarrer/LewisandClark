@@ -26,6 +26,10 @@ const NAMES := {
 	"smoke_ridge": "Smoke seen",
 	"spirit_mound": "Mountain of spirits",
 	"calumet_bluff": "Calumet Bluff",
+	"teton_village": "Teton lodges",
+	"council_ground": "Council",
+	"clay_hill": "Broken hills",
+	"creek_bend": "Teton River",
 }
 
 var terrain: Terrain

@@ -16,7 +16,9 @@ Ask after it with `standing_at_least`, `standing_below`, `deed`, `no_deed`, as c
 | Oto standing below -24 on 3 August | No council; "The empty awning" plays, and can end in a Skirmish ([skirmishes.md](skirmishes.md)) |
 | Threats or killing at Council Bluff | The Yankton hear in 14 days; worse odds at their council |
 | Yankton below -39 | They do not come in at all |
-| Dorion left or kept; Yankton hostages | Flags waiting for the Stand-off at Bad River |
+| Dorion left or kept; Yankton hostages | Better or worse odds over the cable at Bad River |
+| Teton below -39 | No council; "The river is closed": pay, slip by at night, or fight |
+| A Skirmish with the Teton | The rest of their days at Bad River do not happen |
 
 ## Writing a hostile choice
 

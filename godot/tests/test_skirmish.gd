@@ -113,7 +113,7 @@ func test_they_have_somewhere_to_run():
 	# The bluff face once stopped them all where they stood.
 	var all: Dictionary = Skirmish.data()["skirmishes"]
 	for id in all:
-		var terrain := Terrain.new(Region.load_region({"oto_fire": "council_bluff", "yankton_council": "spirit_mound"}[id]))
+		var terrain := Terrain.new(Region.load_region({"oto_fire": "council_bluff", "yankton_council": "spirit_mound", "teton_cable": "bad_river"}[id]))
 		terrain.define_points()
 		var at: Vector3 = terrain.points[str(all[id]["at"])]
 		# From anywhere they may be standing, whichever side the Corps came from.

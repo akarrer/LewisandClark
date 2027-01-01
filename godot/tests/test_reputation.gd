@@ -144,6 +144,19 @@ func test_an_expedition_survives_a_leg():
 	_live(s2, 30)
 
 
+func test_the_stores_last_the_summer():
+	# Wet pork and a leaking keelboat once left the Corps three weeks' food at Bad River.
+	var s := _state()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	var had := stores.days_of_provisions(44)
+	s.set_date("1804-08-03")
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1804-09-24"))
+	var left := stores.days_of_provisions(44)
+	t.check(left > had - 52 - 35 and left < had, "52 days on, %d days of %d are left" % [left, had])
+	t.check(float(corps.boats["keelboat"]) > float(corps.rules["leak_below_hull"]), "and the keelboat is sound: %s" % corps.boats)
+
+
 func test_a_late_start_is_a_late_arrival():
 	var s := _state()
 	s.set_date("1804-08-20")

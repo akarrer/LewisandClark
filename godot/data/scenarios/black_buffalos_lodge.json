@@ -1,0 +1,364 @@
+{
+ "id": "black_buffalos_lodge",
+ "title": "Black Buffalo's lodge",
+ "note": "26 September 1804. Lewis was carried to the council lodge on a white buffalo robe. About seventy men sat in a circle with the two flags and the pipe before them. They ate dog, pemmican and ground potato, and there was singing by the fire until midnight. An old man asked the Corps to have pity on them, and not to trade with those upriver, whom the Teton supplied. The captains asked for the Omaha prisoners to be given up.",
+ "when": {
+  "region": "bad_river",
+  "day": 3,
+  "after_hour": 16,
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "cast": [
+  {
+   "id": "teton",
+   "name": "Teton",
+   "outfit": "teton",
+   "hat": false,
+   "count": 9
+  }
+ ],
+ "stage": {
+  "from": "teton_village",
+  "to": "village_edge",
+  "radius": 14.0,
+  "prompt": "Go up to the lodges"
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-26",
+  "https://lewis-clark.org/day-by-day/26-sep-1804/",
+  "https://lewis-clark.org/?p=3912",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md. No part of the pipe ceremony is shown.",
+ "start": "asked",
+ "nodes": {
+  "asked": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "They have sent for us. Eight of them with a robe, white as a tablecloth. They mean to carry you, Captain."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go, and go without a rifle",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        4
+       ]
+      },
+      {
+       "flag": "came_unarmed"
+      }
+     ],
+     "next": "carried"
+    },
+    {
+     "label": "Go, with ten men behind",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -2
+       ]
+      }
+     ],
+     "next": "carried"
+    },
+    {
+     "label": "Send word that the captains are not well",
+     "note": "A feast has been cooked.",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "teton"
+       ]
+      },
+      {
+       "journal": "Sent our excuses to the Tetons, who had made a feast."
+      }
+     ],
+     "next": "declined"
+    }
+   ]
+  },
+  "carried": {
+   "wait": "arrival",
+   "hint": "Walk up to the lodges",
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "You are to sit on the robe and not put your foot on the ground. It is for a man they want to keep."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sit, and be carried",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        6
+       ]
+      },
+      {
+       "journal": "I was met by eight men and carried on a dressed white buffalo robe to the council lodge, and set down by the grand chief."
+      }
+     ],
+     "next": "feast"
+    },
+    {
+     "label": "Thank them, and walk",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -2
+       ]
+      }
+     ],
+     "next": "feast"
+    }
+   ]
+  },
+  "feast": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "That is dog. It is the best they have, and they do not give it to everyone. That is meat pounded with grease, and that is a potato out of the ground."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I shall try the potato."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Eat the dog",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        4
+       ]
+      },
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "old_man"
+    },
+    {
+     "label": "Eat what you can manage, and praise all of it",
+     "next": "old_man"
+    }
+   ]
+  },
+  "old_man": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "The old man says they are poor, and asks you to have pity. He says: the goods come to us, and we carry them to those above. If you carry them yourself, what are we?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Say the river is open to every nation alike",
+     "note": "It is what Mr. Jefferson wrote. It is also the one thing they came to hear you not say.",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -6
+       ]
+      },
+      {
+       "flag": "river_open"
+      }
+     ],
+     "next": "prisoners"
+    },
+    {
+     "label": "Say you will speak for their trade in St. Louis",
+     "note": "A promise. Somebody will have to keep it.",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        8
+       ]
+      },
+      {
+       "flag": "promised_teton_trade"
+      },
+      {
+       "journal": "Promised the Tetons to speak for them to the traders at St. Louis."
+      }
+     ],
+     "next": "prisoners"
+    },
+    {
+     "label": "Say you are not a trader, and have nothing to sell",
+     "next": "prisoners"
+    }
+   ]
+  },
+  "prisoners": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "There are women and boys sitting behind, by the wall. Cruzatte says they are Omaha. He says they were taken two weeks ago."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ask that they be sent home",
+     "note": "What was done. He may hear it as a guest, or as a stranger giving orders.",
+     "check": {
+      "base": 0.3,
+      "mods": [
+       {
+        "when": {
+         "standing_at_least": [
+          "teton",
+          15
+         ]
+        },
+        "add": 0.25,
+        "why": "he thinks well of you"
+       },
+       {
+        "when": {
+         "flag": "came_unarmed"
+        },
+        "add": 0.1,
+        "why": "you came without a rifle"
+       },
+       {
+        "when": {
+         "flag": "dorion_kept"
+        },
+        "add": 0.2,
+        "why": "Dorion speaks their tongue"
+       },
+       {
+        "when": {
+         "flag": "dorion_left"
+        },
+        "add": -0.1,
+        "why": "nobody here speaks it well"
+       }
+      ]
+     },
+     "effects": [
+      {
+       "flag": "asked_for_omaha"
+      }
+     ],
+     "pass": "will_hear",
+     "fail": "will_not"
+    },
+    {
+     "label": "Say nothing tonight",
+     "effects": [
+      {
+       "hearten": -1
+      }
+     ],
+     "next": "dance"
+    }
+   ]
+  },
+  "will_hear": {
+   "effects": [
+    {
+     "standing": [
+      "teton",
+      2
+     ]
+    },
+    {
+     "flag": "omaha_promised"
+    },
+    {
+     "journal": "Asked that the Omaha prisoners be given up, and their own people be made peace with. The chief said it was good."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "He says he will do it. He says it slowly. He says a man can say a thing by the fire, and then there is the morning."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stay for the dancing",
+     "next": "dance"
+    }
+   ]
+  },
+  "will_not": {
+   "effects": [
+    {
+     "standing": [
+      "teton",
+      -4
+     ]
+    },
+    {
+     "journal": "Asked for the Omaha prisoners. We had no answer we could rely on."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "He says those are the Omaha's words in your mouth, Captain. He says you have not asked what the Omaha did."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stay for the dancing",
+     "next": "dance"
+    }
+   ]
+  },
+  "dance": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "A fire was made in the centre of the lodge, and they sang and danced until twelve at night, and were cheerful."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Ten of them with a drum made on a hoop, and deer's feet rattling on sticks. I never heard better time kept. They went at it until midnight."
+    }
+   ],
+   "end": true
+  },
+  "declined": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "You can hear the drum from here, sir. It's a good one."
+    }
+   ],
+   "end": true
+  }
+ }
+}

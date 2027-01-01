@@ -1,0 +1,177 @@
+{
+ "id": "night_barking",
+ "title": "What barks at night",
+ "note": "The coyote. Clark shot a 'prairie wolf' on 18 September 1804, the size of a gray fox, with a bushy tail, that barked like a small dog. It had been taken for a fox until then.",
+ "errand": {
+  "at": "camp",
+  "label": "Ask who owns that dog",
+  "offset": [
+   -10,
+   8
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "after_hour": 12
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-18"
+ ],
+ "start": "who",
+ "nodes": {
+  "who": {
+   "lines": [
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "There's a little dog barks at us every night, sir, from just past the fire. The boys say it's Seaman answering himself."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "It is not a dog."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sit up tonight, and see",
+     "next": "dark"
+    },
+    {
+     "label": "Put out a scrap of meat, and sit up",
+     "cost": [
+      [
+       "salt_pork",
+       0.02
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "baited"
+      }
+     ],
+     "next": "dark"
+    },
+    {
+     "label": "Leave it be",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "left"
+    }
+   ]
+  },
+  "dark": {
+   "wait": "hour:21.25",
+   "hint": "Wait by the fire until after dark",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "There. By the willow. Two of them. Look at the tail. He is not a fox, and he is not a wolf."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Shoot one, for the bones and the skin",
+     "note": "What was done.",
+     "cost": [
+      [
+       "powder",
+       0.1
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "baited"
+        },
+        "add": 0.25,
+        "why": "they have come in for the meat"
+       },
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard is beside you"
+       }
+      ]
+     },
+     "pass": "taken",
+     "fail": "missed"
+    },
+    {
+     "label": "Watch, and write it down",
+     "effects": [
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "written"
+    }
+   ]
+  },
+  "taken": {
+   "effects": [
+    {
+     "discovery": [
+      "coyote",
+      "Discovery: the prairie wolf. The size of a gray fox, with a bushy tail, and it barks like a small dog. The skin and bones are kept for Mr. Jefferson."
+     ]
+    },
+    {
+     "journal": "Took a prairie wolf, which barks like a small dog. What we had been calling a fox was this."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "A small wolf of the prairie. We have been calling it a fox since July. I shall have to go back and cross that out."
+    }
+   ],
+   "end": true
+  },
+  "missed": {
+   "effects": [
+    {
+     "hearten": 2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "He's laughing at us. Listen to him, sir. That's laughing."
+    }
+   ],
+   "end": true
+  },
+  "written": {
+   "effects": [
+    {
+     "discovery": [
+      "coyote",
+      "Discovery: the prairie wolf. It barks like a small dog, and two of them can sound like ten."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Two notes and a shake. Then the other takes it up. It sounds like ten."
+    }
+   ],
+   "end": true
+  },
+  "left": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He will be here tomorrow also."
+    }
+   ],
+   "end": true
+  }
+ }
+}

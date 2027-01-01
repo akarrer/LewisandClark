@@ -1,0 +1,231 @@
+{
+ "id": "colters_horse",
+ "title": "Colter's horse",
+ "note": "24 September 1804. Colter's horse was taken while he was hunting. What is found here is invented; the journals do not say how it ended.",
+ "errand": {
+  "at": "creek_bend",
+  "label": "Look for Colter's horse",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "from_day": [
+   1,
+   18
+  ],
+  "requires": {
+   "present": "colter"
+  }
+ },
+ "nation": "teton",
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-24"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "track",
+ "nodes": {
+  "track": {
+   "lines": [
+    {
+     "speaker": "Colter",
+     "text": "That's his foot, Captain. He turns the near hind out. And two in moccasins, not hurrying."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Boys. Look how they jump the wet places."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Follow, quietly",
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.2,
+        "why": "Drouillard reads sign"
+       }
+      ]
+     },
+     "pass": "found",
+     "fail": "gone"
+    },
+    {
+     "label": "Send word to Buffalo Medicine, and let him find it",
+     "note": "It asks him to keep his word.",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "standing_at_least": [
+          "teton",
+          10
+         ]
+        },
+        "add": 0.25,
+        "why": "they think well of the Corps"
+       },
+       {
+        "when": {
+         "flag": "teton_gun"
+        },
+        "add": -0.2,
+        "why": "he had a cannon pointed at him"
+       }
+      ]
+     },
+     "pass": "returned",
+     "fail": "gone"
+    },
+    {
+     "label": "Let it go. It is one horse",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        2
+       ]
+      }
+     ],
+     "next": "gone"
+    }
+   ]
+  },
+  "found": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "There. Two boys, twelve years old, maybe. They are racing him."
+    },
+    {
+     "speaker": "Colter",
+     "text": "He's winning, too."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Walk up, and hold out a knife apiece for him",
+     "cost": [
+      [
+       "knives",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "horses": 1
+      },
+      {
+       "standing": [
+        "teton",
+        6
+       ]
+      },
+      {
+       "hearten": 3
+      },
+      {
+       "journal": "Had Colter's horse back from two boys, for two knives. It was a fair price for the riding they had got out of him."
+      }
+     ],
+     "next": "home"
+    },
+    {
+     "label": "Take him back, and say nothing",
+     "effects": [
+      {
+       "horses": 1
+      },
+      {
+       "journal": "Took back our horse."
+      }
+     ],
+     "next": "home"
+    },
+    {
+     "label": "Take the horse, and the boys with it, to show the chiefs",
+     "note": "Two children, in front of their whole town.",
+     "effects": [
+      {
+       "horses": 1
+      },
+      {
+       "deed": [
+        "hostage",
+        "teton"
+       ]
+      }
+     ],
+     "next": "marched"
+    }
+   ]
+  },
+  "home": {
+   "lines": [
+    {
+     "speaker": "Colter",
+     "text": "He's not even blown. I believe he's sorry to come."
+    }
+   ],
+   "end": true
+  },
+  "marched": {
+   "effects": [
+    {
+     "journal": "Brought in two boys with the horse they had taken. There was a great crying at the lodges."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Captain. Their mothers are going to see this."
+    }
+   ],
+   "end": true
+  },
+  "returned": {
+   "effects": [
+    {
+     "horses": 1
+    },
+    {
+     "deed": [
+      "kept_word",
+      "teton"
+     ]
+    },
+    {
+     "journal": "The horse was sent back to us, as the chief had said it would be."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "An old woman has brought him, with a rope on. She says he eats too much."
+    }
+   ],
+   "end": true
+  },
+  "gone": {
+   "effects": [
+    {
+     "journal": "We have not got the horse, and I do not expect we shall."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Colter",
+     "text": "Well. I hope they feed him."
+    }
+   ],
+   "end": true
+  }
+ }
+}

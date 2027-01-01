@@ -8,7 +8,7 @@ Written 31 December 2026: 76 days. One developer, one PC, one Claude Pro plan.
 |---|---|---|---|---|---|---|
 | 1 | Council Bluff | I, 1-4 Aug 1804 | Oto and Missouria | The first council | Strayed horses; Goodrich's line; a leaf for Jefferson; the meat rack; the moon's distance | Playable |
 | 2 | Spirit Mound | I, 24-31 Aug 1804 | Yankton | The mound; Floyd's place; the Yankton council | The herd on the rise; birds in the lee; the bluff that burned; Shannon; somebody's horses | Playable on drawn ground |
-| 3 | Bad River | I, 24-28 Sept 1804 | Teton | The Stand-off over the boat cable | Prairie dogs and the barrel of water; the stolen horse; the barking at night; a pronghorn; the Omaha prisoners | |
+| 3 | Bad River | I, 24-28 Sept 1804 | Teton | The Stand-off over the boat cable | Prairie dogs and the barrel of water; the stolen horse; the barking at night; a pronghorn; the Omaha prisoners; the bank goes in | Playable on drawn ground |
 | 4 | Fort Mandan | II, Nov 1804 - Apr 1805 | Mandan and Hidatsa | Build, winter, meet Sacagawea, set out | Shields's axes for corn; the buffalo in the snow; the fiddle in the village; the eclipse; frostbite; the keelboat's cargo home | |
 | 5 | The Great Falls | III, 13 June - 15 July 1805 | none met | Which fork; the portage | The white bear; Sacagawea's fever and the sulphur spring; the iron boat; the cloudburst; the cache | |
 | 6 | Camp Fortunate | IV, 12-30 Aug 1805 | Lemhi Shoshone | Horses, and Cameahwait | McNeal astride the river; the hungry hunters' deer; the sunk canoes; the map in the sand; a mule's price | |

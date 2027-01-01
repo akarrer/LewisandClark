@@ -43,13 +43,18 @@ const OUTFITS := {
 	# A key like "oto_3" is the third of the Oto; see _nation_dress for what varies.
 	"oto": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.60, 0.42, 0.30)},
 	"yankton": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.58, 0.40, 0.29)},
+	"teton": {"cut": "clout", "kit": false, "queue": false, "waistcoat": null, "stock": null, "hair": Color(0.045, 0.040, 0.040), "skin": Color(0.57, 0.39, 0.28)},
 }
 
 
+## The Nations whose dress is known here: a key "<nation>_<n>" is a man of one.
+const NATIONS := ["oto", "yankton", "teton"]
+
+
 func nation() -> String:
-	## "oto" or "yankton", or "" for anyone who is not of a Nation.
+	## One of NATIONS, or "" for anyone who is not of a Nation.
 	var who := key.get_slice("_", 0)
-	return who if who in ["oto", "yankton"] else ""
+	return who if who in NATIONS else ""
 
 
 func _pick(what: String, choices: Array) -> Variant:
@@ -72,6 +77,18 @@ func _nation_dress() -> Dictionary:
 	d["paint"] = _pick("paint", [0, 1, 1]) if of == "oto" else _pick("paint", [0, 0, 1, 2])
 	d["claws"] = of == "yankton" and absi(hash(key + "claws")) % 3 == 0
 	d["feathers"] = (absi(hash(key + "feathers")) % 3) if of == "yankton" else 0
+	d["soldier"] = false
+	if of == "teton":
+		# Shaven but for a tuft worn in plaits, painted with grease and coal, in
+		# robes dressed white. The camp's officers wore the skins of ravens.
+		d["cut"] = "robe" if absi(hash(key + "robe")) % 10 < 7 else "clout"
+		d["robe"] = _pick("robe colour", [Color(0.88, 0.83, 0.72), Color(0.84, 0.78, 0.66), Color(0.80, 0.74, 0.63)])
+		d["paint"] = _pick("paint", [0, 3, 3])
+		d["soldier"] = absi(hash(key + "soldier")) % 6 == 0
+		d["feathers"] = 0 if d["soldier"] else absi(hash(key + "feathers")) % 2
+		d["polecat"] = not d["soldier"] and absi(hash(key + "polecat")) % 3 == 0
+		if d["soldier"]:
+			d["cut"] = "clout"
 	return d
 
 
@@ -165,7 +182,7 @@ func _armed() -> bool:
 		return false
 	# The Oto came in firing a salute. Of the Yankton Clark saw "some few" guns.
 	var of := nation()
-	return of == "" or absi(hash(key)) % (3 if of == "oto" else 7) == 0
+	return of == "" or absi(hash(key)) % (3 if of == "oto" else 7) == 0 and of != "teton"
 
 
 func _worn(what: String, choices: Array) -> Color:
@@ -326,8 +343,11 @@ func _add_head(skeleton: Skeleton3D) -> void:
 	_face.set_shader_parameter("painted", float(_outfit().get("paint", 0)))
 	if int(_outfit().get("paint", 0)) == 2:
 		_face.set_shader_parameter("paint", Color(0.88, 0.86, 0.80))
+	elif int(_outfit().get("paint", 0)) == 3:
+		_face.set_shader_parameter("painted", 1.0)
+		_face.set_shader_parameter("paint", Color(0.11, 0.095, 0.09))
 	if nation() != "":
-		_face.set_shader_parameter("parted", 1.0)
+		_face.set_shader_parameter("shaven" if nation() == "teton" else "parted", 1.0)
 		Adornments.hair(self, on)
 	_face.set_shader_parameter("cheer", cheer)
 	if hat:

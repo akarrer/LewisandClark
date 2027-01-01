@@ -3,6 +3,7 @@
  "rules": {"reload": 7.0, "leader_falls_at": 3, "ceasing": 5.0, "breaking": 14.0, "too_far": 75.0, "ours_hit": 0.09, "ours_every": [9, 15], "theirs_hit": 0.055, "theirs_every": [6, 11], "at_leader": 0.3, "killed_share": 0.5, "our_killed_share": 0.2, "powder": 0.5},
  "skirmishes": {
   "oto_fire": {"nation": "oto_missouria", "at": "oto_meeting", "theirs": 10, "break_at": 3, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
-  "yankton_council": {"nation": "yankton", "at": "yankton_meeting", "theirs": 12, "break_at": 4, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]}
+  "yankton_council": {"nation": "yankton", "at": "yankton_meeting", "theirs": 12, "break_at": 4, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
+  "teton_cable": {"nation": "teton", "at": "council_ground", "theirs": 15, "break_at": 6, "ours_break_at": 4, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse", "shields", "colter"]}
  }
 }

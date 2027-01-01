@@ -53,6 +53,24 @@ func begin(p_main) -> void:
 	if "--scenery" in OS.get_cmdline_user_args():
 		_steps = _scenery_steps()
 		return
+	if "--places" in OS.get_cmdline_user_args():
+		# Each named place of the Region in turn, from a little way off.
+		main.hud.visible = false
+		main.director.cadence_min = 1e9
+		main.director._schedule()
+		_steps = [["wait", 2.0]]
+		for place in main.terrain.points:
+			if str(place).begins_with("mooring"):
+				continue
+			var p: Vector3 = main.terrain.points[place]
+			var eye: Vector3 = p
+			for turn in 8:
+				eye = p + Vector3(sin(0.6 + turn * 0.785), 0, cos(0.6 + turn * 0.785)) * 26.0
+				if main.terrain.walkable(eye.x, eye.z):
+					break
+			_steps.append_array([["view", str(place), eye.x, eye.z, rad_to_deg(atan2(-(p.x - eye.x), -(p.z - eye.z))), -4.0, 12.0, 0.0], ["wait", 1.2], ["shot", str(place)]])
+		_steps.append(["report"])
+		return
 	if "--stores" in OS.get_cmdline_user_args():
 		main.hud.visible = false
 		_steps = [["wait", 1.5]]
@@ -100,6 +118,11 @@ func begin(p_main) -> void:
 					elif wait.begins_with("hour:"):
 						_steps.append_array([["set_hour", float(wait.substr(5)) - 0.05], ["wait", 5.0], ["shot", nid], ["wait", 14.0]])
 				_steps.append_array([["shot", "the_end"], ["report"]])
+				return
+			var fight := sc.def["nodes"].values().any(func(nd): return str(nd.get("wait", "")).begins_with("skirmish:"))
+			if sc.def.has("stage") and fight and "--fight" in OS.get_cmdline_user_args():
+				# Talk until the choices given lead to a fight, then see it out.
+				_steps = [["wait", 12.0], ["walk_to", meet, 7.0], ["wait", 50.0], ["shot", "gathered"], ["fight", 75.0], ["wait", 5.0], ["foes"], ["shot", "after"], ["report"]]
 				return
 			if sc.def.has("stage"):
 				_steps = [["wait", 2.2], ["shot", "opening"], ["wait", 16.0], ["walk_to", meet, 7.0], ["wait", 3.0],

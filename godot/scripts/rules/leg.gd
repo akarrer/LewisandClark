@@ -9,6 +9,20 @@ extends RefCounted
 const LAY_BY_EVERY := 7
 ## What the sergeants see to on those days: a mess for meat, and two for shoes.
 const LAY_BY := {"floyd": "hunt", "ordway": "mend", "pryor": "mend"}
+## With stores wet they stop sooner, to spread them in the sun, as at Plum Camp
+## on 17 September 1804; but not more often than this.
+const DRY_EVERY := 3
+## And they see to the keelboat's seams before she leaks into her own hold.
+const CAULK_BELOW := 15.0
+
+
+static func _lay_by_orders(corps: Corps) -> Dictionary:
+	var o := LAY_BY.duplicate()
+	if not corps.wet.is_empty():
+		o["pryor"] = "dry"
+	if float(corps.boats.get("keelboat", 100.0)) < float(corps.rules["leak_below_hull"]) + CAULK_BELOW:
+		o["ordway"] = "repair"
+	return o
 
 ## What the next Region opens with. Empty when a Region is opened by itself.
 static var carried := {}
@@ -22,15 +36,20 @@ static func arrival(state: ExpeditionState, leg: Dictionary) -> int:
 static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int) -> void:
 	## Resolve every day between, writing the Journal as it goes.
 	var n := 0
+	var since := 0
 	while state.day_number() < day:
 		n += 1
+		since += 1
+		var stop := n % LAY_BY_EVERY == 0 or (since >= DRY_EVERY and not corps.wet.is_empty())
+		if stop:
+			since = 0
 		var sky := Weather.day_pattern(state.current_month, state.current_day)
 		var ended := state.date_key()
-		var ctx := {"ended": ended, "travel": n % LAY_BY_EVERY != 0, "storm": 0.6 if sky["storm"] else 0.0,
+		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] else 0.0,
 				"hot_f": Weather.temperature_f(state.current_month, state.current_day, 15.0, float(sky["cover"]), 0.0)}
 		var orders := corps.duties.duplicate()
 		if not ctx["travel"]:
-			corps.duties.merge(LAY_BY, true)
+			corps.duties.merge(_lay_by_orders(corps), true)
 		var lines := corps.pass_day(ctx, stores)
 		corps.duties = orders
 		state.advance_date(1)

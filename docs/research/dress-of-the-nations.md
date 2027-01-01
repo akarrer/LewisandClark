@@ -27,12 +27,31 @@ Not shown, on purpose: a shaved head or roach. Later general accounts give it to
 | Long hair | **Inferred.** The entries describe only the women's hair. |
 | Breechcloth | **Inferred**, as above. |
 
+## Teton (September 1804)
+
+All from the description in the 1814 edition of the journals (Chapter IV, 25 September to 1 October, pages 86 to 90), which is the fullest the captains left of anyone on the lower river.
+
+| What the game shows | Where it comes from |
+|---|---|
+| Head shaved but for a tuft on top, worn in plaits over the shoulders | 1814, p. 86. To lose the plaits was a sign of mourning. |
+| Dark paint | Grease mixed with coal, on face and body. No pattern is given; the band across the cheeks is ours. |
+| A hawk's feather at the top of the head, falling back | Worn in full dress by men of consideration. |
+| Buffalo robe dressed white | The same. It was painted with the owner's deeds, which are not drawn here because no design is recorded. |
+| Breechcloth held by a girdle, leggings with small tufts of hair down the seam | The same. |
+| A polecat skin in the girdle | A tobacco pouch. Young men also let one trail from the heel, which is not shown. |
+| Camp officers: a raven skin split over the head, beak forward, and ravens at the back of the girdle | 1814, pp. 89 to 90. Two or three to a village, named by the chief. Their bodies were blackened, which is not shown. |
+| Bows, no guns | The journals of 25 September mention arrows and strung bows only. |
+| White lodges round a larger one | About a hundred, on poles fifteen to twenty feet high. The game shows 26. |
+
+The same pages call the men ill-made and much else. That is the captains' temper after a bad week, and the figures do not follow it.
+
 ## Not done yet
 
 Porcupine quillwork: the journals name it but describe no design, and one should not be made up. Musicians and their shields. Women and children. A chief in the coat and hat the captains gave him.
 
 ## Sources
 
+- [History of the Expedition, 1814, volume 1](https://www.gutenberg.org/cache/epub/16565/pg16565-images.html)
 - [Journals, 2 August 1804](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-02), [3 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-03), [30 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-30), [31 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-31)
 - [Edwin James, Account of an Expedition, part 1](https://www.gutenberg.org/files/43751/43751-h/43751-h.htm)
 - [J. Owen Dorsey, Omaha clothing](https://omahatribe.unl.edu/etexts/oma.0010/index.html)

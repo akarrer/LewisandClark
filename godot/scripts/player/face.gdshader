@@ -22,6 +22,7 @@ uniform float cheer = 1.0;
 // Paint (the Nations; CorpsFigure.OUTFITS): 1 over the cheekbones, 2 the forehead.
 uniform vec3 paint : source_color = vec3(0.55, 0.16, 0.09);
 uniform float painted = 0.0;
+uniform float shaven = 0.0;  // all but a tuft at the crown
 uniform float parted = 0.0;  // long hair, parted down the middle
 uniform vec2 drawn = vec2(1.0);   // how wide and how long his head is drawn
 
@@ -164,6 +165,9 @@ void fragment() {
 	// Hair in broad combed locks, two tones and a sheen.
 	float comb = noise(mix(vec2(atan(hp.x, hp.y - 0.10) * 15.0, hp.z * 12.0), vec2(hp.x * 150.0, hp.y * 9.0), smoothstep(0.0, -0.05, hp.z)));
 	float grown = smoothstep(0.40, 0.48, COLOR.r + (comb - 0.5) * 0.16);
+	float tuft_at = 1.0 - smoothstep(0.030, 0.036, length(vec2(hp.x, hp.z + 0.030)) + (comb - 0.5) * 0.006);
+	c = mix(c, c * 0.90, shaven * grown);
+	grown *= mix(1.0, tuft_at * step(0.18, hp.y), shaven);
 	float sheen = exp(-pow((hp.y - 0.165 - 0.016 * comb) / 0.016, 2.0));
 	c = mix(c, hair * (0.84 + 0.34 * smoothstep(0.35, 0.65, comb) + 0.40 * sheen) + 0.012 * sheen, grown);
 	c = mix(c, skin * 0.80, parted * grown * inside(ax - 0.0016) * step(-0.045, hp.z));

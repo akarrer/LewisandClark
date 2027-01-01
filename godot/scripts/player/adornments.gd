@@ -13,15 +13,38 @@ static func add(f: CorpsFigure, skeleton: Skeleton3D) -> void:
 		claws.name = "BearClaws"
 		claws.mesh = _kept("claws", _claws)
 		f._hang(skeleton, "DEF-spine.003", Transform3D.IDENTITY, claws)
-	if f.nation() == "yankton" and not f._armed():
+	if f.nation() == "teton":
+		_teton(f, skeleton)
+	if f.nation() in ["yankton", "teton"] and not f._armed():
 		var bow := MeshInstance3D.new()
 		bow.name = "Bow"
 		bow.mesh = _kept("bow", _bow)
-		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.42), Vector3(0.02, 1.22, -0.245 if f._cut() == "robe" else -0.185)), bow)
+		f._hang(skeleton, "DEF-spine.003", Transform3D(Basis(Vector3.BACK, 0.42), Vector3(0.02, 1.22, -0.265 if f._cut() == "robe" else -0.185)), bow)
 
 
 static func hair(f: CorpsFigure, head: Node3D) -> void:
-	## Long and black and never cut, hanging down his back.
+	## Long and black and never cut, hanging down his back. The Teton shaved all
+	## but a tuft at the crown, grown long and worn in plaits over the shoulders.
+	if f.nation() == "teton":
+		for side in [-1.0, 1.0]:
+			var plait := MeshInstance3D.new()
+			plait.name = "Plait"
+			plait.mesh = _kept("plait%d" % int(side), _plait.bind(side))
+			head.add_child(plait)
+			f.gait.loose.append({"node": plait, "bone": -1, "at": Transform3D.IDENTITY, "pivot": Vector3(side * 0.07, 0.10, -0.05), "ease": 2.2})
+		if f._outfit().get("soldier", false):
+			var raven := MeshInstance3D.new()
+			raven.name = "Raven"
+			raven.mesh = _kept("raven", _raven_head)
+			head.add_child(raven)
+		elif int(f._outfit().get("feathers", 0)) > 0:
+			# Fixed to the top of the head, falling back.
+			var hawk := MeshInstance3D.new()
+			hawk.name = "HawkFeather"
+			hawk.mesh = _kept("feather", _feather)
+			hawk.transform = Transform3D(Basis(Vector3.BACK, 0.16) * Basis(Vector3.RIGHT, -1.45), Vector3(0.0, 0.236, -0.045))
+			head.add_child(hawk)
+		return
 	var long := MeshInstance3D.new()
 	long.name = "LongHair"
 	long.mesh = _kept("hair", _long_hair)
@@ -33,6 +56,126 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 		feather.mesh = _kept("feather", _feather)
 		feather.transform = Transform3D(Basis(Vector3.BACK, 0.30 - 0.55 * i) * Basis(Vector3.RIGHT, -0.55), Vector3(-0.014 + 0.030 * i, 0.190, -0.100))
 		head.add_child(feather)
+
+
+static func _teton(f: CorpsFigure, skeleton: Skeleton3D) -> void:
+	for side in [["L", 1.0], ["R", -1.0]]:
+		# Small tufts of hair scattered down the outer seam of the legging.
+		for part in [["DEF-thigh.", 0.60, 0.50], ["DEF-shin.", 0.40, 0.16]]:
+			if skeleton.find_bone(part[0] + side[0]) < 0:
+				continue
+			var tufts := MeshInstance3D.new()
+			tufts.name = "Tufts"
+			tufts.mesh = _kept("tufts%s%s" % [part[0], side[0]], _tufts.bind(side[1], part[1], part[2]))
+			f._hang(skeleton, part[0] + side[0], Transform3D.IDENTITY, tufts)
+	if f._outfit().get("polecat", false):
+		var skunk := MeshInstance3D.new()
+		skunk.name = "Polecat"
+		skunk.mesh = _kept("polecat", _polecat)
+		f._hang(skeleton, "DEF-hips", Transform3D(Basis(Vector3.UP, PI - 0.45) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-0.105, 1.00, 0.135)), skunk, Vector3(-0.105, 1.00, 0.135), 1.5)
+	if f._outfit().get("soldier", false):
+		for i in 2:
+			var bird := MeshInstance3D.new()
+			bird.name = "RavenSkin"
+			bird.mesh = _kept("ravenskin", _raven_skin)
+			f._hang(skeleton, "DEF-hips", Transform3D(Basis(Vector3.UP, 0.28 - 0.56 * i), Vector3(0.055 - 0.11 * i, 1.00, -0.13)), bird)
+
+
+static func _tube(st: SurfaceTool, pts: Array, c0: Color, c1: Color, flat := 1.0) -> void:
+	## A round thing along points [x, y, z, radius], closed to nothing at both ends by its radii.
+	const SEG := 8
+	var last: Array[Vector3] = []
+	for r in pts.size():
+		var at := Vector3(pts[r][0], pts[r][1], pts[r][2])
+		var a := Vector3(pts[maxi(r - 1, 0)][0], pts[maxi(r - 1, 0)][1], pts[maxi(r - 1, 0)][2])
+		var b := Vector3(pts[mini(r + 1, pts.size() - 1)][0], pts[mini(r + 1, pts.size() - 1)][1], pts[mini(r + 1, pts.size() - 1)][2])
+		var along := (b - a).normalized()
+		var u := along.cross(Vector3.UP if absf(along.y) < 0.9 else Vector3.BACK).normalized()
+		var v := u.cross(along).normalized()
+		var ring: Array[Vector3] = []
+		for k in SEG:
+			ring.append(at + (u * cos(TAU * k / SEG) + v * sin(TAU * k / SEG) * flat) * float(pts[r][3]))
+		if r > 0:
+			for k in SEG:
+				_quad(st, last[k], last[(k + 1) % SEG], ring[(k + 1) % SEG], ring[k], c0.lerp(c1, float(r) / pts.size()))
+		last = ring
+
+
+static func _plait(side: float) -> ArrayMesh:
+	var st := _start()
+	var way: Array[Vector3] = [Vector3(0.010, 0.236, -0.030), Vector3(0.050, 0.222, -0.052), Vector3(0.082, 0.160, -0.062), Vector3(0.088, 0.080, -0.052),
+			Vector3(0.088, 0.000, -0.034), Vector3(0.096, -0.066, 0.006), Vector3(0.094, -0.120, 0.064), Vector3(0.088, -0.200, 0.090), Vector3(0.086, -0.250, 0.094)]
+	var curve := Curve3D.new()
+	for i in way.size():
+		var t := (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]) / 6.0
+		curve.add_point(Vector3(way[i].x * side, way[i].y, way[i].z), Vector3(-t.x * side, -t.y, -t.z), Vector3(t.x * side, t.y, t.z))
+	var pts: Array = []
+	const N := 64
+	for i in N + 1:
+		var t := float(i) / N
+		var p := curve.sample_baked(curve.get_baked_length() * t)
+		# Plaited: a swell for every crossing, thinning to a tied end.
+		var fat := 0.0125 * (0.80 + 0.28 * absf(sin(i * 0.72))) * lerpf(1.0, 0.72, t) * smoothstep(0.0, 0.04, t + 0.012)
+		if t > 0.955:
+			fat = 0.008 * (1.0 - t) / 0.045
+		pts.append([p.x, p.y, p.z, fat])
+	_tube(st, pts, Color(0.055, 0.050, 0.050), Color(0.045, 0.040, 0.040))
+	return _done(st, 0.6)
+
+
+static func _tufts(side: float, top: float, low: float) -> ArrayMesh:
+	var st := _start()
+	for i in 4:
+		var y := lerpf(top, low, i / 3.0)
+		var x := lerpf(0.118, 0.155, clampf((y - 0.1) / 0.8, 0.0, 1.0)) + 0.022
+		for k in 3:
+			_spike(st, Vector3(side * x, y, (k - 1) * 0.008 - 0.01), Vector3(side * 0.012, -0.052, (k - 1) * 0.006), Vector3(0, -0.006, 0.002), 0.0055, Color(0.10, 0.08, 0.07))
+	return _done(st)
+
+
+static func _polecat() -> ArrayMesh:
+	## The skin of a skunk, whole, tucked in the girdle for a tobacco pouch.
+	## (The young men also let one trail from the heel, which is not shown.)
+	var st := _start()
+	_tube(st, [[0, 0, 0, 0.0], [0, 0, -0.02, 0.022], [0, -0.008, -0.08, 0.032], [0.01, -0.014, -0.16, 0.040], [0.02, -0.016, -0.25, 0.034], [0.03, -0.010, -0.30, 0.042],
+			[0.05, -0.004, -0.40, 0.055], [0.06, -0.006, -0.48, 0.036], [0.065, -0.012, -0.53, 0.0]], Color(0.07, 0.06, 0.06), Color(0.09, 0.08, 0.08), 0.45)
+	for s in [-1.0, 1.0]:
+		_tube(st, [[s * 0.008, 0.008, -0.03, 0.0], [s * 0.014, 0.008, -0.09, 0.008], [0.01 + s * 0.018, 0.006, -0.18, 0.010], [0.025 + s * 0.012, 0.008, -0.28, 0.010], [0.05 + s * 0.008, 0.022, -0.40, 0.014], [0.064, 0.002, -0.53, 0.0]],
+				Color(0.88, 0.86, 0.80), Color(0.88, 0.86, 0.80), 0.7)
+	return _done(st)
+
+
+static func _raven_head() -> ArrayMesh:
+	## A raven's skin, split and laid on the head, the beak standing out over his brow.
+	var st := _start()
+	var black := Color(0.045, 0.045, 0.060)
+	_tube(st, [[0, 0.214, 0.122, 0.0], [0, 0.222, 0.100, 0.007], [0, 0.229, 0.082, 0.012]], Color(0.12, 0.11, 0.11), Color(0.12, 0.11, 0.11), 0.8)
+	_tube(st, [[0, 0.228, 0.088, 0.008], [0, 0.236, 0.066, 0.023], [0, 0.244, 0.030, 0.024], [0, 0.250, -0.010, 0.020], [0, 0.246, -0.045, 0.0]], black, black, 0.9)
+	for side in [-1.0, 1.0]:
+		# Each half, down the side of the head as a folded wing.
+		for k in 5:
+			var z := 0.030 - k * 0.020
+			var from := Vector3(side * 0.012, 0.248 - 0.004 * absf(k - 1.0), z)
+			var mid := Vector3(side * 0.074, 0.226, z - 0.010)
+			var end := Vector3(side * 0.103, 0.150 - 0.008 * k, z - 0.034)
+			var w := Vector3(0, 0, 0.013)
+			_quad(st, from - w, from + w, mid + w, mid - w, black)
+			_quad(st, mid - w, mid + w, end + w * 0.4, end - w * 0.4, black.lightened(0.04 * (k % 2)))
+	return _done(st, 0.45)
+
+
+static func _raven_skin() -> ArrayMesh:
+	## Another, fixed to the girdle behind, its tail standing straight out.
+	var st := _start()
+	var black := Color(0.045, 0.045, 0.060)
+	_tube(st, [[0, 0, 0.01, 0.0], [0, 0.004, -0.02, 0.028], [0, 0.006, -0.09, 0.036], [0, 0.004, -0.15, 0.020], [0, 0.002, -0.18, 0.0]], black, black, 0.6)
+	for k in 5:
+		var a := (k - 2) * 0.11
+		var d := Vector3(sin(a), 0.02, -cos(a))
+		var w := Vector3(cos(a), 0, sin(a)) * 0.011
+		var from := Vector3(0, 0.006, -0.13)
+		_quad(st, from - w * 0.5, from + w * 0.5, from + d * 0.17 + w, from + d * 0.17 - w, black.lightened(0.03 * (k % 2)))
+	return _done(st, 0.45)
 
 
 static func _kept(what: String, make: Callable) -> ArrayMesh:

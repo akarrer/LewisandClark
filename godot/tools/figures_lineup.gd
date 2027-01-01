@@ -81,6 +81,18 @@ func _init() -> void:
 		for k in 20: await process_frame
 		get_root().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/nations_%s.png" % ["front", "back"][v])
 	# One of the Yankton with a claw necklace, close to.
+	for v in 2:
+		for i in 8:
+			if v == 0:
+				both[i].queue_free()
+				both[i] = CorpsFigure.new()
+				both[i].setup("teton_%d" % i, "", Color.WHITE, false)
+				both[i].position = Vector3(i * 0.92 - 3.22, 0, 0)
+				root.add_child(both[i])
+				if i % 4 == 3: both[i].play("Walk")
+			both[i].model.rotation.y = (0.35 if i % 2 else -0.3) + (PI if v else 0.0)
+		for k in 20: await process_frame
+		get_root().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/teton_%s.png" % ["front", "back"][v])
 	for f in both: f.queue_free()
 	for n in 40:
 		var f := CorpsFigure.new()
@@ -94,4 +106,20 @@ func _init() -> void:
 	cam.look_at_from_position(Vector3(0, 1.5, 2.0), Vector3(0, 1.42, 0))
 	for k in 20: await process_frame
 	get_root().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/claws.png")
+	# And two of the Teton, one of the camp's officers and one with a feather.
+	for c in root.get_children():
+		if c is CorpsFigure: c.queue_free()
+	for want in 3:
+		for n in 60:
+			var f := CorpsFigure.new()
+			f.setup("teton_%d" % n, "", Color.WHITE, false)
+			if [f._outfit()["soldier"], f._outfit()["polecat"], int(f._outfit()["feathers"]) > 0 and f._cut() == "robe"][want] and n > 3:
+				f.position.x = want * 0.85 - 0.85
+				root.add_child(f)
+				f.model.rotation.y = [0.5, 0.0, 2.6][want]
+				break
+			f.free()
+	cam.look_at_from_position(Vector3(0, 1.45, 3.0), Vector3(0, 1.36, 0))
+	for k in 20: await process_frame
+	get_root().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/teton_close.png")
 	quit()

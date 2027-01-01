@@ -128,8 +128,9 @@ func test_hands_are_whole():
 
 
 func test_the_nations_wear_what_was_written_of_them():
-	var robes := {"oto": 0, "yankton": 0}
+	var robes := {"oto": 0, "yankton": 0, "teton": 0}
 	var claws := 0
+	var soldiers := 0
 	for who in robes:
 		for i in 40:
 			var f := CorpsFigure.new()
@@ -140,8 +141,11 @@ func test_the_nations_wear_what_was_written_of_them():
 			t.check(Clothes.CUTS[o["cut"]].has("clout"), "nor wears a soldier's frock")
 			robes[who] += 1 if o["cut"] == "robe" else 0
 			claws += 1 if o["claws"] else 0
-			t.check(not (who == "oto" and o["claws"]), "the claws were seen on the Yankton")
+			t.check(not (who != "yankton" and o["claws"]), "the claws were seen on the Yankton")
+			soldiers += 1 if o["soldier"] else 0
+			t.check(not (who != "teton" and o["soldier"]), "raven skins were the mark of the Teton camp's officers")
 			f.free()
+	t.check(soldiers > 2 and soldiers < 14, "a few officers among the Teton: %d" % soldiers)
 	t.check(robes["yankton"] > robes["oto"] and robes["oto"] > 10, "robes on most, and on nearly all the Yankton: %s" % robes)
 	t.check(claws > 4, "bear claws on some: %d" % claws)
 	var clark := CorpsFigure.new()

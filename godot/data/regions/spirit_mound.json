@@ -6,8 +6,10 @@
   "arrive": "1804-08-24",
   "arrival": "Came to under the larboard shore, near the mouth of the White Stone River. Sergeant Floyd lies four days behind us. To the north a single hill stands up out of the plain.",
   "leg": {
-    "note": "Bad River is not built yet: the boats push off and the story stops there. Give this a 'to', 'arrive' and 'days' when it is.",
-    "says": "Up the Missouri, September 1804. The Teton hold the river ahead."
+    "to": "bad_river",
+    "arrive": "1804-09-24",
+    "days": 20,
+    "says": "Up the Missouri, September 1804"
   },
   "points": [
     {

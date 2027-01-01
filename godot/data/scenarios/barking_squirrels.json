@@ -1,0 +1,200 @@
+{
+ "id": "barking_squirrels",
+ "title": "Five barrels of water",
+ "note": "7 September 1804, some way below here. All but the guard went out with every kettle in camp to flood a prairie dog out of its hole. Clark counted five barrels into one hole without filling it. They dug six feet and were not halfway down. By night they had one, alive; it was sent to Mr. Jefferson the next spring, and lived.",
+ "errand": {
+  "at": "prairie_dog_town",
+  "label": "See about the barking squirrels",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "after_hour": 6
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-07"
+ ],
+ "start": "town",
+ "nodes": {
+  "town": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "They sit up and scold, and then there is nobody there. I want one alive."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "How deep can it be? It's only a squirrel."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Every man, with every kettle, and flood it out",
+     "note": "What was done. It took until night.",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.7,
+      "mods": [
+       {
+        "when": {
+         "fit_at_least": 34
+        },
+        "add": 0.15,
+        "why": "there are men enough to carry"
+       }
+      ]
+     },
+     "pass": "caught",
+     "fail": "dry"
+    },
+    {
+     "label": "Dig",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        15
+       ]
+      }
+     ],
+     "next": "dug"
+    },
+    {
+     "label": "Have Shields shoot one for the skin",
+     "when": {
+      "present": "shields"
+     },
+     "cost": [
+      [
+       "powder",
+       0.1
+      ]
+     ],
+     "next": "shot"
+    },
+    {
+     "label": "Sit down, and watch them",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "watched"
+    }
+   ]
+  },
+  "caught": {
+   "effects": [
+    {
+     "hearten": 6
+    },
+    {
+     "discovery": [
+      "prairie_dog_alive",
+      "Discovery: the prairie dog, alive. Five barrels of water went down one hole. It is to go to Mr. Jefferson in a cage."
+     ]
+    },
+    {
+     "journal": "Caught one of the barking squirrels alive, by pouring in water until he came up. Near every man was at it, and until dark."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Five barrels, sir! Five! And up he comes, wet as a hat, and bites me."
+    }
+   ],
+   "end": true
+  },
+  "dry": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Poured five barrels of water into one hole without filling it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "It all goes down. It doesn't come up anywhere. I think it goes to China."
+    }
+   ],
+   "end": true
+  },
+  "dug": {
+   "effects": [
+    {
+     "journal": "Dug six feet into the town of the barking squirrels and found by a pole that we were not halfway to the bottom."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Six feet, and we ran a pole down, and we're not halfway to his house. There's two frogs in it, and a rattlesnake."
+    }
+   ],
+   "end": true
+  },
+  "shot": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      1
+     ]
+    },
+    {
+     "discovery": [
+      "prairie_dog_skin",
+      "Discovery: the skin of a prairie dog, shot by Shields, and the rest of him had for the captains' dinner."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "There's not much on him, Captain. But he'll stew."
+    }
+   ],
+   "end": true
+  },
+  "watched": {
+   "effects": [
+    {
+     "journal": "Sat an hour by the town of the barking squirrels. They keep a better watch than we do."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "There is one on guard at every door. When he whistles they all go. I think they have a better sergeant than we do."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -166,7 +166,8 @@ func _spawn_corps() -> void:
 	leader.name = "Lewis"
 	leader.setup("lewis", "Lewis", Color(0.20, 0.27, 0.45))
 	leader.position = start + Vector3(0, 0.5, 0)
-	leader._yaw = 0.0  # face north, upriver toward Council Bluff
+	# North unless the Region would rather he looked another way, in degrees to the left.
+	leader._yaw = float(terrain.region.data.get("facing", 0.0))
 	add_child(leader)
 	corps["lewis"] = leader
 	var line := [
@@ -277,6 +278,10 @@ func _place_world_features() -> void:
 
 	# Fires standing over the far country, so the land reads as inhabited before
 	# anyone is met. Where and how many is the Region's business.
+	var lodges := region.feature("lodges")
+	if not lodges.is_empty():
+		add_child(Lodges.camp_circle(terrain, lodges))
+
 	var towns := region.feature("village_smokes")
 	if not towns.is_empty():
 		var from: Vector3 = terrain.points[str(towns["from"])]

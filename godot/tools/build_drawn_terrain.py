@@ -19,6 +19,24 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # The mouth of the Bad (Teton) River, on the south-west shore across from
+    # where Pierre is now. The Missouri runs east here, so this bank is south of
+    # the water. The Bad comes in from the south between broken clay hills, and
+    # the camp is just above its mouth, with the Teton's lodges further up.
+    "bad_river": {
+        "seed": 1804,
+        "river": [(-40, 330), (120, 290), (290, 268), (460, 285), (620, 318), (780, 322), (930, 290), (1080, 262)],
+        "landing": (600.0, 400.0),
+        "south": True,  # his bank is the south one
+        "islands": [(560.0, 4.0, 95.0, 17.0, 0.5), (860.0, -10.0, 90.0, 16.0, -0.5)],
+        "upland": 9.0,
+        "rise_at": (440.0, 320.0),  # as if seen from the north bank, and turned over
+        "hills": [(250.0, 840.0, 70.0, 50.0, 15.0), (430.0, 905.0, 85.0, 46.0, 19.0), (600.0, 880.0, 48.0, 54.0, 12.0), (110.0, 700.0, 50.0, 60.0, 10.0)],
+        "far_bank": 17.0,
+        "creek": [(758, 335), (752, 400), (778, 470), (748, 545), (790, 620), (772, 705), (820, 790), (806, 880), (850, 1060)],
+        "creek_half": 11.0,
+        "provenance": "Drawn by hand from the journals of 24 to 28 September 1804; to be replaced by USGS 3DEP.",
+    },
     # Spirit Mound stands alone on the prairie north of the Missouri, about
     # seventy feet over the plain, longer north to south and steep on the sides.
     # The real nine-mile walk to it is pressed into half a kilometre.
@@ -56,18 +74,30 @@ def main() -> int:
 
     wander = 26.0 * bumps(rng, 7)
     low, high = lay["rise_at"]
-    up = smooth((low + wander - gz) / (low - high))
+    south_side = lay.get("south", False)
+    if south_side:
+        up = smooth((gz - (bh.GAME_SIZE - low) - wander) / (low - high))
+    else:
+        up = smooth((low + wander - gz) / (low - high))
     land = bh.FLOODPLAIN_Y + lay["upland"] * up + bumps(rng, 18) * (0.25 + 0.55 * up) + bumps(rng, 6) * 1.1 * up
     for x, z, rx, rz, tall in lay["hills"]:
         # Steep sides under a narrow level top, not a cone.
         q = np.hypot((gx - x) / rx, (gz - z) / rz) + 0.05 * bumps(rng, 24)
         land = land + tall * smooth((1.75 - q) / 1.35)
     bank = np.interp(gx[0], poly[:, 0], poly[:, 1])
-    south = gz - bank[None, :]
+    south = (bank[None, :] - gz) if south_side else (gz - bank[None, :])
     land = land + lay["far_bank"] * smooth((south - 62.0) / 55.0) * (1.0 + 0.12 * bumps(rng, 12))
 
     bh.ISLANDS = lay["islands"]
     game, flow, along = bh.carve_river(land, gx, gz, poly, np.random.default_rng(lay["seed"] * 2), lay["landing"])
+    if "creek" in lay:
+        # A side stream: shallow over mud, in a bed of its own, too deep to wade.
+        run = bh.catmull_rom(lay["creek"], 24)
+        off = np.min([np.hypot(gx - x, gz - z) for x, z in run], axis=0)
+        half = lay["creek_half"] * (1.0 + 0.16 * bumps(rng, 20))
+        bed = -1.7 + 1.35 * np.clip(off / half, 0.0, 1.0) ** 2
+        side = -0.35 + (game + 0.35) * smooth((off - half) / 15.0)
+        game = np.where(off < half, np.minimum(game, bed), np.minimum(game, side))
     water = game < -0.35
     river = (bh.RIVER_HALF_WIDTH + bh.signed_shore_distance(water, cell)).astype(np.float32)
     for data, ext in ((game, "height"), (river, "river"), (flow, "flow")):

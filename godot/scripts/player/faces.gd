@@ -59,7 +59,9 @@ static func traits_for(key: String) -> Dictionary:
 	t.merge(TRAITS.get(key, {}), true)
 	t["long"] = float(t["long"]) * float(SHAPES[t["shape"]]["long"])
 	t["chin"] = float(t["chin"]) * float(SHAPES[t["shape"]]["chin"])
-	if key.begins_with("oto") or key.begins_with("yankton"):
+	t["hair"] = 1.0
+	if key.get_slice("_", 0) in CorpsFigure.NATIONS:
+		t["hair"] = 0.12 if key.begins_with("teton") else 1.0   # shaven close, or thick
 		t.merge({"stubble": 0.0, "beard": 0.0, "freckles": 0.0, "line": 0.016}, true)
 	return t
 
@@ -209,7 +211,7 @@ static func _build(t: Dictionary) -> ArrayMesh:
 				# Thick hair, in soft locks, springing out over the ears.
 				var lock := sin(a * 9.0 + y * 42.0) + 0.4 * sin(a * 17.0 + y * 30.0)
 				var side := 0.8 * _bump(p.z + 0.030, y - 0.166, 0.050, 0.014) + 0.7 * _bump(p.z + 0.085, y - 0.050, 0.030, 0.030)
-				p += n * hair * (0.0085 + 0.0070 * side + 0.0026 * lock * (1.0 - smoothstep(0.205, 0.240, y)))
+				p += n * hair * float(t["hair"]) * (0.0085 + 0.0070 * side + 0.0026 * lock * (1.0 - smoothstep(0.205, 0.240, y)))
 			verts.append(p)
 			codes.append(Color(hair, 0.0, 0.0))
 			uvs.append(Vector2.ZERO)
