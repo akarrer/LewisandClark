@@ -691,7 +691,7 @@ func _in_scene() -> bool:
 
 
 func _world() -> Dictionary:
-	return {"state": state, "corps": the_corps, "stores": stores}
+	return {"state": state, "corps": the_corps, "stores": stores, "waiting": scenario != null and _scenario_waiting}
 
 
 func _run_scenario() -> void:

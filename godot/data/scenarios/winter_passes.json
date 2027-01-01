@@ -14,6 +14,7 @@
   "region": "fort_mandan",
   "after_hour": 6,
   "requires": {
+   "day_clear": true,
    "before_date": "1805-04-01"
   }
  },

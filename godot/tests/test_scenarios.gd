@@ -379,3 +379,29 @@ func test_the_badger_is_a_discovery_of_this_region():
 		t.check(terrain.points.has(str(d["at"])), "a discovery at no named place: %s" % d["id"])
 		t.check(str(d.get("journal", "")).length() > 40, "%s has nothing for the Journal" % d["id"])
 	terrain.free()
+
+
+func test_the_days_do_not_go_by_while_something_is_to_come() -> void:
+	## One click at six in the morning used to skip the Vote, which is at eight.
+	for row in [["fort_clatsop", "1805-12-07", "the_vote", "days_at_fort_clatsop"], ["great_falls", "1805-06-16", "her_illness", "a_month_of_pulling"],
+			["camp_fortunate", "1805-08-11", "the_lone_rider", "days_of_trading"]]:
+		var w := _world()
+		var state: ExpeditionState = w["state"]
+		state.current_region = row[0]
+		state.advance_date(ExpeditionState.day_of(row[1]) - state.day_number())
+		state.minute_of_day = 7 * 60
+		var days := Scenario.load_scenario(row[3])
+		t.check(not days.offered(state, row[0], w), "%s: not before %s" % [row[1], row[2]])
+		state.flags["scenario:" + str(row[2])] = true
+		t.check(days.offered(state, row[0], w), "%s: after it they may" % row[1])
+		w["waiting"] = true
+		t.check(not days.offered(state, row[0], w), "nor while one waits on the evening")
+	# The eclipse is an Errand, but it is that evening or never.
+	var w2 := _world()
+	var s2: ExpeditionState = w2["state"]
+	s2.current_region = "fort_mandan"
+	s2.advance_date(ExpeditionState.day_of("1805-01-14") - s2.day_number())
+	s2.minute_of_day = 7 * 60
+	t.check(Scenario.still_to_come(w2), "the eclipse is this evening")
+	s2.minute_of_day = 17 * 60
+	t.check(not Scenario.still_to_come(w2), "and he may leave it")

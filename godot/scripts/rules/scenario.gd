@@ -14,7 +14,7 @@ const DIR := "res://data/scenarios/"
 
 ## What a choice's ``when``, or a Skill Check modifier's, may ask.
 const CONDITIONS := ["present", "absent", "status", "sick_with", "flag", "not_flag", "all_flags", "no_flags",
-		"item", "fit_at_least", "horses_at_least", "horses_below", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date"]
+		"item", "fit_at_least", "horses_at_least", "horses_below", "standing_at_least", "standing_below", "deed", "no_deed", "before_hour", "before_date", "from_date", "day_clear"]
 ## What an outcome may do.
 const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "give", "hides", "fatigue", "cue",
 		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest", "pass_to", "sicken"]
@@ -82,6 +82,42 @@ func _open(state: ExpeditionState, region_id: String, world: Dictionary) -> bool
 	if not _its_day(state):
 		return false
 	return state.hour() >= float(w.get("after_hour", 0.0))
+
+
+static var _dated := {}   # region id -> its Scenarios, and the Errands that begin on a day
+
+
+static func still_to_come(world: Dictionary) -> bool:
+	## Is anything to happen here later today that letting the days go by would
+	## skip? The Vote is at eight, and the fire is lit at six.
+	if bool(world.get("waiting", false)):
+		return true   # one has begun, and is waiting on the evening
+	var state: ExpeditionState = world["state"]
+	var here := state.current_region
+	if not _dated.has(here):
+		var found: Array[Scenario] = []
+		for other in all_ids():
+			var s := load_scenario(other)
+			if (not s.is_errand() or s.def["when"].has("from")) and str(s.def["when"].get("region", "")) == here:
+				found.append(s)
+		_dated[here] = found
+	for s: Scenario in _dated[here]:
+		var w: Dictionary = s.def["when"]
+		if state.flags.has("scenario:" + s.id) or (w.has("requires") and not s.met(w["requires"], world)):
+			continue
+		if s.is_errand():
+			# An Errand can be left for another day, or for good. One that is this
+			# evening or never, as the eclipse is, he should at least hear of.
+			var ends := str(w.get("requires", {}).get("before_date", ""))
+			if str(w["from"][0]) == state.date_key() and state.hour() < float(w["from"][1]) and ends != "" \
+					and ExpeditionState.day_of(ends) == state.day_number() + 1:
+				return true
+		elif w.has("from"):
+			if ExpeditionState.day_of(str(w["from"][0])) <= state.day_number():
+				return true
+		elif s._its_day(state):
+			return true
+	return false
 
 
 func lapsed(state: ExpeditionState) -> bool:
@@ -307,6 +343,9 @@ func met(when: Dictionary, world: Dictionary) -> bool:
 					return false
 			"before_hour":
 				if state.hour() >= float(v):
+					return false
+			"day_clear":   # nothing of history's is still to come today
+				if still_to_come(world) == bool(v):
 					return false
 			"no_deed":
 				if Reputation.count(state, str(v)) > 0:
