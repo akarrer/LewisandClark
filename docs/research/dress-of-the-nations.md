@@ -45,12 +45,29 @@ All from the description in the 1814 edition of the journals (Chapter IV, 25 Sep
 
 The same pages call the men ill-made and much else. That is the captains' temper after a bad week, and the figures do not follow it.
 
+## Mandan and Hidatsa (winter 1804 to 1805)
+
+The journals do not describe their winter dress, so this is George Catlin's, from the same towns in 1832 (Letters 11 to 14), with the robes the journals do mention.
+
+| To show | Where it comes from |
+|---|---|
+| Men's hair very long, in flat plaits two inches wide laid back from the forehead, filled with red earth | Catlin, Letter 13. |
+| Shirt of two skins, with quill and hair fringe; quilled leggings; buckskin moccasins | Letter 14. |
+| Buffalo robe over one shoulder | Letter 14; and the boy of 10 January 1805 had a robe, antelope leggings and moccasins. |
+| Women's hair oiled, in two plaits behind the ears, the parting painted red | Letter 13. |
+| Some young people with silver-grey hair | Letter 13: one in ten or twelve. |
+| Earth lodges 40 to 60 feet across, walls six feet high banked with earth, roof at 45 degrees of willow, earth and hard clay, a smoke hole three or four feet wide; people, sleds, skin boats and pots on top | Letters 11 and 12. |
+| A palisade of timbers with a ditch inside | Letter 12. |
+
+**Inferred:** a woman's long skin dress, leggings to the knee and robe, as the 1814 text gives them for the Teton and the Arikara. Nobody describes Sacagawea at Fort Mandan: not her age, her face or her clothes. She is dressed as a Hidatsa woman of the town she lived in.
+
 ## Not done yet
 
 Porcupine quillwork: the journals name it but describe no design, and one should not be made up. Musicians and their shields. Women and children. A chief in the coat and hat the captains gave him.
 
 ## Sources
 
+- [George Catlin, Letters and Notes, volume 1](https://www.gutenberg.org/cache/epub/68768/pg68768-images.html)
 - [History of the Expedition, 1814, volume 1](https://www.gutenberg.org/cache/epub/16565/pg16565-images.html)
 - [Journals, 2 August 1804](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-02), [3 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-03), [30 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-30), [31 August](https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-31)
 - [Edwin James, Account of an Expedition, part 1](https://www.gutenberg.org/files/43751/43751-h/43751-h.htm)

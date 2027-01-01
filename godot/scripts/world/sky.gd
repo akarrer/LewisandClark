@@ -219,6 +219,41 @@ func _build_rain() -> void:
 	rain.draw_pass_1 = streak
 	rain.emitting = false
 	add_child(rain)
+	if winter:
+		_build_snowfall()
+
+
+## Set before build() in a Region with snow on the ground: what falls is snow.
+var winter := false
+var snowfall: GPUParticles3D
+
+
+func _build_snowfall() -> void:
+	snowfall = GPUParticles3D.new()
+	snowfall.name = "Snowfall"
+	snowfall.amount = 9000
+	snowfall.lifetime = 9.0
+	snowfall.preprocess = 9.0
+	snowfall.visibility_aabb = AABB(Vector3(-34, -24, -34), Vector3(68, 40, 68))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(26, 7, 26)
+	pm.direction = Vector3(0.45, -1, 0.15)
+	pm.spread = 14.0
+	pm.initial_velocity_min = 1.1
+	pm.initial_velocity_max = 1.9
+	pm.gravity = Vector3.ZERO
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.35
+	pm.turbulence_noise_scale = 3.0
+	snowfall.process_material = pm
+	var flake := QuadMesh.new()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/world/snowfall.gdshader")
+	flake.material = m
+	snowfall.draw_pass_1 = flake
+	snowfall.emitting = false
+	add_child(snowfall)
 
 
 ## Where the Corps stood: Council Bluff, on the Missouri.
@@ -332,12 +367,19 @@ func update(hour: float, delta: float) -> void:
 		if _storm_hold <= 0.0:
 			_storm_target = 0.0
 	storm = move_toward(storm, _storm_target, delta / (10.0 if _storm_target > storm else 18.0))
-	rain.emitting = storm > 0.25
+	rain.emitting = storm > 0.25 and not winter
+	if snowfall != null:
+		# On a heavy grey day it snows a little the whole day through.
+		var falling := maxf(storm, clampf((cloud_cover - 0.58) * 2.2, 0.0, 0.5))
+		snowfall.emitting = falling > 0.05
+		snowfall.amount_ratio = clampf(falling, 0.05, 1.0)
+		if follow:
+			snowfall.global_position = follow.global_position + Vector3(0, 7, 0)
 	rain.amount_ratio = clampf(storm * 1.3, 0.0, 1.0)
 	if follow:
 		rain.global_position = follow.global_position + Vector3(0, 18, 0)
 	_flash = max(0.0, _flash - delta * 3.0)
-	if storm > 0.7 and _rng.randf() < delta * 0.18:
+	if storm > 0.7 and not winter and _rng.randf() < delta * 0.18:
 		_flash = 1.0
 		_strike()
 	_bolt_left = maxf(_bolt_left - delta, 0.0)

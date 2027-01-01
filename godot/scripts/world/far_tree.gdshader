@@ -9,6 +9,7 @@ render_mode cull_back;
 
 global uniform float night_amount;
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
+#include "res://scripts/world/snow.gdshaderinc"
 
 varying vec3 v_obj;
 varying vec3 v_tint;
@@ -41,7 +42,8 @@ void fragment() {
 	// leaf noise. Alpha scissor, so it costs no sorting.
 	float edge_on = 1.0 - abs(dot(NORMAL, VIEW));
 	float keep = mix(1.0, smoothstep(0.25, 0.6, leaf + 0.55 - edge_on * 0.9), crown);
-	ALPHA = keep;
+	// Bare crowns let the sky through.
+	ALPHA = mix(keep, keep * step(0.52, leaf), crown * step(0.001, snow));
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
@@ -51,6 +53,7 @@ void fragment() {
 	// pale mint beside them, because a crown is mostly its own shade.
 	vec3 c = v_tint * vec3(0.78, 0.85, 0.62) * mix(0.45, 1.0, up) * (0.75 + leaf * 0.45);
 	c = mix(c, vec3(0.06, 0.05, 0.035), 1.0 - crown);         // bark, in shade under the crown
+	c = mix(c, mix(vec3(0.20, 0.17, 0.15), vec3(0.50, 0.50, 0.52), smoothstep(0.5, 0.9, up)), min(1.0, snow * 1.3));
 	float moonlit = smoothstep(0.55, 1.0, night_amount);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	c = mix(c, vec3(lum) * vec3(0.82, 0.9, 1.08), moonlit * 0.75);

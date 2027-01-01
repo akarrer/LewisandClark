@@ -33,6 +33,7 @@ varying float v_height;
 varying vec3 v_tint;
 varying vec3 v_local;
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
+#include "res://scripts/world/snow.gdshaderinc"
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -95,6 +96,18 @@ void fragment() {
 		c = mix(green, straw, v_cure) * shade * v_tint;
 	}
 	c *= mix(base_shade, 1.08, smoothstep(0.0, 0.6, v_height));
+	float leafless = 1.0;
+	if (snow > 0.001) {
+		if (bark < 0.5) {
+			// The leaves are down. A few hang on, brown; low growth stands dead.
+			vec2 leaf_at = floor(v_local.xz * 9.0) + floor(v_local.y * 9.0) * 7.0;
+			leafless = mix(1.0, step(snow * 0.93, snow_hash(leaf_at)), step(2.0, plant_height));
+			c = mix(c, vec3(0.42, 0.33, 0.21) * (0.6 + 0.8 * dot(tex.rgb, vec3(0.3, 0.59, 0.11))), min(1.0, snow * 1.5));
+		}
+		vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		c = mix(c, vec3(0.84, 0.87, 0.92), snow * 0.9 * smoothstep(0.35, 0.75, wn.y + (snow_noise(wp.xz * 3.0 + wp.y) - 0.5) * 0.4));
+	}
 	if (bark > 0.5) {
 		c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.0, 0.95, 0.88), bark_grey);
 		// Furrows running up the trunk, deeper and wider low down, as a mature
@@ -115,7 +128,7 @@ void fragment() {
 	// Mip levels average leaf alpha toward the cut, so distant canopies would
 	// dissolve into bare branches; boost alpha as the mip level climbs.
 	float lod = textureQueryLod(albedo_tex, UV).x;
-	ALPHA = tex.a * (1.0 + max(lod, 0.0) * 0.28);
+	ALPHA = tex.a * (1.0 + max(lod, 0.0) * 0.28) * leafless;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;

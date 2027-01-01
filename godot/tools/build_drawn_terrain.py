@@ -19,6 +19,20 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # Fort Mandan stood in the cottonwoods on the north bank. The lower Mandan
+    # town was three miles up on the other side, on a bench over the river; here
+    # it is a walk over the ice. Hills close the north.
+    "fort_mandan": {
+        "seed": 1805,
+        "river": [(-40, 430), (110, 470), (250, 520), (400, 560), (560, 575), (720, 560), (880, 590), (1080, 650)],
+        "landing": (640.0, 480.0),
+        "islands": [(430.0, -4.0, 100.0, 17.0, 0.5)],
+        "upland": 8.0,
+        "rise_at": (350.0, 230.0),
+        "hills": [(240.0, 120.0, 80.0, 50.0, 14.0), (520.0, 90.0, 90.0, 46.0, 18.0), (820.0, 130.0, 70.0, 60.0, 13.0)],
+        "far_bank": 7.0,
+        "provenance": "Drawn by hand from the 1814 edition's account of the fort and the towns; to be replaced by USGS 3DEP.",
+    },
     # The mouth of the Bad (Teton) River, on the south-west shore across from
     # where Pierre is now. The Missouri runs east here, so this bank is south of
     # the water. The Bad comes in from the south between broken clay hills, and

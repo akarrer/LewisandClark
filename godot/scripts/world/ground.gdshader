@@ -34,6 +34,11 @@ varying vec3 v_world;
 varying vec3 v_normal;
 #include "res://scripts/world/prairie.gdshaderinc"
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
+#include "res://scripts/world/snow.gdshaderinc"
+// The river, where it is frozen: metres from mid-channel, and where its edge is.
+uniform sampler2D ice_tex : filter_linear, repeat_disable;
+uniform float frozen = 0.0;
+uniform float ice_edge = 46.0;
 
 // Only ever asked at a lattice corner, so keyed by an integer hash. A float
 // hash loses its low digits at the coordinates the fine patterns reach (a
@@ -463,7 +468,25 @@ void fragment() {
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	float moonlit = smoothstep(0.55, 1.0, night_amount);  // dusk keeps its gold
 	c = mix(c, vec3(lum) * vec3(0.82, 0.9, 1.08), moonlit * 0.8 * prairie) * mix(1.0, 0.62, moonlit * prairie);
+	float glaze = 0.0;
+	if (snow > 0.001) {
+		vec2 at = v_world.xz;
+		vec2 on_map = clamp(at, vec2(0.0), vec2(map_size));
+		float off_ice = texture(ice_tex, (on_map / map_size * map_res + 0.5) / (map_res + 1.0)).r - ice_edge;
+		float ice = frozen * (1.0 - smoothstep(-1.5, 1.0, off_ice));
+		// Blown clear in long streaks down the ice, with cracks and a tumbled edge.
+		float bare = ice * smoothstep(0.42, 0.62, snow_noise(vec2(at.x * 0.030, at.y * 0.075)) * 0.7 + snow_noise(at * 0.21) * 0.3);
+		float crack = 1.0 - smoothstep(0.0, 0.020, abs(snow_noise(at * 0.085 + 40.0) - 0.5));
+		vec3 blue = mix(vec3(0.33, 0.45, 0.53), vec3(0.50, 0.61, 0.68), snow_noise(at * 0.6));
+		c = mix(c, mix(blue, vec3(0.80, 0.86, 0.90), crack * 0.6), ice);
+		float trodden = (1.0 - smoothstep(camp_radius * 0.5, camp_radius * 1.3, distance(at, camp))) * 0.75;
+		float lie = snow_cover(at, normalize(v_normal).y, trodden + bare * 1.4);
+		c = mix(c, snow_colour(at) * mix(1.0, 0.45, moonlit), lie);
+		glaze = bare * (1.0 - lie);
+	}
 	ALBEDO = c * cloud_light(v_world) * mix(1.0, 0.62, wetness);
 	ROUGHNESS = mix(0.95, 0.42, max(wetness, sand * max(wet * 0.55, swash * 0.6)));
 	SPECULAR = mix(0.2, 0.5, wetness);
+	ROUGHNESS = mix(ROUGHNESS, 0.22, glaze);
+	SPECULAR = mix(SPECULAR, 0.55, glaze);
 }

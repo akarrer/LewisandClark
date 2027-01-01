@@ -60,6 +60,8 @@ float grass_patch(vec2 p) {
 #include "res://scripts/world/trace.gdshaderinc"
 
 
+#include "res://scripts/world/snow.gdshaderinc"
+
 void start() {
 	ACTIVE = true;
 }
@@ -109,6 +111,8 @@ void process() {
 	s *= mix(0.55, 1.0, smoothstep(camp_clear, camp_clear * 1.7, distance(p, camp)));
 	// A dog town is mown to the ground: they keep it short to see what is coming.
 	s *= mix(0.3, 1.0, smoothstep(town_radius * 0.45, town_radius, distance(p, town)));
+	// Under snow most of it is down, and what stands is half buried.
+	s *= mix(1.0, step(0.55, hash(c + 21.0)) * 0.72, step(0.001, snow));
 	float ang = hash(c + 9.7) * 6.2831;
 	float ca = cos(ang);
 	float sa = sin(ang);

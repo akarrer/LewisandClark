@@ -47,6 +47,19 @@ func load_data() -> void:
 	_flow = FileAccess.get_file_as_bytes(data_path + ".flow").to_float32_array() \
 			if FileAccess.file_exists(data_path + ".flow") else _river
 	assert(_heights.size() == (RES + 1) * (RES + 1), "heightmap size mismatch")
+	if frozen():
+		# Ice, level with the water it was, and thick enough to drive sleds over.
+		for i in _heights.size():
+			if _river[i] < river_half_width() + 1.0:
+				_heights[i] = maxf(_heights[i], ICE_Y)
+
+
+const ICE_Y := -0.28
+
+
+func frozen() -> bool:
+	## A winter Region's river can be walked across ("frozen": true in its file).
+	return region != null and bool(region.data.get("frozen", false))
 
 
 func build() -> void:
@@ -69,6 +82,9 @@ func build() -> void:
 	mat.set_shader_parameter("trace_b", Vector2(edge.x, edge.z))
 	var bluff: Vector3 = points.get("council_bluff", edge)
 	mat.set_shader_parameter("trace_c", Vector2(bluff.x, bluff.z))
+	mat.set_shader_parameter("frozen", 1.0 if frozen() else 0.0)
+	mat.set_shader_parameter("ice_edge", river_half_width())
+	mat.set_shader_parameter("ice_tex", ImageTexture.create_from_image(Image.create_from_data(RES + 1, RES + 1, false, Image.FORMAT_RF, _river.to_byte_array())))
 	mi.material_override = mat
 	add_child(mi)
 	add_child(_build_distant_hills(mat))
@@ -80,7 +96,8 @@ func build() -> void:
 	body.add_child(shape)
 	add_child(body)
 
-	add_child(_build_water())
+	if not frozen():
+		add_child(_build_water())
 
 
 # ------------------------------------------------------------------ sampling
@@ -137,7 +154,7 @@ func normal_at(x: float, z: float, e := 2.0) -> Vector3:
 
 
 func is_dry(x: float, z: float) -> bool:
-	return river_distance(x, z) > river_half_width() + 4.0
+	return frozen() or river_distance(x, z) > river_half_width() + 4.0
 
 
 func downriver(x: float, z: float) -> Vector3:
@@ -215,7 +232,7 @@ func afloat(from: Vector3, to_water: Vector3, inset: float, draught: float) -> V
 	## leaves a boat sitting up on a dry bar.
 	var p := from
 	for i in 400:
-		var deep := height_at(p.x, p.z) < WATER_Y - 0.35 - draught
+		var deep := frozen() or height_at(p.x, p.z) < WATER_Y - 0.35 - draught
 		if deep and river_distance(p.x, p.z) < river_half_width() - inset:
 			break
 		p += to_water

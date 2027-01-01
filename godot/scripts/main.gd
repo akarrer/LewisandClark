@@ -75,6 +75,13 @@ func _ready() -> void:
 	foliage.name = "Foliage"
 	add_child(foliage)
 	foliage.build(terrain)
+	# Winter: snow on everything that lies under the sky, and nothing on the wing.
+	var snow := float(terrain.region.data.get("snow", 0.0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--snow="):
+			snow = float(a.substr(7))
+	RenderingServer.global_shader_parameter_set("snow", snow)
+	sky.winter = snow > 0.0
 	sky.name = "Sky"
 	add_child(sky)
 	sky.build()
@@ -89,33 +96,11 @@ func _ready() -> void:
 	var dust := Dust.new()
 	dust.build(terrain, leader)
 	add_child(dust)
-	var hoppers := Hoppers.new()
-	hoppers.build(terrain, leader)
-	add_child(hoppers)
-	var river_life := RiverLife.new()
-	river_life.build(terrain, leader)
-	add_child(river_life)
-	var drift := RiverDrift.new()
-	drift.build(terrain, leader)
-	add_child(drift)
+	if snow <= 0.0:
+		_add_summer()
 	var river_surface := terrain.get_node_or_null("Missouri")
 	if river_surface is Water:
 		(river_surface as Water).follow = leader.camera
-
-	var mist := RiverMist.new()
-	mist.build(terrain)
-	mist.follow = leader.camera
-	add_child(mist)
-
-	var butterflies := Butterflies.new()
-	butterflies.build(terrain)
-	butterflies.follow = leader.camera
-	add_child(butterflies)
-
-	var motes := Motes.new()
-	motes.build(terrain)
-	motes.follow = leader.camera
-	add_child(motes)
 
 	# `--seed=N` makes a run repeatable: the same Moments and the same rolls.
 	var moment_rng := RandomNumberGenerator.new()
@@ -138,6 +123,31 @@ func _ready() -> void:
 		ap.name = "Autopilot"
 		add_child(ap)
 		ap.begin(self)
+
+
+func _add_summer() -> void:
+	## What an open river and a warm prairie are alive with.
+	var hoppers := Hoppers.new()
+	hoppers.build(terrain, leader)
+	add_child(hoppers)
+	var river_life := RiverLife.new()
+	river_life.build(terrain, leader)
+	add_child(river_life)
+	var drift := RiverDrift.new()
+	drift.build(terrain, leader)
+	add_child(drift)
+	var mist := RiverMist.new()
+	mist.build(terrain)
+	mist.follow = leader.camera
+	add_child(mist)
+	var butterflies := Butterflies.new()
+	butterflies.build(terrain)
+	butterflies.follow = leader.camera
+	add_child(butterflies)
+	var motes := Motes.new()
+	motes.build(terrain)
+	motes.follow = leader.camera
+	add_child(motes)
 
 
 func _come_into_the_region() -> void:
