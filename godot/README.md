@@ -43,3 +43,5 @@ step 2): `python godot/tools/build_heightmap.py` — this also writes a shaded-r
 `sh tools/build_windows.sh` makes `../build/LewisAndClark-windows.zip` in under a minute, and opens and closes the built game in every Region. It needs Godot's export templates of the same version as the editor. It is not signed, so Windows warns whoever opens it first.
 
 The picture has four levels (`scripts/world/picture.gd`). Until the player picks one, the game measures itself at the title and steps down if the card cannot keep up. `--picture-check=DIR` measures and photographs each.
+
+The title and the Opening are shot lists (`data/cutscenes/*.json`, played by `scripts/world/cutscene.gd`). A recorded line plays if it is saved as `audio/vo/<id>.ogg` or `.wav`, with the ids of `docs/script/opening.md` (`op.01` and so on); captions show either way. `--opening-check=DIR` photographs every shot.

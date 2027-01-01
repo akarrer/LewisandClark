@@ -113,6 +113,11 @@ func _ready() -> void:
 			var check = load("res://scripts/debug/picture_check.gd").new()
 			add_child(check)
 			check.begin(self, a.substr(16))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--opening-check="):
+			var watch = load("res://scripts/debug/opening_check.gd").new()
+			add_child(watch)
+			watch.begin.call_deferred(self, a.substr(16))
 	if "--ring-check" in OS.get_cmdline_user_args():
 		var rings = load("res://scripts/debug/ring_check.gd").new()
 		add_child(rings)
@@ -184,7 +189,13 @@ func _stop(pausing := true) -> void:
 	var menu := TitleMenu.new(pausing, _can_save())
 	hud.visible = pausing
 	menu.save_asked.connect(_save)
+	if not pausing:
+		_play("title")
 	menu.resumed.connect(func():
+		if not pausing:
+			_play("opening")
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
 		hud.visible = true
 		if not scenario_prompt.choosing and not morning_report.open and not inventory.open and not map_screen.open:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
@@ -416,7 +427,29 @@ func _place_world_features() -> void:
 # --------------------------------------------------------------------- loop
 
 
+var cutscene: Cutscene    # the title's camp, and the Opening after it
+
+
+func _stage(delta: float) -> bool:
+	## While a cutscene plays the clock stands, and the light is the shot's.
+	if cutscene == null or not cutscene.playing:
+		return false
+	sky.update(cutscene.hour, delta)
+	if has_node("Camp"):
+		(get_node("Camp") as Camp).night = sky.night_amount
+	return true
+
+
+func _play(id: String) -> void:
+	if cutscene == null:
+		cutscene = Cutscene.new()
+		add_child(cutscene)
+	cutscene.play(self, id)
+
+
 func _process(delta: float) -> void:
+	if _stage(delta):
+		return
 	_time += delta
 	_clock += delta * GAME_MINUTES_PER_SECOND * (SCENE_TIME if _in_scene() else 1.0)
 	if _clock >= 1.0:

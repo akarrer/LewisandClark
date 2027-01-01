@@ -27,15 +27,17 @@ func _init(p_pausing := false, p_can_save := true) -> void:
 
 
 func _ready() -> void:
-	get_tree().paused = true
+	get_tree().paused = pausing   # the camp behind the title goes on with its evening
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_saved = SaveGame.read()
 	var shade := ColorRect.new()
-	shade.color = Color(0.05, 0.04, 0.03, 0.72 if pausing else 0.45)
+	shade.color = Color(0.05, 0.04, 0.03, 0.72 if pausing else 0.22)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var middle := CenterContainer.new()
 	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if not pausing:   # to one side, so the fire can be seen
+		middle.anchor_right = 0.64
 	add_child(middle)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 12)
@@ -168,6 +170,7 @@ func _say(text: String, size: int, color: Color) -> void:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", preload("res://assets/fonts/EBGaramond.ttf"))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	_column.add_child(l)

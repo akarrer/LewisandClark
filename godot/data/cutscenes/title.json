@@ -1,0 +1,36 @@
+{
+ "_note": "The title stands over the camp at night (ADR-0008).",
+ "shots": [
+  {
+   "at": 0,
+   "hour": 21.9,
+   "fade_in": 1.5,
+   "from": [
+    "camp",
+    8,
+    10,
+    2.3
+   ],
+   "to": [
+    "camp",
+    5,
+    12,
+    2.1
+   ],
+   "look": [
+    "camp",
+    3.5,
+    -3.0,
+    1.7
+   ],
+   "fov": 44,
+   "alone": true
+  },
+  {
+   "at": 90,
+   "hold": true
+  }
+ ],
+ "route": [],
+ "cues": []
+}

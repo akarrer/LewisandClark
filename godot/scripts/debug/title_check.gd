@@ -23,6 +23,8 @@ func _go() -> void:
 	if round == 1:
 		_shot("1_title")
 		_press("Begin the expedition")
+		await _wait(1.0)
+		main.cutscene.skip()
 		await _wait(2.0)
 		print("title-check: saved on arrival: ", not SaveGame.read().is_empty())
 		for s in main.scenarios:   # a clear morning to walk about in
