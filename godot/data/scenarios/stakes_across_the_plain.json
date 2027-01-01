@@ -1,0 +1,212 @@
+{
+ "id": "stakes_across_the_plain",
+ "title": "Stakes across the plain",
+ "note": "17 to 20 June 1805. Clark walked both sides of the falls and staked a way over the plain from Portage Creek to the islands, about eighteen miles, and went back to straighten it. The men pulled the wagons over it eleven days, in prickly pear and ground that the buffalo had trampled wet and the sun had baked, and slept wherever they fell down.",
+ "errand": {
+  "at": "ravine_top",
+  "label": "Walk out the portage with Clark",
+  "offset": [
+   10,
+   4
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-17",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-jun-1805/",
+  "https://lewis-clark.org/day-by-day/22-jun-1805/",
+  "https://lewis-clark.org/day-by-day/24-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "way",
+ "nodes": {
+  "way": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "The short way crosses three gullies. The long way's flat, and it's a day longer each time."
+    },
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Each time, sir?"
+    },
+    {
+     "speaker": "Clark",
+     "text": "We've to do it four times."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stake the long, level way",
+     "effects": [
+      {
+       "flag": "level_way"
+      },
+      {
+       "fatigue": [
+        "pryor",
+        8
+       ]
+      }
+     ],
+     "next": "pull"
+    },
+    {
+     "label": "Stake the short way, and dig out the gullies",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        18
+       ]
+      },
+      {
+       "fatigue": [
+        "gass",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "good_wheels"
+        },
+        "add": 0.2,
+        "why": "the wheels are sound"
+       }
+      ]
+     },
+     "pass": "pull",
+     "fail": "broke"
+    }
+   ]
+  },
+  "broke": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "That's the axle, sir. And the other axle."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cut willow, and mend them",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        8
+       ]
+      },
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "pull"
+    }
+   ]
+  },
+  "pull": {
+   "lines": [
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "It comes straight through the moccasin, Captain. I've soled these twice, and it comes through that."
+    },
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "There's a wind getting up behind us. I don't suppose she'd take a sail?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put a sail on the wagon",
+     "effects": [
+      {
+       "hearten": 8
+      },
+      {
+       "flag": "sail_on_land"
+      }
+     ],
+     "next": "sail"
+    },
+    {
+     "label": "Double soles for every man, and rest at noon",
+     "note": "It takes hides.",
+     "effects": [
+      {
+       "hides": -4
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "slow"
+    },
+    {
+     "label": "Push on till dark",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "gass",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        14
+       ]
+      },
+      {
+       "hearten": -4
+      }
+     ],
+     "next": "slow"
+    }
+   ]
+  },
+  "sail": {
+   "effects": [
+    {
+     "journal": "The men hoisted a sail in the largest canoe as it stood on its wheels, which helped them much. This is sailing on dry land in every sense of the word."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Captain! Captain! I have sailed on many things. Never on Louisiana!"
+    }
+   ],
+   "end": true
+  },
+  "slow": {
+   "effects": [
+    {
+     "journal": "At every halt the poor fellows tumble down, and are so much fatigued that many of them are asleep in an instant. No man complains."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "They're asleep where they stopped, sir. Standing, some of them."
+    }
+   ],
+   "end": true
+  }
+ }
+}

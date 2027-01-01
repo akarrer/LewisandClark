@@ -1,0 +1,226 @@
+{
+ "id": "riders_on_the_rim",
+ "title": "Riders on the far rim",
+ "note": "Invented. The Corps saw nobody in the month it was at the falls. If the Mandan and Hidatsa have been given cause to think badly of it, word has gone west ahead of the boats, and this is who it has reached: Shoshone come down to the plains for buffalo, as they did each summer, with few guns and good reason to fear people who have many.",
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-20",
+   8
+  ],
+  "requires": {
+   "standing_below": [
+    "mandan_hidatsa",
+    -14
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "seen",
+ "nodes": {
+  "seen": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Across the river, on the edge. Six. They have been there since the sun was up. They count us."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Blackfeet?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "The one we have with us says no. She says, her people sit a horse like that."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put presents on a pole by the water, and everyone go back",
+     "cost": [
+      [
+       "blue_beads",
+       2
+      ],
+      [
+       "looking_glasses",
+       4
+      ],
+      [
+       "vermilion",
+       1
+      ]
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.2,
+        "why": "nobody has been killed"
+       },
+       {
+        "when": {
+         "flag": "sacagawea_well"
+        },
+        "add": 0.1,
+        "why": "Sacagawea stands by the pole where they can see her"
+       }
+      ]
+     },
+     "pass": "took",
+     "fail": "gone"
+    },
+    {
+     "label": "Ask Sacagawea to call across to them",
+     "note": "It is two hundred yards, over a river.",
+     "when": {
+      "flag": "sacagawea_well"
+     },
+     "check": {
+      "base": 0.45,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.2,
+        "why": "nobody has been killed"
+       }
+      ]
+     },
+     "pass": "heard",
+     "fail": "gone"
+    },
+    {
+     "label": "Fire over their heads, and show them what we have",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "shoshone"
+       ]
+      },
+      {
+       "cue": "salute"
+      }
+     ],
+     "next": "fled"
+    },
+    {
+     "label": "Go on with the work. Let them count",
+     "next": "counted"
+    }
+   ]
+  },
+  "took": {
+   "effects": [
+    {
+     "deed": [
+      "gift",
+      "shoshone"
+     ]
+    },
+    {
+     "hearten": 5
+    },
+    {
+     "journal": "Riders were seen on the north side, and took what we left for them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They came down after dark. They left the pole. And this."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "A moccasin."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "One. I think it means they will bring the other when they have thought about it."
+    }
+   ],
+   "end": true
+  },
+  "heard": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      8
+     ]
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "The Indian woman called over the river to some riders, and one answered her with his hand."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "One of them lifted his hand, Captain. Then they went. But slowly."
+    }
+   ],
+   "end": true
+  },
+  "gone": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      -4
+     ]
+    },
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "Riders on the north side would not come near us, nor let us come near."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Gone. They heard something about us before they ever saw us."
+    }
+   ],
+   "end": true
+  },
+  "fled": {
+   "effects": [
+    {
+     "journal": "Fired over the heads of some riders across the river. I believe now that they were Shoshone."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You wanted horses from them, Captain. There they go."
+    }
+   ],
+   "end": true
+  },
+  "counted": {
+   "effects": [
+    {
+     "journal": "Were watched from the far side of the river for most of a day."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They've gone, sir. Thirty-one and a baby, if they were counting."
+    }
+   ],
+   "end": true
+  }
+ }
+}

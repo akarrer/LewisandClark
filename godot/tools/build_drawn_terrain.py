@@ -19,6 +19,23 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
+    # The Great Fall and the canyon below it, from the south bank, where the
+    # portage went. The river runs east, comes over the fall at x = 250, and is
+    # shut in by walls with one long ravine down to the boats. Eighteen miles of
+    # portage are pressed into the plain between the ravine and the upper camp.
+    "great_falls": {
+        "seed": 1306,
+        "river": [(-40, 285), (110, 300), (250, 318), (420, 340), (600, 326), (780, 345), (940, 325), (1080, 300)],
+        "landing": (720.0, 430.0),
+        "south": True,
+        "islands": [(120.0, 2.0, 70.0, 13.0, 0.2)],
+        "upland": 5.0,
+        "rise_at": (420.0, 300.0),
+        "hills": [(820.0, 860.0, 90.0, 60.0, 14.0), (600.0, 940.0, 110.0, 50.0, 11.0)],
+        "far_bank": 3.0,
+        "falls": {"x": 250.0, "drop": 23.0, "floor": 26.0, "wall": 26.0, "ramps": [(745.0, 46.0, 150.0)]},
+        "provenance": "Drawn by hand from the journals of June and July 1805; to be replaced by USGS 3DEP.",
+    },
     # Fort Mandan stood in the cottonwoods on the north bank. The lower Mandan
     # town was three miles up on the other side, on a bench over the river; here
     # it is a walk over the ice. Hills close the north.
@@ -112,15 +129,29 @@ def main() -> int:
         bed = -1.7 + 1.35 * np.clip(off / half, 0.0, 1.0) ** 2
         side = -0.35 + (game + 0.35) * smooth((off - half) / 15.0)
         game = np.where(off < half, np.minimum(game, bed), np.minimum(game, side))
-    water = game < -0.35
+    lie = np.zeros_like(game)
+    if "falls" in lay:
+        # Above the fall the river runs on top of the plain; below it, in a canyon
+        # cut down through the plain, with a ravine or two to get down by.
+        f = lay["falls"]
+        shore = bh.signed_shore_distance(game < -0.35, cell)
+        wall = f["wall"] * (1.0 + 0.22 * bumps(rng, 30))
+        for x, half, run in f["ramps"]:
+            near = np.exp(-0.5 * ((gx - x - 0.18 * (gz - 400.0)) / half) ** 2) * (south < 0)
+            wall = wall * (1 - near) + run * near
+        edge = f["x"] + 7.0 * np.sin(gz * 0.055) + 3.0 * np.sin(gz * 0.19)   # the lip, not ruled straight
+        above = smooth((edge - gx) / 5.0 + 0.5)
+        lie = f["drop"] * np.maximum(above, smooth((shore - f["floor"]) / wall))
+        game = game + lie
+    water = game - lie < -0.35
     river = (bh.RIVER_HALF_WIDTH + bh.signed_shore_distance(water, cell)).astype(np.float32)
     for data, ext in ((game, "height"), (river, "river"), (flow, "flow")):
         data.astype("<f4").tofile(bh.OUT / f"{name}.{ext}")
     (bh.OUT / f"{name}.json").write_text(json.dumps({
         "source": lay["provenance"], "drawn": True, "grid": bh.GRID, "row0": "north", "game_size_m": bh.GAME_SIZE,
         "vertical_scale": bh.VERTICAL_SCALE, "floodplain_y": bh.FLOODPLAIN_Y,
-        "river_half_width_m": bh.RIVER_HALF_WIDTH, "river_1804": lay["river"]}, indent=1), encoding="utf-8")
-    shade = bh.hillshade(game.astype(np.float64) * 2.0, cell)
+        "river_half_width_m": bh.RIVER_HALF_WIDTH, "river_1804": lay["river"], **({"falls": {k: lay["falls"][k] for k in ("x", "drop")}} if "falls" in lay else {})}, indent=1), encoding="utf-8")
+    shade = bh.hillshade(game.astype(np.float64) * (1.2 if "falls" in lay else 2.0), cell)
     rgb = np.repeat((0.3 + 0.6 * shade)[..., None], 3, axis=-1) * np.array([0.95, 0.92, 0.70])
     rgb[water] = [0.25, 0.35, 0.45]
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).resize((1024, 1024)).save(bh.OUT / f"{name}_preview.png")

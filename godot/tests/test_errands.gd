@@ -134,6 +134,9 @@ func _world(region: String) -> Dictionary:
 	elif region == "bad_river":
 		state.set_date("1804-09-25")
 		corps.man("floyd")["status"] = "dead"
+	elif region == "great_falls":
+		state.set_date("1805-06-20")
+		corps.man("floyd")["status"] = "dead"
 	elif region == "fort_mandan":
 		state.set_date("1804-12-07")
 		corps.man("floyd")["status"] = "dead"

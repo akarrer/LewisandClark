@@ -704,6 +704,7 @@
    "man": "floyd",
    "dies": true,
    "journal": "Sergeant Charles Floyd died, with a great deal of composure. We buried him on the top of a bluff with the honors of war."
-  }
+  },
+    {"date": "1805-04-07", "goes_home": ["warfington", "boley", "dame", "tuttle", "white", "newman", "reed", "rivet", "deschamps", "malboeuf", "primeau", "hebert", "la_jeunesse", "pinaut", "roi", "collin", "la_liberte"], "boats": ["keelboat"], "joins": {"frazer": "floyd"}, "journal": "The barge has gone down the river with Corporal Warfington, the engages and our dispatches. We who go on are the Corps now."}
  ]
 }

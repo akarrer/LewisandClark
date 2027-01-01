@@ -1,0 +1,290 @@
+{
+ "id": "the_cloudburst",
+ "title": "The sky falls",
+ "note": "29 June 1805. Clark had gone to the falls with York, Charbonneau, Sacagawea and the child, and took shelter from the rain under a ledge in a ravine. The water came down it in a wall. He pushed Sacagawea up the bank ahead of him, with the boy in her arms, and it was at his waist before he was out. The compass, a gun and the child's clothes went over the falls. On the plain the men with the wagons, stripped for the heat, were beaten bloody by the hail.",
+ "when": {
+  "region": "great_falls",
+  "date": "1805-06-29",
+  "after_hour": 11
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/27-jun-1805/",
+  "https://lewis-clark.org/day-by-day/29-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ask",
+ "nodes": {
+  "ask": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Sacagawea wants to see the falls, Captain. She's carried her things past them for a week, and never had a look."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Then we'll all go and look. Up along the bottom, by the gully."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Walk up under the falls",
+     "next": "cloud"
+    }
+   ]
+  },
+  "cloud": {
+   "wait": "at:flood_ravine",
+   "hint": "Walk up the river to the gully below the falls",
+   "effects": [
+    {
+     "cue": "storm"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Look at the west, Captain. That's as black as my hat."
+    },
+    {
+     "speaker": "Clark",
+     "text": "There's a ledge in that gully we could all get under."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Under the ledge, out of the wind",
+     "next": "ledge"
+    },
+    {
+     "label": "Stay out on the open plain, and take it",
+     "effects": [
+      {
+       "flag": "stayed_in_the_hail"
+      }
+     ],
+     "next": "hail"
+    },
+    {
+     "label": "Under the ledge, and set York above to watch",
+     "note": "He will get the worst of it.",
+     "effects": [
+      {
+       "flag": "york_watching"
+      }
+     ],
+     "next": "ledge"
+    }
+   ]
+  },
+  "ledge": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Water! Captain, get out of there! It's coming down the gully like a wall!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Push her and the boy up first",
+     "check": {
+      "base": 0.8,
+      "mods": [
+       {
+        "when": {
+         "flag": "york_watching"
+        },
+        "add": 0.15,
+        "why": "York saw it coming"
+       }
+      ]
+     },
+     "pass": "out",
+     "fail": "lost"
+    },
+    {
+     "label": "Save the compass and the gun, then climb",
+     "check": {
+      "base": 0.35,
+      "mods": [
+       {
+        "when": {
+         "flag": "york_watching"
+        },
+        "add": 0.3,
+        "why": "York saw it coming"
+       }
+      ]
+     },
+     "pass": "both",
+     "fail": "nearly"
+    }
+   ]
+  },
+  "out": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "take": [
+      "compass",
+      1
+     ]
+    },
+    {
+     "flag": "compass_lost"
+    },
+    {
+     "journal": "A torrent of water drove rocks, mud and everything before it down the ravine. I pushed the Indian woman up before me with the child in her arms. We lost the large compass, a gun, and the child's clothes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Is the boy breathing?"
+    },
+    {
+     "speaker": "York",
+     "text": "He's breathing. Cold as a fish. She's got him inside her shirt."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Then that's everything. The compass can go to the Gulf of Mexico."
+    }
+   ],
+   "end": true
+  },
+  "lost": {
+   "effects": [
+    {
+     "hearten": 1
+    },
+    {
+     "take": [
+      "compass",
+      1
+     ]
+    },
+    {
+     "flag": "compass_lost"
+    },
+    {
+     "health": [
+      "clark",
+      -14
+     ]
+    },
+    {
+     "health": [
+      "york",
+      -8
+     ]
+    },
+    {
+     "journal": "We were very near being swept over the Great Fall, all of us. The compass is gone, and the gun, and the child's clothes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "I've got you. I've got you both. Captain, give me your hand!"
+    }
+   ],
+   "end": true
+  },
+  "both": {
+   "effects": [
+    {
+     "hearten": -2
+    },
+    {
+     "flag": "compass_saved"
+    },
+    {
+     "journal": "Saved the compass out of the flood. I do not think I ought to have stopped for it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Compass. Gun. And everybody's alive, which I had no right to expect."
+    }
+   ],
+   "end": true
+  },
+  "nearly": {
+   "effects": [
+    {
+     "hearten": -9
+    },
+    {
+     "take": [
+      "compass",
+      1
+     ]
+    },
+    {
+     "flag": "compass_lost"
+    },
+    {
+     "health": [
+      "clark",
+      -20
+     ]
+    },
+    {
+     "journal": "I stopped for the instruments, and lost them, and was very near losing more. The woman climbed out alone with her child. I have not known what to say to her."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "She got herself up, Captain. Her and the boy. Nobody helped her."
+    }
+   ],
+   "end": true
+  },
+  "hail": {
+   "effects": [
+    {
+     "health": [
+      "whitehouse",
+      -15
+     ]
+    },
+    {
+     "health": [
+      "clark",
+      -6
+     ]
+    },
+    {
+     "health": [
+      "york",
+      -6
+     ]
+    },
+    {
+     "hearten": -3
+    },
+    {
+     "flag": "compass_saved"
+    },
+    {
+     "journal": "Hail as large as eggs. The men on the plain, nearly naked, were much bruised and bloodied. We put by a bucket of it to cool the punch."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "It knocked me down, Captain. Three times. I've a lump like a hen's egg, from a lump like a hen's egg."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Roll down your sleeves, next time the sky goes that colour."
+    }
+   ],
+   "end": true
+  }
+ }
+}

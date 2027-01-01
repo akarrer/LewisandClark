@@ -1,0 +1,141 @@
+{
+ "id": "shaved_or_singed",
+ "title": "Shaved or singed",
+ "note": "21 June to 8 July 1805. Twenty-eight elk skins and four of buffalo went on the iron frame. The men shaved the elk, and sewed it with needles that cut, so that each stitch left a hole wider than the thread. There were no pines anywhere for pitch.",
+ "errand": {
+  "at": "boat_stage",
+  "label": "See how the iron boat comes on",
+  "offset": [
+   6,
+   7
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-18",
+   8
+  ],
+  "requires": {
+   "before_date": "1805-07-09"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/21-jun-1805/",
+  "https://lewis-clark.org/day-by-day/3-jul-1805/",
+  "https://lewis-clark.org/day-by-day/8-jul-1805/",
+  "https://lewis-clark.org/day-by-day/9-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "skins",
+ "nodes": {
+  "skins": {
+   "lines": [
+    {
+     "speaker": "Pvt. Frazer",
+     "text": "Shave them, or singe them, Captain? Shaved, they look better."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "It's the seams I'd worry over. There's not a pine in this country. I've looked from every hill."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Shave them clean",
+     "note": "What Lewis chose.",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        6
+       ]
+      }
+     ],
+     "next": "pitch"
+    },
+    {
+     "label": "Singe them short, and leave the stubble",
+     "note": "The stuff for the seams may hold to it.",
+     "effects": [
+      {
+       "flag": "singed_hides"
+      },
+      {
+       "fatigue": [
+        "gass",
+        6
+       ]
+      }
+     ],
+     "next": "pitch"
+    }
+   ]
+  },
+  "pitch": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Charcoal, tallow, and beeswax. It sets hard. I have tried it on a shoe."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Did the shoe float, sir?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "One coat, and get on",
+     "next": "done"
+    },
+    {
+     "label": "Two coats, and dry it over slow fires",
+     "cost": [
+      [
+       "lard",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "seams_twice"
+      },
+      {
+       "fatigue": [
+        "gass",
+        8
+       ]
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Tell Clark to look out trees for canoes, in case",
+     "effects": [
+      {
+       "flag": "trees_found"
+      },
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "done"
+    }
+   ]
+  },
+  "done": {
+   "effects": [
+    {
+     "journal": "Set the men to sewing the skins over the sections of the iron boat. The needles cut them, and I fear the holes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Frazer",
+     "text": "Hold the needle the other way up, they say. I've held it every way there is."
+    }
+   ],
+   "end": true
+  }
+ }
+}

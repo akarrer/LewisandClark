@@ -1,0 +1,155 @@
+{
+ "id": "two_new_canoes",
+ "title": "Thirteen axe handles",
+ "note": "10 to 15 July 1805. With the iron boat buried, Clark took ten men to the nearest trees fit for canoes. One was hollow at the heart and the other split by the wind. They broke thirteen axe handles in a day, and made two boats of them in five.",
+ "errand": {
+  "at": "white_bear",
+  "label": "See what Clark has found for canoes",
+  "offset": [
+   -4,
+   -9
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-07-09",
+   14
+  ],
+  "requires": {
+   "flag": "need_canoes"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/9-jul-1805/",
+  "https://lewis-clark.org/day-by-day/10-jul-1805/",
+  "https://lewis-clark.org/day-by-day/15-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "trees",
+ "nodes": {
+  "trees": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "One's hollow and the other's windshaken. Pick your poison."
+    },
+    {
+     "speaker": "Pvt. Shields",
+     "text": "That's the ninth handle today, Captain. This chokecherry's no more use than a carrot."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cut them short of the rot, and broad",
+     "effects": [
+      {
+       "fatigue": [
+        "shields",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        12
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "flag": "trees_found"
+        },
+        "add": 0.15,
+        "why": "the trees were marked beforehand"
+       }
+      ]
+     },
+     "pass": "boats",
+     "fail": "slow"
+    },
+    {
+     "label": "Every man who can hold an axe",
+     "effects": [
+      {
+       "fatigue": [
+        "shields",
+        8
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        8
+       ]
+      },
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        12
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "check": {
+      "base": 0.9,
+      "mods": []
+     },
+     "pass": "boats",
+     "fail": "slow"
+    }
+   ]
+  },
+  "boats": {
+   "effects": [
+    {
+     "hearten": 6
+    },
+    {
+     "flag": "canoes_cut"
+    },
+    {
+     "journal": "Two canoes finished, three feet wide. We broke thirteen axe handles in one day."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Twenty-five foot, and thirty-three. They'll float. Eight canoes, and nothing left to leave behind."
+    }
+   ],
+   "end": true
+  },
+  "slow": {
+   "effects": [
+    {
+     "hearten": -2
+    },
+    {
+     "flag": "canoes_cut"
+    },
+    {
+     "journal": "The second canoe split, and is mended after a fashion. It will want bailing."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shields",
+     "text": "She's checked down one side. I'll put a cleat on her and we'll not speak of it."
+    }
+   ],
+   "end": true
+  }
+ }
+}

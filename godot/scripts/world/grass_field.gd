@@ -61,6 +61,13 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 		town = terrain.points[str(bare[1]["at"])]
 		pm.set_shader_parameter("town_radius", float(bare[1]["radius"]) * 1.15)
 		pm.set_shader_parameter("town_keep", 0.0)
+	var rest := PackedVector3Array()
+	for i in range(2, mini(bare.size(), 10)):
+		var q: Vector3 = terrain.points[str(bare[i]["at"])]
+		rest.append(Vector3(q.x, q.z, float(bare[i]["radius"])))
+	pm.set_shader_parameter("bare_count", rest.size())
+	rest.resize(8)
+	pm.set_shader_parameter("bare", rest)
 	if bare.size() > 0:
 		pm.set_shader_parameter("camp_clear", float(bare[0]["radius"]))
 	pm.set_shader_parameter("town", Vector2(town.x, town.z))

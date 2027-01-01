@@ -22,9 +22,13 @@ const MAX_STEP := 30.0       # ... up to here, so the far rings stay usable
 var follow: Node3D
 
 
-static func build(terrain: Terrain) -> Water:
+## How high the surface stands above the river below the falls, where there are any.
+var level := 0.0
+
+
+static func build(terrain: Terrain, above_falls := false) -> Water:
 	var w := Water.new()
-	w.name = "Missouri"
+	w.name = "AboveTheFalls" if above_falls else "Missouri"
 	w.mesh = _ring_grid()
 	w.position = Vector3(Terrain.SIZE / 2.0, Terrain.WATER_Y - 0.35, Terrain.SIZE / 2.0)
 	# The grid moves with the camera, so its bounds cannot be derived from the
@@ -36,6 +40,9 @@ static func build(terrain: Terrain) -> Water:
 	mat.set_shader_parameter("flow_tex", GrassField._texture(terrain.flow_data()))  # the current follows the channel
 	mat.set_shader_parameter("map_size", Terrain.SIZE)
 	mat.set_shader_parameter("river_half", terrain.river_half_width())
+	if above_falls:
+		w.level = float(terrain.meta["falls"]["drop"])
+		mat.set_shader_parameter("lip", float(terrain.meta["falls"]["x"]))
 	w.material_override = mat
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return w
@@ -47,7 +54,7 @@ func _process(_delta: float) -> void:
 	# Slide under the camera. The waves are cut from world position, so they stay
 	# where they are on the river; only the vertices that draw them move.
 	var p := follow.global_position
-	global_position = Vector3(p.x, Terrain.WATER_Y - 0.35, p.z)
+	global_position = Vector3(p.x, Terrain.WATER_Y - 0.35 + level, p.z)
 
 
 static func _ring_grid() -> ArrayMesh:

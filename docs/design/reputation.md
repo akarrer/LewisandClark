@@ -20,6 +20,7 @@ Ask after it with `standing_at_least`, `standing_below`, `deed`, `no_deed`, as c
 | Teton below -39 | No council; "The river is closed": pay, slip by at night, or fight |
 | A Skirmish with the Teton | The rest of their days at Bad River do not happen |
 | Mandan and Hidatsa below -39 | Nobody comes over the ice: no hunt together, no New Year's dance, no Black Cat, and a hungrier winter |
+| Mandan and Hidatsa below -14 | Shoshone riders watch the portage from across the river; what is done then is the first thing the Shoshone know of us |
 | Corn taken by threat at the forge | The Mandan bring it, and do not look at us |
 
 ## Writing a hostile choice

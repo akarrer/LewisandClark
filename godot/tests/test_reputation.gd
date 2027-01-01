@@ -172,6 +172,25 @@ func test_the_winter_can_be_lived_through():
 	t.check(corps.mean_morale() > 35.0, "in some heart: %d" % corps.mean_morale())
 
 
+func test_the_corps_that_goes_on_can_cross_the_falls():
+	# The return party gone with the keelboat, the plains, and a month of portage.
+	var s := _state()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Leg.live_to(s, corps, stores, ExpeditionState.day_of("1805-06-16"))
+	t.check(not corps.boats.has("keelboat"), "the keelboat has gone home")
+	t.eq(corps.man("warfington")["status"], "home", "and Warfington in her")
+	t.eq(corps.man("frazer")["mess"], "floyd", "Frazer has come over to the Corps")
+	print("  falls: %d on the roll, %d days of food" % [corps.on_the_roll(), stores.days_of_provisions(corps.eating())])
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1805-07-15"), true)
+	print("  leaving: %d days of food, %d fit of %d, morale %d" % [stores.days_of_provisions(corps.eating()), corps.fit_count(), corps.eating(), corps.mean_morale()])
+	t.check(stores.days_of_provisions(corps.eating()) > 5, "fed on the buffalo plains")
+	t.check(corps.fit_count() >= 20, "%d fit" % corps.fit_count())
+	var again := Corps.load_corps()
+	again.load_state(corps.save_state())
+	t.eq(again.on_the_roll(), corps.on_the_roll(), "and the roll is carried on")
+
+
 func test_a_region_turns_with_the_year():
 	var r := Region.load_region("fort_mandan")
 	r.turn("1804-12-25")

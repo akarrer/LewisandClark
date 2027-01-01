@@ -14,7 +14,7 @@ var _hulls: Array[Node3D] = []
 var _fast := false
 
 
-static func fleet(terrain: Terrain) -> Boats:
+static func fleet(terrain: Terrain, canoes := false) -> Boats:
 	var b := Boats.new()
 	b.name = "Fleet"
 	b._fast = terrain.frozen()
@@ -24,6 +24,8 @@ static func fleet(terrain: Terrain) -> Boats:
 	# Where each one lies is a named place in the Region file, so the scatters
 	# can be told to leave that water clear (see region.gd).
 	var hulls := [keelboat(), pirogue(Color(0.58, 0.16, 0.11)), pirogue(Color(0.86, 0.83, 0.75))]
+	if canoes:   # past Fort Mandan: the white pirogue, and dugouts
+		hulls = [pirogue(Color(0.86, 0.83, 0.75)), dugout(), dugout()]
 	for i in hulls.size():
 		var p: Vector3 = terrain.points["mooring_%d" % i]
 		var hull: Node3D = hulls[i]
@@ -115,6 +117,20 @@ static func pirogue(paint: Color) -> Node3D:
 		oar.rotation_degrees.y = side * 62.0
 		oar.rotation_degrees.z = -6.0
 		boat.add_child(oar)
+	return boat
+
+
+static func dugout() -> Node3D:
+	## A canoe burned and cut out of one cottonwood.
+	var boat := Node3D.new()
+	boat.name = "Canoe"
+	boat.add_child(hull_mesh(8.8, 1.05, 0.55, WOOD.darkened(0.25), WOOD.darkened(0.45), WOOD))
+	for i in 3:
+		boat.add_child(Props.box(Vector3(0.9, 0.34, 0.66), CANVAS.darkened(0.15 + 0.1 * i), Vector3(-2.2 + i * 1.7, 0.36, 0)))
+	for side in [-1.0, 1.0]:
+		var paddle := Props.box(Vector3(1.7, 0.04, 0.05), WOOD.lightened(0.15), Vector3(1.9 * side, 0.5, 0.2 * side))
+		paddle.rotation_degrees.y = 9.0 * side
+		boat.add_child(paddle)
 	return boat
 
 

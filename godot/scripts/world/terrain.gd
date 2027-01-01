@@ -100,6 +100,9 @@ func build() -> void:
 
 	if not frozen():
 		add_child(_build_water())
+		if meta.has("falls"):
+			add_child(Water.build(self, true))
+			add_child(Falls.build(self))
 
 
 # ------------------------------------------------------------------ sampling
@@ -404,6 +407,9 @@ func _color_at(x: float, z: float, h: float, n: Vector3) -> Color:
 	# faces kept the grass colour with hardly a blade on them, a bald olive slab.
 	if slope > 0.17:
 		var loess := Color(0.66, 0.52, 0.34, 0.0)
+		if meta.has("falls"):
+			# Canyon walls of brown sandstone, laid down in courses.
+			loess = Color(0.50, 0.39, 0.29, 0.0).lerp(Color(0.33, 0.25, 0.20, 0.0), 0.5 + 0.5 * sin(h * 1.9 + 1.5 * t))
 		c = c.lerp(loess, clampf((slope - 0.17) / 0.13, 0.0, 1.0))
 	return c
 

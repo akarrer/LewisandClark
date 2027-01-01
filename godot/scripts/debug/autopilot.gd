@@ -58,6 +58,12 @@ func begin(p_main) -> void:
 		_log.append("in quarters until %s, %.0f days of food, %d fit" % [main._date_key(), main.stores.days_of_provisions(44), main.state.fit])
 		_steps = [["wait", 2.5], ["shot", "after_the_weeks"], ["report"]]
 		return
+	if "--points" in OS.get_cmdline_user_args():
+		for k in main.terrain.points:
+			print("POINT %s %.0f,%.0f" % [k, main.terrain.points[k].x, main.terrain.points[k].z])
+		for a in main.find_child("Wildlife", true, false)._animals:
+			if a.get("bold", false):
+				print("BEAR %.0f,%.0f" % [a["pos"].x, a["pos"].z])
 	if "--places" in OS.get_cmdline_user_args():
 		# Each named place of the Region in turn, from a little way off.
 		main.hud.visible = false
@@ -70,7 +76,7 @@ func begin(p_main) -> void:
 			if a.begins_with("--only="):
 				only = a.substr(7)
 			if a.begins_with("--look="):
-				# --look=x,z,tx,tz,arm;...: stand here and look there.
+				# --look=x,z,tx,tz,hour;...: stand here and look there.
 				for one in a.substr(7).split(";"):
 					var v: PackedFloat64Array = one.split_floats(",")
 					_steps.append_array([["view", "look", v[0], v[1], rad_to_deg(atan2(-(v[2] - v[0]), -(v[3] - v[1]))), -6.0, v[4], 0.0], ["wait", 1.5], ["shot", "look_%d" % _steps.size()]])

@@ -1,0 +1,145 @@
+{
+ "id": "her_illness",
+ "title": "Very sick",
+ "note": "16 June 1805. Sacagawea had been ill for a week, and Clark's bleeding and salts had not helped. Lewis came down from the falls that afternoon and found her pulse scarcely to be felt. He gave bark and laudanum, and had water fetched from a sulphur spring across the river. By the 18th she was walking. The journals do not say who sat with her, and do not record a word she said.",
+ "when": {
+  "region": "great_falls",
+  "date": "1805-06-16",
+  "after_hour": 9
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-jun-1805/",
+  "https://lewis-clark.org/day-by-day/16-jun-1805/",
+  "https://lewis-clark.org/day-by-day/18-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "tent",
+ "nodes": {
+  "tent": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "She's no better. I've bled her and given her salts, and this morning she wouldn't have any more of it from me."
+    },
+    {
+     "speaker": "Charbonneau",
+     "text": "We go home, Captain. I take her home."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "She has a child four months old. And she is the only one of us who can ask the Shoshone for a horse."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bark and laudanum, and water from the sulphur spring",
+     "note": "What Lewis did.",
+     "cost": [
+      [
+       "peruvian_bark",
+       1
+      ],
+      [
+       "laudanum",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "sulphur_water"
+      }
+     ],
+     "next": "water"
+    },
+    {
+     "label": "No more physic. Water, shade and quiet",
+     "effects": [
+      {
+       "flag": "no_more_physic"
+      }
+     ],
+     "next": "quiet"
+    },
+    {
+     "label": "Bleed her once more",
+     "note": "It is what the books say.",
+     "effects": [
+      {
+       "flag": "bled_her"
+      }
+     ],
+     "next": "worse"
+    }
+   ]
+  },
+  "water": {
+   "effects": [
+    {
+     "hearten": 5
+    },
+    {
+     "flag": "sacagawea_well"
+    },
+    {
+     "journal": "Found the Indian woman extremely ill. Gave her two doses of bark and opium, and the mineral water, which I had brought from the other side of the river. Her pulse was fuller by evening."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Kept it down, Captain. First thing in two days. I'll sit with the boy."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Her pulse has come back. I can count it."
+    }
+   ],
+   "end": true
+  },
+  "quiet": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "flag": "sacagawea_well"
+    },
+    {
+     "journal": "The Indian woman is very ill. We have left off dosing her, and she rests."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "She's sleeping, Captain. Real sleep, I think. I've got the boy."
+    }
+   ],
+   "end": true
+  },
+  "worse": {
+   "effects": [
+    {
+     "hearten": -5
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "No more! You will leave her nothing to be ill with."
+    }
+   ],
+   "choices": [
+    {
+     "label": "He is right. Try the sulphur water",
+     "cost": [
+      [
+       "peruvian_bark",
+       1
+      ]
+     ],
+     "next": "water"
+    }
+   ]
+  }
+ }
+}

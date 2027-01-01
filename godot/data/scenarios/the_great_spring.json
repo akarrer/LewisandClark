@@ -1,0 +1,128 @@
+{
+ "id": "the_great_spring",
+ "title": "The great spring",
+ "note": "18 and 29 June 1805. Clark came on it first, and Lewis went with Drouillard to see it: a spring that boils up out of the rocks by the river so strong that the water keeps its own blue for half a mile below. Lewis thought it the largest in America.",
+ "errand": {
+  "at": "great_spring",
+  "label": "Look at the spring",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-18",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-jun-1805/",
+  "https://lewis-clark.org/day-by-day/27-jun-1805/",
+  "https://lewis-clark.org/day-by-day/29-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "blue",
+ "nodes": {
+  "blue": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "It is as blue as the sky. Look at it, next to the Missouri. It won't mix."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Cold. My teeth hurt. I like it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Measure it, and write it down",
+     "effects": [
+      {
+       "discovery": [
+        "great_spring",
+        "Found: a spring boiling up from the rocks above the falls, the largest any of us has seen, and so clear that a pin could be seen at the bottom."
+       ]
+      }
+     ],
+     "next": "wrote"
+    },
+    {
+     "label": "Send back for the kettles, and fill everything",
+     "note": "The men have been drinking mud.",
+     "effects": [
+      {
+       "hearten": 5
+      },
+      {
+       "fatigue": [
+        "lewis",
+        3
+       ]
+      }
+     ],
+     "next": "drank"
+    },
+    {
+     "label": "Bring Sacagawea up to see it",
+     "when": {
+      "flag": "sacagawea_well"
+     },
+     "effects": [
+      {
+       "hearten": 4
+      },
+      {
+       "flag": "showed_her_the_spring"
+      }
+     ],
+     "next": "she"
+    }
+   ]
+  },
+  "wrote": {
+   "effects": [
+    {
+     "journal": "I think this fountain the largest I ever beheld, and the handsome cascade which it affords over some steep irregular rocks adds not a little to its beauty."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You have put a number on it. Is it happier?"
+    }
+   ],
+   "end": true
+  },
+  "drank": {
+   "effects": [
+    {
+     "journal": "Filled every vessel we have at the great spring."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "Captain, you can see through it. I'd forgot you were meant to."
+    }
+   ],
+   "end": true
+  },
+  "she": {
+   "effects": [
+    {
+     "journal": "The Indian woman walked out as far as the spring, and is quite recovered."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "She says it is good water. She says a good deal more, but I was not listening."
+    }
+   ],
+   "end": true
+  }
+ }
+}

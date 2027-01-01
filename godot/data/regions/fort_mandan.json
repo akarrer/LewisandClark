@@ -7,7 +7,10 @@
   "arrive": "1804-12-07",
   "arrival": "The huts are roofed and the men are in them. The river closed in the night, and this morning a man walked over it. The Mandan say the herds are coming in off the prairie for the timber.",
   "leg": {
-    "note": "The Great Falls are not built yet: the boats push off and the story stops there. Give this a 'to', 'arrive' and 'days' when they are.",
+    "to": "great_falls",
+    "arrive": "1805-06-16",
+    "days": 70,
+    "note": "Ten weeks: the Yellowstone, the White Cliffs, and nine days at the Marias deciding which river was the Missouri.",
     "says": "Up the Missouri, April 1805. Two pirogues and six canoes, and thirty-two people, into country none of them has seen."
   },
   "points": [

@@ -22,3 +22,7 @@ Done: the suite passes, and a `--brisk` run with `--region=<id>` has been looked
 - `"seasons": [{"from": "1805-03-29", ...}]` replaces the Region's own fields from that date. `--date=1805-04-01` opens a Region then.
 - `"fort": {"at"}` and `"earth_lodges": {"at", "rings"}` build `scripts/world/buildings.gd`. Put each in `"clear": [{"at", "radius"}]` or trees grow through it.
 - `--places --only=fort,camp` and `--look=x,z,tx,tz,arm;...` photograph a few spots instead of every one.
+- Falls: `"falls"` in a drawn layout cuts a canyon and a ledge; `Terrain` then builds the upper river, the fall and the mist by itself. Water is at two heights, so ask `height_at`, not `WATER_Y`, above the lip.
+- `"portage"` builds wagons, the iron boat, the spring and the great lodge. `"fleet": {"canoes": true}` moors canoes in place of the keelboat.
+- `"herds": [{"kind": "bear", "at": "place", ...}]` keeps animals about a named place.
+- `--points` lists where every place and bear stands; the last number in `--look` is the hour.

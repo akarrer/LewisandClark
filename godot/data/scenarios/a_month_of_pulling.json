@@ -1,0 +1,109 @@
+{
+ "id": "a_month_of_pulling",
+ "title": "The wagons go over",
+ "note": "The portage took from 21 June to 2 July 1805, and the boats another twelve days. This passes some of it: each day is lived, eaten and hunted behind the curtain, up to the next thing that happened.",
+ "errand": {
+  "at": "camp",
+  "label": "Let the portage go on",
+  "offset": [
+   8,
+   2
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "after_hour": 6,
+  "requires": {
+   "before_date": "1805-07-15"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/24-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Same again tomorrow, Captain. Pull till you fall down."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until the sky changes",
+     "when": {
+      "before_date": "1805-06-29"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-06-29"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until Independence Day",
+     "when": {
+      "from_date": "1805-06-29",
+      "before_date": "1805-07-04"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-07-04"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the iron boat is ready",
+     "when": {
+      "from_date": "1805-07-04",
+      "before_date": "1805-07-09"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-07-09"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until everything is over the portage",
+     "when": {
+      "from_date": "1805-07-09"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-07-15"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Not yet",
+     "next": "stay"
+    }
+   ]
+  },
+  "on": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  },
+  "stay": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  }
+ }
+}

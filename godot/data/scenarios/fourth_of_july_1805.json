@@ -1,0 +1,167 @@
+{
+ "id": "fourth_of_july_1805",
+ "title": "The last of the whiskey",
+ "note": "4 July 1805. The second Independence Day of the journey. Bacon, beans, suet dumplings and buffalo, and the last of the spirits but a little kept for the sick. Cruzatte played until about ten, when rain sent them in.",
+ "when": {
+  "region": "great_falls",
+  "date": "1805-07-04",
+  "after_hour": 15
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/4-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "keg",
+ "nodes": {
+  "keg": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "That's the keg, Captain. You can hear the bottom of it."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "A sad sound. I know a tune for it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "All of it. There is none between here and the ocean",
+     "cost": [
+      [
+       "whiskey",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "take": [
+        "whiskey",
+        500
+       ]
+      },
+      {
+       "hearten": 10
+      },
+      {
+       "flag": "whiskey_gone"
+      }
+     ],
+     "next": "dance"
+    },
+    {
+     "label": "A dram a man, and keep some by for the sick",
+     "cost": [
+      [
+       "whiskey",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 7
+      }
+     ],
+     "next": "dance"
+    },
+    {
+     "label": "Keep it. The mountains are still to come",
+     "effects": [
+      {
+       "hearten": -5
+      },
+      {
+       "flag": "kept_the_whiskey"
+      }
+     ],
+     "next": "dry"
+    }
+   ]
+  },
+  "dance": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Bacon, beans, dumplings and a buffalo. I've had worse Fourths in Philadelphia."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "We will have no cause to covet the sumptuous feasts of our countrymen. Write that down, somebody. I have gravy on my hands."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dance until it rains",
+     "effects": [
+      {
+       "hearten": 4
+      },
+      {
+       "fatigue": [
+        "lewis",
+        5
+       ]
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "Climb up, and look at the mountains",
+     "note": "There is snow on them. In July.",
+     "effects": [
+      {
+       "flag": "saw_the_mountains"
+      }
+     ],
+     "next": "snow"
+    }
+   ]
+  },
+  "dry": {
+   "effects": [
+    {
+     "journal": "The Fourth of July, without a dram. The men were civil about it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Then I play the sad one."
+    }
+   ],
+   "end": true
+  },
+  "night": {
+   "effects": [
+    {
+     "journal": "Gave the men a drink of spirits, it being the last of our stock, and they danced until nine or ten at night with festive jokes and songs."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Ten o'clock, and it's raining in the fiddle."
+    }
+   ],
+   "end": true
+  },
+  "snow": {
+   "effects": [
+    {
+     "journal": "The mountains to the west are white with snow. I had thought we should be at the ocean and turned for home by winter. I no longer think so."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "That's where the river comes from. Over that."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Yes. I had been trying not to look."
+    }
+   ],
+   "end": true
+  }
+ }
+}

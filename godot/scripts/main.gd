@@ -101,9 +101,9 @@ func _ready() -> void:
 	add_child(dust)
 	if snow <= 0.0:
 		_add_summer()
-	var river_surface := terrain.get_node_or_null("Missouri")
-	if river_surface is Water:
-		(river_surface as Water).follow = leader.camera
+	for river_surface in terrain.get_children():
+		if river_surface is Water:
+			(river_surface as Water).follow = leader.camera
 
 	# `--seed=N` makes a run repeatable: the same Moments and the same rolls.
 	var moment_rng := RandomNumberGenerator.new()
@@ -164,7 +164,7 @@ func _come_into_the_region() -> void:
 		_stayed = bool(Leg.carried.get("stayed", false))
 		Leg.carried = {}
 	elif terrain.region.data.has("arrive"):
-		Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(Region.asked_date() if Region.asked_date() != "" else str(terrain.region.data["arrive"])))
+		Leg.live_to(state, the_corps, stores, ExpeditionState.day_of(Region.asked_date() if Region.asked_date() != "" else str(terrain.region.data["arrive"])))
 	# `--standing=oto_missouria:-40` opens with a Nation already thinking so, to
 	# see what becomes of a council when the Corps has behaved badly.
 	for a in OS.get_cmdline_user_args():
@@ -228,11 +228,13 @@ func _place_world_features() -> void:
 		add_child(bluff)
 
 	if region.has_feature("fleet"):
-		add_child(Boats.fleet(terrain))
+		add_child(Boats.fleet(terrain, bool(region.feature("fleet").get("canoes", false))))
 	if region.has_feature("fort"):
 		add_child(Buildings.fort(terrain, region.feature("fort")))
 	if region.has_feature("earth_lodges"):
 		add_child(Buildings.town(terrain, region.feature("earth_lodges")))
+	if region.has_feature("portage"):
+		add_child(Portage.build(terrain, region.feature("portage")))
 	if region.has_feature("camp"):
 		add_child(Camp.pitch(terrain))
 
@@ -623,6 +625,9 @@ func _run_scenario() -> void:
 				_start_scenario(s)
 				break
 		return
+	if "storm" in scenario.cues:
+		sky.start_storm(70.0)
+		scenario.cues.erase("storm")
 	if not scenario.cues.is_empty():
 		if stage != null:
 			stage.play_cues(scenario.cues)
@@ -783,7 +788,7 @@ func _pass_the_winter(to: String) -> void:
 	## Region again, as it is by then.
 	_leaving = true
 	var days := ExpeditionState.day_of(to) - state.day_number()
-	hud.curtain("%d days at the fort." % days)
+	hud.curtain("%d days %s." % [days, str(terrain.region.data.get("stay", "at the fort"))])
 	await get_tree().create_timer(2.0).timeout
 	state.journal_added.disconnect(hud.toast)
 	Leg.live_until(state, the_corps, stores, ExpeditionState.day_of(to), true)

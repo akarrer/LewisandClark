@@ -313,8 +313,9 @@ func _boats(work: Dictionary, travel: bool, lines: Array[String]) -> void:
 			boats[b] = maxf(0.0, float(boats[b]) - float(rules["hull_wear_per_day"]))
 		if rng.randf() < float(rules["snag_chance"]):
 			var dmg: Array = rules["snag_damage"]
-			boats["keelboat"] = maxf(0.0, float(boats["keelboat"]) - rng.randf_range(float(dmg[0]), float(dmg[1])))
-			yesterday["snag"] = "keelboat"
+			var struck := "keelboat" if boats.has("keelboat") else str(boats.keys()[0])
+			boats[struck] = maxf(0.0, float(boats[struck]) - rng.randf_range(float(dmg[0]), float(dmg[1])))
+			yesterday["snag"] = struck
 			lines.append("The boat ran on a snag and was near turning over; she is making water.")
 	var mend := 0.0
 	for m in present():
@@ -480,6 +481,9 @@ func _history(date: String, lines: Array[String]) -> void:
 	for h in history:
 		if str(h["date"]) != date:
 			continue
+		if h.has("goes_home"):
+			_part(h, lines)
+			continue
 		var m := man(str(h["man"]))
 		if m.is_empty() or m["status"] == "dead":
 			continue
@@ -489,6 +493,19 @@ func _history(date: String, lines: Array[String]) -> void:
 			lines.append(str(h.get("journal", "")))
 		if bool(h.get("dies", false)):
 			_dies(m, lines, str(h.get("journal", "")))
+
+
+func _part(h: Dictionary, lines: Array[String]) -> void:
+	## The boat that goes home, and who goes in it (7 April 1805).
+	for id in h["goes_home"]:
+		var m := man(str(id))
+		if not m.is_empty() and m["status"] != "dead":
+			m["status"] = "home"
+	for id in h.get("joins", {}):
+		man(str(id))["mess"] = str(h["joins"][id])
+	for b in h.get("boats", []):
+		boats.erase(str(b))
+	lines.append(str(h.get("journal", "")))
 
 
 func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool) -> void:
@@ -542,6 +559,8 @@ func morning_report(stores: Stores) -> Dictionary:
 		for m in mess_men(ids):
 			if m["status"] == "present":
 				count += 1
+		if count == 0:
+			continue   # gone home
 		if lines.is_empty():
 			lines.append("All fit for duty.")
 		else:
@@ -613,7 +632,7 @@ func save_state() -> Dictionary:
 	for m in men:
 		roll[m["id"]] = {"status": m["status"], "health": m["health"], "fatigue": m["fatigue"], "footwear": m["footwear"],
 				"clothes": m["clothes"], "morale": m["morale"], "conditions": m["conditions"].duplicate(true),
-				"overdue": m.get("overdue", false)}
+				"overdue": m.get("overdue", false), "mess": m["mess"]}
 	var leaders := {}
 	for ms in messes:
 		leaders[ms["id"]] = ms["leader"]

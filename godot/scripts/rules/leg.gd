@@ -64,5 +64,13 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 	state.region_day_one = state.day_number()
 
 
+static func live_to(state: ExpeditionState, corps: Corps, stores: Stores, day: int) -> void:
+	## Everything up to ``day`` as history had it, for a Region opened by itself:
+	## on the river, then the winter at Fort Mandan, then on the river again.
+	for stretch in [["1804-11-03", false], ["1805-04-07", true]]:
+		live_until(state, corps, stores, mini(day, ExpeditionState.day_of(str(stretch[0]))), bool(stretch[1]))
+	live_until(state, corps, stores, day)
+
+
 static func carry(region_id: String, state: ExpeditionState, corps: Corps, stores: Stores) -> void:
 	carried = {"region": region_id, "date": state.date_key(), "state": state.save_state(), "corps": corps.save_state(), "stores": stores.save_state()}

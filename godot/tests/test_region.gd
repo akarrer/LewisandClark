@@ -142,3 +142,15 @@ func test_wildlife_keeps_to_named_places():
 				t.check(terrain.points.has(str(w[pair[0]][pair[1]])),
 						"%s: %s keep to unnamed place %s" % [id, pair[0], w[pair[0]][pair[1]]])
 		terrain.free()
+
+
+func test_every_place_was_found_on_its_ground():
+	# A rule that finds nowhere leaves its point in the corner of the map.
+	for f in DirAccess.get_files_at(Region.DIR):
+		if f.ends_with(".json"):
+			var terrain := Terrain.new(Region.load_region(f.get_basename()))
+			terrain.define_points()
+			for k in terrain.points:
+				var p: Vector3 = terrain.points[k]
+				t.check(p.x > 1.0 or p.z > 1.0, "%s: no ground was found for %s" % [f, k])
+			terrain.free()
