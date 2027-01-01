@@ -3,6 +3,7 @@
  "title": "Horns in the drift",
  "note": "8 December 1804, and after. In deep snow the buffalo stood with their backs to the wind, crusted white, and could be come near. Several men were frosted in the feet, and York in the toes.",
  "errand": {
+  "things": ["snowed_herd"],
   "at": "buffalo_ground",
   "label": "Look at the shapes in the snow",
   "offset": [

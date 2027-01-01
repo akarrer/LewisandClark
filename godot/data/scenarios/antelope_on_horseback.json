@@ -3,6 +3,7 @@
  "title": "Forty riders and no antelope",
  "note": "14 August 1805. Lewis watched forty or fifty men hunt pronghorn on horseback, driving a herd from rider to rider for two hours until the horses were in a foam. They killed none. They had bows; the antelope had the whole valley. Drouillard's rifle, in the same weeks, brought in meat for both camps.",
  "errand": {
+  "things": ["chase"],
   "at": "antelope_ground",
   "label": "Watch the hunt",
   "offset": [

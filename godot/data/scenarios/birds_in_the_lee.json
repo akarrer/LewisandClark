@@ -3,6 +3,7 @@
  "title": "Birds in the lee",
  "note": "25 August 1804: the captains saw great numbers of birds on the sheltered side of the mound, and worked out that they were after insects driven there by the wind.",
  "errand": {
+  "things": ["swallows"],
   "at": "lee_side",
   "label": "Watch the birds",
   "offset": [

@@ -3,6 +3,7 @@
  "title": "Somebody's horses",
  "note": "Invented: nothing of the kind is in the journals. It puts the Corps' want of horses against a neighbour's property.",
  "errand": {
+  "beasts": {"horses": 4},
   "at": "horse_ground",
   "label": "Look at the horses",
   "offset": [

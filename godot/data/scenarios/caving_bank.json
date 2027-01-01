@@ -3,11 +3,12 @@
  "title": "The bank goes in",
  "note": "21 September 1804, at the Big Bend. At half past one in the morning the sandbar the Corps was asleep on began to slide into the river. The sergeant of the guard gave the alarm, Clark got everyone aboard by moonlight, and the bank went in where the boats had been.",
  "errand": {
+  "things": ["crack"],
   "at": "landing_edge",
   "label": "Look at the crack in the bank",
   "offset": [
-   -9,
-   7
+   18,
+   4
   ]
  },
  "when": {

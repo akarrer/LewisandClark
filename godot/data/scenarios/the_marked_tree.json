@@ -3,6 +3,7 @@
  "title": "By land",
  "note": "3 December 1805. Clark cut his name on a large pine: Captain William Clark, December 3rd 1805, by land, U. States in 1804 and 1805. Most of the men had cut theirs in trees along that shore. The tree has never been found. It is moved here from the camp before this one.",
  "errand": {
+  "things": ["blaze"],
   "at": "marked_tree",
   "label": "Cut a name in the bark",
   "offset": [

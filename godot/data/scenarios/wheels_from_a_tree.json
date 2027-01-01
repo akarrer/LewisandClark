@@ -30,7 +30,7 @@
    "lines": [
     {
      "speaker": "Sgt. Gass",
-     "text": "That's the only stick in this country would make a wheel, Captain. I've walked round it twice. If I spoil it there's no other."
+     "text": "That's the only stick in this country would make a wheel, Captain. I've walked the length of it twice. If I spoil it there's no other."
     }
    ],
    "choices": [
@@ -147,7 +147,7 @@
    "lines": [
     {
      "speaker": "Sgt. Gass",
-     "text": "It'll keep, sir. It's waited a hundred years."
+     "text": "It'll keep, sir. It's down now, and going nowhere."
     }
    ],
    "end": true

@@ -31,11 +31,10 @@ static func build(terrain: Terrain, spec: Dictionary) -> Node3D:
 		var s := Node3D.new()
 		s.add_child(Props.cylinder(0.36, 0.7, BARK, Vector3(2.6, 0.3, -1.2), 0.31))
 		s.add_child(Props.cylinder(0.30, 0.02, ROUND, Vector3(2.6, 0.66, -1.2)))
-		for i in 3:   # rounds sawn off it, leaning
-			var wheel := _wheel(0.33)
-			wheel.position = Vector3(1.0 - i * 0.16, 0.32, -2.4 - i * 0.1)
-			wheel.rotation = Vector3(0.0, PI / 2.0 + 0.1 * i, 0.22)
-			s.add_child(wheel)
+		# And the tree off it, down and trimmed, nothing sawn from it yet.
+		var trunk := Props.cylinder(0.31, 6.4, BARK, Vector3(-1.1, 0.30, -1.5), 0.22)
+		trunk.rotation = Vector3(0.0, 0.10, PI / 2.0)
+		s.add_child(trunk)
 		_stand(terrain, s, str(spec["stump"]), 0.0)
 		n.add_child(s)
 	if spec.has("spring"):
