@@ -216,7 +216,9 @@ static func _build(t: Dictionary) -> ArrayMesh:
 				# Thick hair, in soft locks, springing out over the ears.
 				var lock := sin(a * 9.0 + y * 42.0) + 0.4 * sin(a * 17.0 + y * 30.0)
 				var side := 0.8 * _bump(p.z + 0.030, y - 0.166, 0.050, 0.014) + 0.7 * _bump(p.z + 0.085, y - 0.050, 0.030, 0.030)
-				p += n * hair * float(t["hair"]) * (0.0085 + 0.0070 * side + 0.0026 * lock * (1.0 - smoothstep(0.205, 0.240, y)))
+				# Drawn in to the nape, not cut off round it like a bowl.
+				var nape := lerpf(0.25, 1.0, smoothstep(0.0, 0.065, y - line)) if c < 0.0 else 1.0
+				p += n * hair * nape * float(t["hair"]) * (0.0085 + 0.0070 * side + 0.0026 * lock * (1.0 - smoothstep(0.205, 0.240, y)))
 			verts.append(p)
 			codes.append(Color(hair, 0.0, 0.0))
 			uvs.append(Vector2.ZERO)

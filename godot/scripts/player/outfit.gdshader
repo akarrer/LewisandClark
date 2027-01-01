@@ -34,6 +34,9 @@ uniform vec3 swing = vec3(0.0);
 // skirt: its back hangs from his hips and its front lies along his thighs (Gait).
 // Hip and knee, left and right, in his own space: the columns.
 uniform mat4 thighs = mat4(0.0);
+uniform vec3 ankle_l = vec3(0.0);
+uniform vec3 ankle_r = vec3(0.0);
+uniform float strands = 0.0;      // 1 for a skirt of shredded cedar bark
 uniform float seated = 0.0;
 uniform mat4 by_hips;
 uniform mat4 by_thigh_l;
@@ -51,20 +54,24 @@ varying vec4 v_rest;
 // How far out a point of the skirt must go to hang over a leg and not be run
 // through by it: level by level, clear of the thigh, and below the knee
 // straight down from it. Pushed out, it is drawn up a little too.
-vec3 off_leg(vec3 v, vec3 hip, vec3 knee, vec2 away, float thick) {
+vec3 off_leg(vec3 v, vec3 hip, vec3 knee, vec3 ankle, vec2 away, float thick) {
 	float fall = max(hip.y - knee.y, 0.10);
 	float s = (hip.y - v.y) / fall;
 	vec2 at = mix(hip.xz, knee.xz, clamp(s, 0.0, 1.0));
+	// Below the knee it falls straight, unless the shin is out beyond that.
+	float s2 = clamp((knee.y - v.y) / max(knee.y - ankle.y, 0.10), 0.0, 1.0);
+	vec2 shin = mix(knee.xz, ankle.xz, s2);
+	if (s > 1.0 && dot(shin - at, away) > 0.0) at = shin;
 	// A slanting leg, cut level, is a longer oval.
-	float slant = mix(clamp(length(knee - hip) / fall, 1.0, 1.8), 1.0, smoothstep(0.8, 1.2, s));
+	float slant = mix(clamp(length(knee - hip) / fall, 1.0, 3.2), 1.0, smoothstep(0.8, 1.2, s));
 	vec2 d = (v.xz - at) / vec2(1.0, slant);
 	vec2 o = away / vec2(1.0, slant);
 	float m = dot(o, o);
 	float b = dot(d, o);
 	float disc = b * b - m * (dot(d, d) - thick * thick);
 	if (disc <= 0.0) return vec3(0.0);
-	float t = clamp((sqrt(disc) - b) / m, 0.0, 0.34);
-	t *= smoothstep(0.0, m * thick * thick * 0.5, disc) * smoothstep(0.05, 0.40, s);
+	float t = clamp((sqrt(disc) - b) / m, 0.0, 0.42);
+	t *= smoothstep(0.0, m * thick * thick * 0.28, disc) * smoothstep(0.02, 0.22, s);
 	return vec3(away.x * t, 0.9 * t * t, away.y * t);
 }
 
@@ -129,9 +136,9 @@ void vertex() {
 	if (CUSTOM0.w > 0.5 && CUSTOM0.w < 1.5 && seated < 0.5) {
 		// Laid over whichever thigh comes up under it, not run through by it.
 		vec2 away = normalize(vec2(CUSTOM0.x * 0.6, CUSTOM0.z + 0.02));
-		float thick = fract(CUSTOM0.w) > 0.1 ? 0.088 : 0.092;
-		vec3 l = off_leg(VERTEX, thighs[0].xyz, thighs[1].xyz, away, thick);
-		vec3 rt = off_leg(VERTEX, thighs[2].xyz, thighs[3].xyz, away, thick);
+		float thick = (fract(CUSTOM0.w) > 0.1 ? 0.096 : 0.100) + 0.008 * hide;
+		vec3 l = off_leg(VERTEX, thighs[0].xyz, thighs[1].xyz, ankle_l, away, thick);
+		vec3 rt = off_leg(VERTEX, thighs[2].xyz, thighs[3].xyz, ankle_r, away, thick);
 		VERTEX += (dot(l, l) > dot(rt, rt) ? l : rt) * (1.0 - 2.0 * seated);
 	}
 	if (CUSTOM0.w > 5.5) {
@@ -310,6 +317,14 @@ void fragment() {
 		c *= down > 0.303 ? 0.88 : 1.06;
 	} else if (caped > 0.5 && code == 0.0) {
 		c *= 1.0 - 0.38 * (1.0 - smoothstep(0.325, 0.375, down)) * step(1.12, rq.y) * (1.0 - r.w);
+	}
+	if (strands > 0.5 && code == 1.0) {
+		// Cedar bark beaten soft and hung in strings from the waist, each its own length.
+		float at = UV.x * 44.0;   // round him, the whole skirt being 3 wide
+		float which = hash(vec2(floor(at), 3.0));
+		float edge = abs(fract(at) - 0.5) * 2.0;
+		if (rq.y < hem + 0.075 * which || (edge > 0.80 && rq.y < hem + 0.17)) discard;
+		c *= (0.78 + 0.46 * which) * (1.0 - 0.45 * smoothstep(0.55, 1.0, edge));
 	}
 	if (code == 5.0 && linen < 0.5) c *= 1.11;   // his own neck, as light as the rest of him
 	float skinned = max(r.w, stock_band * (1.0 - linen));   // a bare throat is skin

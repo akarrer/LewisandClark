@@ -48,6 +48,8 @@ const CUTS := {
 	"skins_robe": {"hem": 0.66, "open": 0.0, "belt": true, "bare": true, "robe": true},
 	"dress": {"hem": 0.30, "open": 0.0, "belt": true, "bare": true, "cape": true},
 	"dress_robe": {"hem": 0.30, "open": 0.0, "belt": true, "bare": true, "robe": true},
+	# The same with a skirt of shredded cedar bark to the knee, as the Clatsop women wore.
+	"bark_robe": {"hem": 0.46, "open": 0.0, "belt": true, "bare": true, "robe": true},
 	"capote": {"hem": 0.50, "open": 0.0, "belt": true, "collar": 0.066},
 	"shirt": {"hem": 0.78, "open": 0.0, "belt": true, "bare": true},     # a shirt worn out over the breeches
 }
@@ -1067,7 +1069,9 @@ static func _add_cape(out: ArrayMesh, body: Array, fmt: int) -> void:
 	for i in V.size():
 		var down := cape_reach(V[i])
 		# Lifting off the shirt toward its edge, as a loose layer does.
-		verts[i] = V[i] + N[i] * lerpf(0.007, 0.024, smoothstep(0.08, 0.32, down))
+		# On the arm it stays close, or a man running has little wings.
+		var loose := lerpf(0.024, 0.009, smoothstep(0.17, 0.25, absf(V[i].x)))
+		verts[i] = V[i] + N[i] * lerpf(0.007, loose, smoothstep(0.08, 0.32, down))
 		code[i * 4] = V[i].x
 		code[i * 4 + 1] = V[i].y
 		code[i * 4 + 2] = V[i].z

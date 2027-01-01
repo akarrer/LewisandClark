@@ -156,6 +156,8 @@ func _let_swing(sk: Skeleton3D, delta: float) -> void:
 		var hip_r := sk.get_bone_global_pose(LEG_R).origin
 		var knee_r := sk.get_bone_global_pose(LEG_R + 1).origin
 		cloth.set_shader_parameter("thighs", Projection(Vector4(hip_l.x, hip_l.y, hip_l.z, 1.0), Vector4(knee_l.x, knee_l.y, knee_l.z, 1.0), Vector4(hip_r.x, hip_r.y, hip_r.z, 1.0), Vector4(knee_r.x, knee_r.y, knee_r.z, 1.0)))
+		cloth.set_shader_parameter("ankle_l", sk.get_bone_global_pose(LEG_L + 2).origin)
+		cloth.set_shader_parameter("ankle_r", sk.get_bone_global_pose(LEG_R + 2).origin)
 		_drape(sk)
 	for l in loose:
 		var ease: float = l["ease"]

@@ -36,7 +36,7 @@ const OUTFITS := {
 	"lewis": {"cut": "coat", "cocked": true, "hair": Color(0.36, 0.25, 0.15), "coat": Color(0.13, 0.17, 0.30), "facing": Color(0.55, 0.13, 0.11), "breeches": Color(0.72, 0.64, 0.46), "legs": Color(0.10, 0.08, 0.07)},
 	"clark": {"hair": Color(0.55, 0.26, 0.12), "facing": Color(0.30, 0.22, 0.14), "waistcoat": Color(0.70, 0.62, 0.48), "legs": Color(0.36, 0.27, 0.18), "skin": Color(0.84, 0.64, 0.52)},
 	"york": {"queue": false, "hair": Color(0.08, 0.06, 0.05), "facing": Color(0.22, 0.17, 0.13), "breeches": Color(0.34, 0.30, 0.24), "legs": Color(0.24, 0.18, 0.13), "skin": Color(0.36, 0.24, 0.175)},
-	"drouillard": {"queue": false, "hair": Color(0.07, 0.06, 0.05), "facing": Color(0.52, 0.40, 0.27), "waistcoat": null, "breeches": Color(0.50, 0.40, 0.27), "legs": Color(0.46, 0.36, 0.24), "skin": Color(0.62, 0.45, 0.33)},
+	"drouillard": {"hair": Color(0.07, 0.06, 0.05), "facing": Color(0.52, 0.40, 0.27), "waistcoat": null, "breeches": Color(0.50, 0.40, 0.27), "legs": Color(0.46, 0.36, 0.24), "skin": Color(0.62, 0.45, 0.33)},
 	# A French trader living among the Oto: a trade coat gone brown, leggings.
 	"trader": {"cut": "coat", "queue": false, "hair": Color(0.20, 0.14, 0.09), "coat": Color(0.36, 0.27, 0.18), "facing": Color(0.30, 0.22, 0.15), "waistcoat": null, "breeches": Color(0.46, 0.37, 0.25), "legs": Color(0.42, 0.33, 0.22), "skin": Color(0.78, 0.58, 0.45)},
 	# The Nations, each from what was written of them (docs/research/dress-of-the-nations.md).
@@ -162,7 +162,8 @@ func _nation_dress() -> Dictionary:
 		d["cone hat"] = absi(hash("hat" + key)) % 4 > 0
 		d["beads"] = absi(hash("beads" + key)) % 2 == 0
 		if woman():
-			d["cut"] = "dress_robe"
+			d["cut"] = "bark_robe"
+			d["coat"] = Color(0.47, 0.33, 0.21) if absi(hash("bark" + key)) % 2 == 0 else Color(0.40, 0.27, 0.18)
 			d["beads"] = true
 			d["cone hat"] = absi(hash("hat" + key)) % 2 == 0
 	if of == "nimiipuu":
@@ -356,6 +357,7 @@ func _outfit_material() -> ShaderMaterial:
 	m.set_shader_parameter("linen", 0.0 if stock == null else 1.0)
 	var cut: Dictionary = Clothes.CUTS.get(_cut(), Clothes.CUTS["frock"])
 	m.set_shader_parameter("hem", float(cut["hem"]))
+	m.set_shader_parameter("strands", 1.0 if _cut() == "bark_robe" else 0.0)
 	m.set_shader_parameter("caped", 1.0 if cut.get("cape", false) else 0.0)
 	m.set_shader_parameter("hide", 1.0 if cut.has("clout") else 0.0)
 	m.set_shader_parameter("robe", o.get("robe", Color(0.70, 0.58, 0.42)))
@@ -497,7 +499,7 @@ func _add_head(skeleton: Skeleton3D) -> void:
 		var hat_mesh := MeshInstance3D.new()
 		hat_mesh.mesh = Hats.build(Hats.style_for(key, bool(_outfit().get("cocked", false))))
 		on.add_child(hat_mesh)
-	if hat and _outfit().get("queue", true):
+	if nation() == "" and _outfit().get("queue", true):
 		_add_queue(on)
 
 
