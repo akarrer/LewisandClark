@@ -23,7 +23,7 @@ Conditions: `present`, `absent`, `status`, `sick_with`, `flag`, `not_flag`, `all
 
 ## Errands
 
-An Errand has an `"errand": {"at", "label", "offset"}`: a pale ring at that place, where the Leader takes it up. It is open whenever its `when` holds. It may wait on `at:` or `hour:` but not on `arrival`, and while it waits the HUD says where to go and the day's own Scenarios carry on. Effect `again` leaves it open to be taken up another time. `rest.json` (Rest by the fire, in every camp) and the `set_out_*` Errands (the way out of a Region) are made the same way.
+An Errand has an `"errand": {"at", "label", "offset"}`: a pale ring at that place, where the Leader takes it up. It is open whenever its `when` holds. It may wait on `at:` or `hour:` but not on `arrival` or `skirmish:`, and while it waits the HUD says where to go and the day's own Scenarios carry on. Effect `again` leaves it open to be taken up another time. `rest.json` (Rest by the fire, in every camp) and the `set_out_*` Errands (the way out of a Region) are made the same way.
 
 `when` may also give `day` (counted from the day the Corps came into the Region), or `from` / `from_day` with an hour: open from then on. Later conditions: `standing_below`, `deed`, `no_deed`, `before_hour`. Later effects: `deed`, `appoint`, `discovery`, `horses`, `rest`, `set_out`, `again`. See [reputation.md](reputation.md) for Deeds.
 

@@ -23,6 +23,7 @@
   "insult": {"standing": -8, "morale": 0, "carry": 0.6, "word": "that the captains have a hard mouth"},
   "threat": {"standing": -18, "ceiling": 10, "morale": -2, "carry": 1.0, "word": "that the Corps levels its guns to get its way"},
   "hostage": {"standing": -32, "ceiling": -15, "morale": -5, "carry": 1.2, "word": "that the Corps seizes men under a white flag"},
+  "pursuit": {"standing": -20, "ceiling": -65, "morale": -8, "carry": 1.5, "word": "that the Corps shoots men as they run"},
   "blood": {"standing": -60, "ceiling": -50, "morale": -12, "carry": 1.5, "word": "that the Corps has killed"}
  }
 }

@@ -91,6 +91,9 @@ func _physics_process(delta: float) -> void:
 		speed = WALK / 0.55  # analog half-tilt walks
 	var target := dir * speed if move.length() > 0.05 else Vector3.ZERO
 	apply_locomotion(target, delta)
+	# Standing with the rifle up, he squares to what he is aiming at.
+	if rifle_ready and input_enabled and ground_speed() < 0.3:
+		turn_toward(camera_forward(), delta, 8.0)
 	# The map is 1 km; beyond it is scenery only.
 	var inset := 6.0
 	global_position.x = clampf(global_position.x, inset, Terrain.SIZE - inset)

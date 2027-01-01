@@ -454,6 +454,14 @@ func _pick_sickness(hot: bool, ashore: bool) -> String:
 	return ""
 
 
+func killed(m: Dictionary) -> void:
+	## Shot dead, in a Skirmish.
+	if not yesterday.has("died"):
+		yesterday["died"] = []
+	var unsaid: Array[String] = []
+	_dies(m, unsaid, "")
+
+
 func _dies(m: Dictionary, lines: Array[String], journal: String) -> void:
 	if m["status"] == "dead":
 		return

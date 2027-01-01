@@ -41,6 +41,8 @@ var afoot: Array[Scenario] = []
 var _held: Scenario
 var _offers := {}  # Errand id -> the Interactable it is taken up at
 var _leaving := false
+## The fight being fought, if there is one (scripts/world/skirmish_field.gd).
+var field: SkirmishField
 var _scenario_rng := RandomNumberGenerator.new()
 var _seeded := false
 ## The date being lived, as "1804-08-01": the Corps resolves a day at the
@@ -327,11 +329,12 @@ func _process(delta: float) -> void:
 		var scatter := _leader_near(prairie_dogs.position, 10.0) and leader.ground_speed() > 2.5
 		Interactable.animate_prairie_dogs(prairie_dogs, _time, scatter)
 
+	_run_skirmish(delta)
 	_run_scenario()
 	_watch_errands()
 	# Trail Moments hold their tongues while a Scenario is being played, not
 	# while one waits on the evening.
-	var started := "" if scenario != null and not _scenario_waiting else director.update(delta, leader.ground_speed() > 0.5, _moment_context())
+	var started := "" if _fighting() or (scenario != null and not _scenario_waiting) else director.update(delta, leader.ground_speed() > 0.5, _moment_context())
 	if started != "":
 		_start_moment(started)
 	_run_moment(delta)
@@ -574,7 +577,7 @@ func _in_scene() -> bool:
 	## somewhere he has not gone.
 	if scenario == null:
 		return false
-	if not _scenario_waiting:
+	if not _scenario_waiting or _fighting():
 		return true
 	# Waiting on the hour or on the Leader to go somewhere, the day goes on as
 	# usual; waiting on a cast coming in, only when he is out there with them.
@@ -600,7 +603,7 @@ func _run_scenario() -> void:
 		if stage != null:
 			stage.play_cues(scenario.cues)
 		scenario.cues.clear()
-	if _scenario_waiting and scenario.lapsed(state):
+	if _scenario_waiting and not _fighting() and scenario.lapsed(state):
 		# Let it go; whoever it staged stays where they stand.
 		_scenario_over()
 		return
@@ -632,7 +635,7 @@ func _lay_out_errands() -> void:
 
 func _can_take_up() -> bool:
 	## Nothing being said or decided, and no more than one thing waiting under it.
-	return not _leaving and (scenario == null or (_scenario_waiting and _held == null))
+	return not _leaving and not _fighting() and (scenario == null or (_scenario_waiting and _held == null))
 
 
 func _watch_errands() -> void:
@@ -665,6 +668,30 @@ func _watch_errands() -> void:
 			_count_the_corps()
 			_speak_node()
 			return
+
+
+func _fighting() -> bool:
+	return field != null and field.rules.phase != "over"
+
+
+func _begin_skirmish(id: String) -> void:
+	if field != null:
+		field.queue_free()
+	field = SkirmishField.start(Skirmish.open(id, the_corps, _scenario_rng), terrain, leader, corps, stage)
+	add_child(field)
+
+
+func _run_skirmish(delta: float) -> void:
+	## The one place a shot can be fired at a man: nothing listens for the
+	## trigger when no Skirmish is being fought.
+	if not _fighting():
+		return
+	if Input.is_action_just_pressed("fire") and leader.rifle_ready and leader.input_enabled:
+		field.fire()
+	if Input.is_action_just_pressed("cease_fire"):
+		field.rules.cease()
+	field.live(delta)
+	hud.show_fight(field.status() if _fighting() else "")
 
 
 func _scenario_over() -> void:
@@ -743,6 +770,16 @@ func _wait_met(wait: String) -> bool:
 			return true
 		"arrival":
 			return stage != null and stage.arrived() and stage.leader_close()
+	if wait.begins_with("skirmish:"):
+		if field == null or field.settled:
+			_begin_skirmish(wait.substr(9))
+			return false
+		if field.rules.phase != "over":
+			return false
+		field.settled = true
+		field.rules.settle(_world())
+		hud.show_fight("")
+		return true
 	if wait.begins_with("hour:"):
 		return state.hour() >= float(wait.substr(5))
 	if wait.begins_with("at:"):

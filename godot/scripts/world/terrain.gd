@@ -300,6 +300,46 @@ func reach(from: Vector3, radius: float) -> Dictionary:
 	return seen
 
 
+func clear_run(from: Vector3, to: Vector3) -> float:
+	## How far a man can go straight from one place towards another before a
+	## bluff face or the water stops him. If he starts on a face, he may come
+	## down off it.
+	var way := (to - from) * Vector3(1, 0, 1)
+	var far := way.length()
+	way = way.normalized()
+	var gone := 0.0
+	var on_face := not walkable(from.x, from.z)
+	var last := height_at(from.x, from.z)
+	while gone < far:
+		var next := minf(gone + 2.0, far)
+		var p := from + way * next
+		if p.x < 10.0 or p.z < 10.0 or p.x > SIZE - 10.0 or p.z > SIZE - 10.0:
+			return gone
+		if walkable(p.x, p.z):
+			on_face = false
+		elif not (on_face and is_dry(p.x, p.z) and height_at(p.x, p.z) <= last + 0.4):
+			return gone
+		last = height_at(p.x, p.z)
+		gone = next
+	return far
+
+
+func way_out(from: Vector3, away: Vector3) -> Vector3:
+	## Where a man runs to: as near straight away as gives him a clear run, and
+	## along the foot of a bluff sooner than at it.
+	var best := from
+	var best_run := 0.0
+	for turn in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0, 1.2, -1.2, 1.4, -1.4, 1.6, -1.6, 1.8, -1.8, 2.0, -2.0]:
+		var dir := away.rotated(Vector3.UP, turn)
+		var run := clear_run(from, from + dir * 120.0)
+		if run > best_run + 8.0:
+			best_run = run
+			best = from + dir * run
+		if best_run > 90.0:
+			break
+	return on_ground(best.x, best.z)
+
+
 static func reaches(reached: Dictionary, x: float, z: float) -> bool:
 	var cell := Terrain.SIZE / Terrain.RES
 	return reached.has(Vector2i(roundi(x / cell), roundi(z / cell)))

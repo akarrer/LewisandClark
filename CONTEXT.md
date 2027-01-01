@@ -139,8 +139,12 @@ A Scenario choice whose success chance is shown to the player before it is rolle
 _Avoid_: dice roll, saving throw
 
 **Stand-off**:
-A Scenario of high tension between the Corps and another people, resolved through choices rather than combat.
-_Avoid_: battle, fight, combat
+A Scenario of high tension between the Corps and another people, resolved through choices; if they fail it can break into a Skirmish.
+_Avoid_: battle, fight
+
+**Skirmish**:
+A short fight with people, started only by a Scenario, in one place, which either side breaks off and the captain can call off.
+_Avoid_: battle, combat encounter, mob fight
 
 **Discovery**:
 A plant, animal, or geographic feature documented in the Journal, which grants a lasting benefit.

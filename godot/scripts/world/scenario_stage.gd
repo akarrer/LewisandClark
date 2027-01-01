@@ -93,6 +93,10 @@ func play_cues(cues: Array[String]) -> void:
 
 
 func _shot(at: Vector3, after: float, size := 1.0) -> void:
+	gunshot(self, at, after, size)
+
+
+static func gunshot(on: Node3D, at: Vector3, after: float, size := 1.0) -> void:
 	## A flash and a round puff of white powder smoke that swells and drifts.
 	# A soft billboard, not a ball: a sphere read as a white orb against dusk.
 	var puff := Sprite3D.new()
@@ -105,14 +109,14 @@ func _shot(at: Vector3, after: float, size := 1.0) -> void:
 	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	puff.position = at
 	puff.scale = Vector3.ONE * 0.3 * size
-	add_child(puff)
+	on.add_child(puff)
 	var flash := OmniLight3D.new()
 	flash.light_color = Color(1.0, 0.8, 0.5)
 	flash.light_energy = 0.0
 	flash.omni_range = 6.0 * size
 	flash.position = at
-	add_child(flash)
-	var tw := create_tween()
+	on.add_child(flash)
+	var tw := on.create_tween()
 	tw.tween_interval(after)
 	tw.tween_callback(func():
 		puff.modulate.a = 0.8

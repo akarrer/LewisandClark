@@ -9,7 +9,7 @@ const DATA := "res://data/nations.json"
 ## Word that has worn down to less than this is not worth repeating.
 const FAINT := 2.0
 ## Deeds that make a hard name for the Corps among its own men and everyone else.
-const HARD := ["theft", "insult", "threat", "hostage", "blood"]
+const HARD := ["theft", "insult", "threat", "hostage", "blood", "pursuit"]
 
 static var _data := {}
 

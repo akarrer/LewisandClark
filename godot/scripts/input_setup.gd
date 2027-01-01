@@ -24,8 +24,8 @@ static func is_gamepad_name(joy_name: String) -> bool:
 	return true
 
 const HINTS := {
-	"keyboard": {"interact": "E", "sprint": "Shift", "toggle_map": "M", "menu": "Esc", "inventory": "I", "morning_report": "R"},
-	"gamepad": {"interact": "A", "sprint": "L3", "toggle_map": "View", "menu": "Start", "inventory": "Y", "morning_report": "RB"},
+	"keyboard": {"interact": "E", "sprint": "Shift", "toggle_map": "M", "menu": "Esc", "inventory": "I", "morning_report": "R", "fire": "Left mouse", "cease_fire": "C"},
+	"gamepad": {"interact": "A", "sprint": "L3", "toggle_map": "View", "menu": "Start", "inventory": "Y", "morning_report": "RB", "fire": "RT", "cease_fire": "B"},
 }
 
 func _ready() -> void:
@@ -48,6 +48,12 @@ func _ready() -> void:
 	# a spyglass, not a pair of glasses, so there is one field and not two.
 	_button("take_rifle", [KEY_1], [JOY_BUTTON_X])
 	_button("spyglass", [KEY_2], [JOY_BUTTON_LEFT_SHOULDER])
+	# In a Skirmish and nowhere else (main.gd).
+	_axis("fire", -1, JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	var trigger := InputEventMouseButton.new()
+	trigger.button_index = MOUSE_BUTTON_LEFT
+	InputMap.action_add_event("fire", trigger)
+	_button("cease_fire", [KEY_C], [JOY_BUTTON_B])
 	Input.joy_connection_changed.connect(func(_id, _connected): _bind_gamepad())
 	_bind_gamepad()
 

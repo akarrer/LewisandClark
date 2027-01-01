@@ -94,7 +94,44 @@
     },
     {
      "label": "March to their fire and make them hear the speech",
-     "note": "Armed men walking on a camp that is leaving. This is how men get killed.",
+     "note": "Armed men walking on a camp that is leaving. You can still turn back when you get there.",
+     "next": "their_fire"
+    }
+   ]
+  },
+  "their_fire": {
+   "wait": "at:oto_meeting",
+   "hint": "March the party to their fire",
+   "lines": [
+    {
+     "speaker": "Fairfong",
+     "text": "They see you, messieurs. They see the guns. The old men are putting the boys behind them."
+    },
+    {
+     "speaker": "York",
+     "text": "Captain. We could just go."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ground arms, and go back to the boats",
+     "note": "Nobody has been hurt yet.",
+     "effects": [
+      {
+       "standing": [
+        "oto_missouria",
+        3
+       ]
+      },
+      {
+       "journal": "Marched to the fire of the Otoes, thought better of it, and marched back."
+      }
+     ],
+     "next": "gone"
+    },
+    {
+     "label": "Read them the speech, with the men under arms",
+     "note": "One nervous finger will do it.",
      "check": {
       "base": 0.3,
       "mods": [
@@ -115,7 +152,79 @@
       ]
      },
      "pass": "heard_under_arms",
-     "fail": "shots"
+     "fail": "fight"
+    },
+    {
+     "label": "Give the order to fire",
+     "note": "Nothing here asks for it.",
+     "effects": [
+      {
+       "flag": "fired_first"
+      },
+      {
+       "hearten": -8
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "fight": {
+   "wait": "skirmish:oto_fire",
+   "hint": "Shots! Take cover, or call the men off",
+   "effects": [
+    {
+     "flag": "blood_at_council_bluff"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Who's hurt? Sing out!"
+    },
+    {
+     "speaker": "York",
+     "text": "They came here to eat with us."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bury their dead with their own things, and leave cloth over them",
+     "note": "It mends nothing. It is done anyway.",
+     "when": {
+      "flag": "fight_blood"
+     },
+     "cost": [
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "oto_missouria",
+        5
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "journal": "We buried their dead as decently as we knew how, and left what was theirs beside them."
+      }
+     ],
+     "next": "gone"
+    },
+    {
+     "label": "Get the hurt men to the boats, and go",
+     "next": "gone"
     }
    ]
   },
@@ -190,57 +299,6 @@
    "choices": [
     {
      "label": "Load the boats",
-     "next": "gone"
-    }
-   ]
-  },
-  "shots": {
-   "effects": [
-    {
-     "deed": [
-      "blood",
-      "oto_missouria"
-     ]
-    },
-    {
-     "cue": "their_guns"
-    },
-    {
-     "health": [
-      "windsor",
-      -55
-     ]
-    },
-    {
-     "take": [
-      "powder",
-      1
-     ]
-    },
-    {
-     "flag": "blood_at_council_bluff"
-    },
-    {
-     "journal": "This day two men of the Otoes were killed by our party, and Windsor is shot through the thigh. They had come to hold a council with us. I do not know how this is to be written to the President."
-    }
-   ],
-   "lines": [
-    {
-     "speaker": "Sgt. Ordway",
-     "text": "Cease fire! Cease fire!"
-    },
-    {
-     "speaker": "Clark",
-     "text": "Who fired? Who fired first?"
-    },
-    {
-     "speaker": "York",
-     "text": "It don't matter now, Captain. Two of theirs are down."
-    }
-   ],
-   "choices": [
-    {
-     "label": "Carry Windsor to the boats and go",
      "next": "gone"
     }
    ]

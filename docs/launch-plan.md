@@ -60,7 +60,7 @@ You direct. One Claude session at a time does the work, wearing one hat. Hats ar
 | Week of | Lead and world | Writing | Figures | You |
 |---|---|---|---|---|
 | 1 Jan | Merge this; real ground for Spirit Mound | Review Regions 1 and 2 | Necks, ears, head shapes | **Choose the name. Open the Steam account** |
-| 8 Jan | Bad River | The Stand-off | Women's figures; the Nations' dress, from published sources | Play Regions 1 and 2 |
+| 8 Jan | Bad River; sound and feel for Skirmishes | The Stand-off, and the Skirmish it can become | Women's figures; the Nations' dress, from published sources | Play Regions 1 and 2 |
 | 15 Jan | Fort Mandan, snow | The winter | Winter clothes | |
 | 22 Jan | Title, save, settings, Windows export | Acts I and II read through and tightened | Sacagawea, Charbonneau | Record the opening |
 | 29 Jan | **Gate, 31 Jan** | | | Two people who have not seen it play Acts I and II |
@@ -78,4 +78,5 @@ Going on to all eight needs Regions 1 to 4 playable start to finish, and Region 
 ## What can sink the date
 
 1. **Steam's waiting periods.** Steam sets a wait between paying the app fee and release, and a minimum time for a public "coming soon" page, and it reviews the build. Confirm the current figures in Steamworks when the account opens; itch.io has no such wait.
-2. **Weekly tokens.** Council Bluff took months of polish. The later Regions get the copied kit and one week each.
+2. **Combat.** Skirmishes (ADR-0019) are a second game to tune. One weapon and one kind of fight until after launch, and no Skirmish work after the 4 March freeze but fixes.
+3. **Weekly tokens.** Council Bluff took months of polish. The later Regions get the copied kit and one week each.

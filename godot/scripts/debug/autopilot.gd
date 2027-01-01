@@ -13,6 +13,8 @@ var _t := 0.0
 var _frames: Array[float] = []
 var _frame_at: Array[float] = []   # when each of those frames ended, for locating hitches
 var _skip_frames := 0              # frames a screenshot cost us: ours, not the game's
+var _fought := false
+var _fight_clock := 0.0
 var _fish_show: RiverLife          # --fish: keep something in the air for the camera
 var _fish_t := 0.0
 var _log: Array[String] = []
@@ -80,6 +82,9 @@ func begin(p_main) -> void:
 			main.state.minute_of_day = int(float(when.get("after_hour", 14.0)) * 60.0) - 1
 			main._today = main._date_key()
 			main.scenario_prompt.auto_choose = true
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("--choose="):
+					main.scenario_prompt.auto_picks = b.substr(9).split(",")
 			var meet := str(sc.def.get("stage", {}).get("to", "start"))
 			var l: Leader = main.leader
 			var from: Vector3 = main.terrain.points.get(str(sc.def.get("stage", {}).get("from", "start")), l.global_position)
@@ -112,6 +117,8 @@ func begin(p_main) -> void:
 					_steps.append(["walk_to", wait.substr(3), 6.0])
 					_steps.append(["wait", 16.0])
 					_steps.append(["shot", nid])
+				elif wait.begins_with("skirmish:"):
+					_steps.append_array([["fight", 75.0], ["wait", 5.0], ["foes"], ["shot", "after"]])
 			_steps.append_array([["wait", 20.0], ["shot", "the_end"], ["report"]])
 			return
 	if "--slice" in OS.get_cmdline_user_args():
@@ -664,6 +671,39 @@ func _process(delta: float) -> void:
 			if offer != null:
 				offer.interact()
 			_next()
+		"foes":
+			_log.append("fight: nearest of theirs still standing is %.0f m off" % main.field.nearest_m())
+			_next()
+		"fight":
+			# Lay the sights on the nearest of them and fire when loaded. With
+			# --cease, call it off after twelve seconds.
+			_release()
+			_wait += delta
+			var fld: SkirmishField = main.field
+			if main._fighting():
+				_fought = true
+				_fight_clock += delta
+				var eye: Vector3 = main.leader.camera.global_position
+				var nearest: Fighter = null
+				for man in fld.fighters:
+					if not man.fallen and (nearest == null or man.global_position.distance_to(eye) < nearest.global_position.distance_to(eye)):
+						nearest = man
+				if nearest != null:
+					var to: Vector3 = nearest.global_position + Vector3(0, 0.8, 0) - eye
+					main.leader._yaw = rad_to_deg(atan2(-to.x, -to.z))
+					main.leader._pitch = rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+					if fld.rules.phase == "fighting" and _fight_clock > 4.0 and fld.mark(eye, -main.leader.camera.global_basis.z) >= 0:
+						fld.fire()
+				if _fight_clock > 12.0 and "--cease" in OS.get_cmdline_user_args():
+					fld.rules.cease()
+				for at in [3.0, 9.0, 20.0]:
+					if _fight_clock - delta < at and _fight_clock >= at:
+						_shot("fight_%d" % int(at))
+			elif _fought or _wait > float(s[1]):
+				if _fought:
+					_log.append("fight: %s, %d of theirs down, hit %s, Leader hit %d, %.0f s, %.0f m off" % [fld.rules.outcome, fld.rules.down(),
+							fld.rules.ours_hit, fld.rules.leader_hits, _fight_clock, fld.nearest_m()])
+				_next()
 		"face_river":
 			var l: Leader = main.leader
 			var to: Vector3 = main.terrain.toward_river(l.global_position.x, l.global_position.z)

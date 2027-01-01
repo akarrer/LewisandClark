@@ -14,6 +14,8 @@ signal chosen(index: int)
 var hud: Hud
 ## The autopilot takes the first open choice itself, so a run can be watched.
 var auto_choose := false
+## Choices it takes by how their labels begin: `--choose=March,Read`.
+var auto_picks: PackedStringArray = []
 var choosing := false
 
 var _box: VBoxContainer
@@ -110,7 +112,10 @@ func _process(delta: float) -> void:
 	if choosing and auto_choose:
 		_auto_left -= delta
 		if _auto_left <= 0.0:
-			for c in _box.get_children():
+			var wanted := func(c): return c is Button and not c.disabled \
+					and Array(auto_picks).any(func(p): return c.text.begins_with(p))
+			var liked := _box.get_children().filter(wanted)
+			for c in liked if not liked.is_empty() else _box.get_children():
 				if c is Button and not c.disabled:
 					c.emit_signal("pressed")
 					break

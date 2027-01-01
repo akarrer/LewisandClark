@@ -1,0 +1,30 @@
+# Skirmishes
+
+Rules `godot/scripts/rules/skirmish.gd`, staging `godot/scripts/world/skirmish_field.gd`, figures `godot/scripts/player/fighter.gd`, numbers `godot/data/skirmishes.json`. Decided in ADR-0019.
+
+## Playing one
+
+The rifle comes into the Leader's hands. Fire with the left mouse button or RT; it takes seven seconds to load, and he cannot load at a run. Moving spoils his aim and makes him harder to hit. C or B calls cease fire, which takes five seconds to be believed. Going 75 metres from the place falls back.
+
+It ends one of four ways, each a flag: `fight_drove_off`, `fight_ceased`, `fight_fell_back`, `fight_beaten`. `fight_blood` is set if any of theirs died.
+
+When they break, they run for fourteen seconds and the HUD says to hold fire. The Corps does. The Leader may not, and that is the Deed `pursuit`.
+
+## Putting one in a Scenario
+
+1. Add it to `skirmishes.json`: the Nation, the place, how many, and when each side breaks.
+2. Give a node `"wait": "skirmish:<id>"` and a `hint`. Its effects, lines and choices come after the fight.
+3. Lead to it by a choice or a failed check, from a node that also offers a way out. Tests hold both.
+
+A staged cast dressed as `messenger` is used where it stands; otherwise people are placed.
+
+Watch one: `-- --autopilot --brisk --scenario=empty_awning --standing=oto_missouria:-40 "--choose=March,Give the order" --shots=<dir>`, with `--cease` to call it off.
+
+## So far
+
+- `oto_fire`, 3 August at Council Bluff, if the Oto stayed away and the Corps marches on their fire.
+- `yankton_council`, 30 August, if the captains try to take hostages and it goes wrong.
+
+## Not yet
+
+Sound; men reloading and crouching on the Corps' side; the swivel gun; the same rifle for hunting.

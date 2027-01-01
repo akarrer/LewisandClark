@@ -4,6 +4,6 @@ The paid cultural and sensitivity review that ADR-0004 made a release requiremen
 
 ## Consequences
 
-- The rest of those ADRs stands: real Nations under their real names, no combat against people, York and Sacagawea portrayed honestly.
+- The rest of those ADRs stands: real Nations under their real names, York and Sacagawea portrayed honestly.
 - The figures' dress and the Nations' words are finished from published sources, the Nations' own histories as well as the journals, cited in each file.
 - What is invented is marked "Invented" in the Scenario's `note`, since no one outside the project will be checking it.

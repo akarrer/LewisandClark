@@ -8,7 +8,20 @@ var passes := 0
 var _current := ""
 
 
+## A script error abandons the test it happens in without failing any check, so
+## it would count as a pass. Count them.
+class ScriptErrors extends Logger:
+	var seen := 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			seen += 1
+
+
 func _init() -> void:
+	var errors := ScriptErrors.new()
+	OS.add_logger(errors)
 	for f in DirAccess.get_files_at("res://tests"):
 		if f.begins_with("test_") and f.ends_with(".gd"):
 			var script: GDScript = load("res://tests/" + f)
@@ -24,7 +37,9 @@ func _init() -> void:
 				if str(m["name"]).begins_with("test_"):
 					_current = "%s::%s" % [f, m["name"]]
 					var before := failures
+					var errors_before := errors.seen
 					suite.call(m["name"])
+					check(errors.seen == errors_before, "stopped on a script error")
 					if failures == before:
 						passes += 1
 	print("\n%d passed, %d failed" % [passes, failures])

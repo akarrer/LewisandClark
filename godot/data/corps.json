@@ -519,6 +519,17 @@
    "blocks_work": true,
    "weight": 0
   },
+  "wounded": {
+   "name": "Wounded",
+   "report": "is wounded",
+   "health_per_day": -1,
+   "days": [
+    14,
+    28
+   ],
+   "blocks_work": true,
+   "weight": 0
+  },
   "exhausted": {
    "name": "Exhausted",
    "report": "is worn out",

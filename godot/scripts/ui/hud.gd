@@ -8,6 +8,8 @@ var supplies: Label
 var weather: Label
 var prompt: Label
 var errands: Label
+var fight: Label
+var sights: Label
 var subtitle: Label
 var toasts: VBoxContainer
 var fps: Label
@@ -61,6 +63,16 @@ func _ready() -> void:
 	errands = _label(root, 18, Color(0.78, 0.90, 0.98))
 	errands.position = Vector2(30, 150)
 
+	fight = _label(root, 20, Color(1.0, 0.86, 0.5))
+	fight.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_anchor(fight, 0.5, 1.0, -520, -70, 520, -36)
+	sights = _label(root, 34, Color(1.0, 0.93, 0.72))
+	sights.text = "+"
+	sights.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sights.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_anchor(sights, 0.5, 0.5, -30, -30, 30, 30)
+	show_fight("")
+
 	prompt = _label(root, 24, Color(1.0, 0.86, 0.5))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(prompt, 0.5, 1.0, -450, -270, 450, -230)
@@ -104,6 +116,11 @@ func say(speaker: String, text: String, seconds: float) -> void:
 	subtitle.text = "%s:  %s" % [speaker, text]
 	subtitle.modulate.a = 1.0
 	_subtitle_left = seconds
+
+
+func show_fight(text: String) -> void:
+	fight.text = text
+	sights.visible = text != ""
 
 
 const WINDS := ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]

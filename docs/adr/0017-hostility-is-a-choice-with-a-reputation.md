@@ -1,6 +1,6 @@
 # The Corps may choose hostility, and its name goes ahead of it
 
-The player may treat the Nations badly: take what is theirs, disarm guests, threaten, seize hostages, and, where armed men are walked into a camp, get people killed. This amends ADR-0004. What stands is its heart: there is still no combat against people. No one is ever aimed at. Violence comes only as the outcome of a Scenario choice whose risk was shown, off the stick, and the game shows its aftermath and not the act.
+The player may treat the Nations badly: take what is theirs, disarm guests, threaten, seize hostages, and, where armed men are walked into a camp, get people killed. This amends ADR-0004. Violence comes only as the outcome of a Scenario choice whose risk was shown. It was first kept off the stick; since ADR-0019 it is played, as a Skirmish.
 
 It is allowed because refusing it makes peace mean nothing. The captains did take hostages and a canoe, and did man the swivel gun against the Teton. A game where only courtesy is possible tells that history more falsely than one where the player can do wrong and has to carry it.
 

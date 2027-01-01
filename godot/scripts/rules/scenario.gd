@@ -20,8 +20,8 @@ const EFFECTS := ["journal", "standing", "hearten", "flag", "status", "take", "g
 		"physic", "excuse", "health", "council_close", "deed", "appoint", "discovery", "again", "set_out", "horses", "rest"]
 ## What a node may wait on before it plays: "arrival" (the cast is in and the
 ## Leader has gone to them), "hour:<h>" (the Day Clock), "at:<place>" (the
-## Leader has walked there).
-const WAITS := ["arrival", "hour", "at"]
+## Leader has walked there), "skirmish:<id>" (a fight, until it is over).
+const WAITS := ["arrival", "hour", "at", "skirmish"]
 
 var def := {}
 var id := ""

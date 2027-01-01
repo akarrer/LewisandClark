@@ -220,7 +220,7 @@
     },
     {
      "label": "Keep two of their young men aboard as surety for the river",
-     "note": "Hostages, by any name.",
+     "note": "Hostages, by any name. There are seventy of them, and they have bows strung.",
      "effects": [
       {
        "deed": [
@@ -235,7 +235,27 @@
        "journal": "Two young men of the Yanktons were taken aboard as surety for the good conduct of those above."
       }
      ],
-     "next": "cold"
+     "check": {
+      "base": 0.45,
+      "mods": [
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.25,
+        "why": "they have heard that the Corps has killed"
+       },
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard may hold them"
+       }
+      ]
+     },
+     "pass": "cold",
+     "fail": "fight"
     }
    ]
   },
@@ -252,6 +272,65 @@
     }
    ],
    "end": true
+  },
+  "fight": {
+   "wait": "skirmish:yankton_council",
+   "hint": "Shots! Take cover, or call the men off",
+   "effects": [
+    {
+     "flag": "blood_at_calumet_bluff"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Who's hurt? Sing out!"
+    },
+    {
+     "speaker": "Dorion",
+     "text": "Twenty years, messieurs. Twenty years I have lived with them."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bury their dead with their own things, and leave cloth over them",
+     "note": "It mends nothing. It is done anyway.",
+     "when": {
+      "flag": "fight_blood"
+     },
+     "cost": [
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        5
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "journal": "We buried their dead as decently as we knew how, and left what was theirs beside them."
+      }
+     ],
+     "next": "cold"
+    },
+    {
+     "label": "Get the hurt men to the boats, and go",
+     "next": "cold"
+    }
+   ]
   },
   "cold": {
    "effects": [
