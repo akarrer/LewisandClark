@@ -436,7 +436,7 @@ func _cottonwood(variants: Array, p: Vector3, near_water: float) -> void:
 	stretch.z = stretch.x * rng.randf_range(0.85, 1.15)
 	var lean := Vector3(rng.randf_range(-0.12, 0.12), 1.0, rng.randf_range(-0.12, 0.12))
 	var which: String = variants[rng.randi() % variants.size()]
-	if p.y > float(_stands["cottonwoods"].get("highest", INF)):
+	if p.y > float(_stands["cottonwoods"].get("highest", INF)) or _dist_to_river(p) > float(_stands["cottonwoods"].get("furthest", INF)):
 		return   # they want wet feet: none up a dry hillside
 	timber.append(p)
 	_add("cottonwood", which, p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)

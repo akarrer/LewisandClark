@@ -34,9 +34,9 @@
       "note": "The landing, at the foot of the ravine.",
       "rule": "bank_stand",
       "rect": [
-        700,
-        400,
-        50,
+        650,
+        420,
+        36,
         40
       ],
       "from_water": 68.0
@@ -60,10 +60,10 @@
       "note": "Where the wagons come out on the plain.",
       "rule": "flat_upland",
       "rect": [
-        770,
-        560,
-        60,
-        50
+        440,
+        640,
+        40,
+        40
       ],
       "above_flood": 18.0
     },
@@ -72,8 +72,8 @@
       "note": "The one tree big enough.",
       "rule": "offset_from",
       "of": "start",
-      "toward_water": -30.0,
-      "along_bank": 34.0
+      "toward_water": -2.0,
+      "along_bank": 30.0
     },
     {
       "name": "fall_foot",
@@ -104,8 +104,8 @@
       "note": "The upper camp, by the islands.",
       "rule": "bank_stand",
       "rect": [
-        70,
-        385,
+        120,
+        455,
         60,
         50
       ],
@@ -131,7 +131,7 @@
       "name": "great_spring",
       "rule": "bank_stand",
       "rect": [
-        180,
+        196,
         385,
         30,
         30
@@ -143,8 +143,8 @@
       "note": "The only tree for miles.",
       "rule": "flat_upland",
       "rect": [
-        470,
-        560,
+        330,
+        600,
         60,
         50
       ],
@@ -178,7 +178,7 @@
       "note": "A dry gully with an overhang, out of the wind.",
       "rule": "offset_from",
       "of": "fall_foot",
-      "toward_water": -8.0,
+      "toward_water": 10.0,
       "along_bank": 46.0
     },
     {
@@ -312,6 +312,7 @@
     "stands": {
       "cottonwoods": {
         "canopy": 0,
+        "furthest": 46.0,
         "tries": 420,
         "variants": [
           "twisted_tree_1",
