@@ -111,6 +111,7 @@ void process() {
 	// and shorter as it nears the camp, rather than a hard edge anywhere.
 	float half_w;
 	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w);
+	trail_field(p, map_size, to_path, half_w);
 	s *= smoothstep(half_w * 0.45, half_w * 1.15, to_path);
 	s *= mix(0.45, 1.0, smoothstep(half_w, half_w * 2.4, to_path));
 	s *= mix(0.55, 1.0, smoothstep(camp_clear, camp_clear * 1.7, distance(p, camp)));

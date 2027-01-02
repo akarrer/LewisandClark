@@ -223,6 +223,9 @@ func _summer_leaves(mesh: Mesh, kind: String) -> Mesh:
 
 func _add(kind: String, variant: String, pos: Vector3, scale: float, tilt := Vector3.UP, visibility := 0.0, stretch := Vector3.ONE, chunk := CHUNK, cure := -1.0) -> void:
 	var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(stretch * scale)
+	# Nothing stands in a way that is walked.
+	if terrain.trail_distance(pos.x, pos.z) < (3.0 if kind in ["cottonwood", "grove"] else 1.5):
+		return
 	if tilt != Vector3.UP:
 		basis = Basis(Quaternion(Vector3.UP, tilt.normalized())) * basis
 	var key := "%s|%s|%d|%d" % [kind, variant, int(pos.x / chunk), int(pos.z / chunk)]
@@ -1161,7 +1164,10 @@ func _scatter_pines(spec: Dictionary) -> void:
 		var key := Vector2i(int(x / 64.0), int(z / 64.0))
 		if not chunks.has(key):
 			chunks[key] = []
-		chunks[key].append([v, Transform3D(turn.scaled(Vector3(size, size * pr.randf_range(0.95, 1.2), size)), p - Vector3(0, 0.1, 0)), size])
+		var tall := pr.randf_range(0.95, 1.2)
+		if terrain.trail_distance(x, z) < 3.2:
+			continue   # the road goes through
+		chunks[key].append([v, Transform3D(turn.scaled(Vector3(size, size * tall, size)), p - Vector3(0, 0.1, 0)), size])
 	var far_mesh := pine_far_mesh(7)
 	var trunks := StaticBody3D.new()
 	trunks.name = "Trunks"

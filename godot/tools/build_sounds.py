@@ -98,6 +98,13 @@ def main():
         t = np.arange(int(0.2 * RATE)) / RATE
         step = band(r, 0.2, 90, 1500, 0.5) * np.exp(-t * 34) + 0.35 * band(r, 0.2, 1500, 5200) * np.exp(-((t - 0.05) / 0.03) ** 2)
         save(f"step_{i}", step * np.minimum(1, t * 300) * np.minimum(1, (0.2 - t) * 60), 0.45)
+    # A foot put down in water and drawn out of it.
+    wet = np.random.default_rng(1805)
+    for i in range(3):
+        n = int(0.5 * RATE)
+        t = np.arange(n) / RATE
+        slosh = band(wet, 0.5, 200, 2400, 0.6) * (np.exp(-((t - 0.07) / 0.045) ** 2) + 0.5 * np.exp(-((t - 0.25) / 0.08) ** 2))
+        save(f"wade_{i}", (slosh + 0.25 * drops(wet, 0.5, 70, 500, 1700, 0.05) * np.exp(-t * 7)) * np.minimum(1, t * 200) * np.minimum(1, (0.5 - t) * 20), 0.45)
     # A Skirmish: an arrow going over, an arrow in the ground, a ball passing, a blow.
     t = np.arange(int(0.55 * RATE)) / RATE
     save("arrow", band(r, 0.55, 900, 4200, 0.4) * np.exp(-((t - 0.16) / 0.10) ** 2) * (1 + 0.5 * np.sin(2 * np.pi * 38 * t)), 0.5)

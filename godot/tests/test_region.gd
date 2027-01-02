@@ -154,3 +154,30 @@ func test_every_place_was_found_on_its_ground():
 				var p: Vector3 = terrain.points[k]
 				t.check(p.x > 1.0 or p.z > 1.0, "%s: no ground was found for %s" % [f, k])
 			terrain.free()
+
+
+func test_the_trails_can_be_walked():
+	for id in ["council_bluff", "spirit_mound", "bad_river", "fort_mandan", "great_falls", "camp_fortunate", "weippe", "fort_clatsop"]:
+		var terrain := Terrain.new(Region.load_region(id))
+		for way: Array in terrain.region.data.get("trails", []):
+			for i in way.size() - 1:
+				var a := Vector2(float(way[i][0]), float(way[i][1]))
+				var b := Vector2(float(way[i + 1][0]), float(way[i + 1][1]))
+				var n := int(a.distance_to(b) / 6.0) + 1
+				for k in n:
+					var p := a.lerp(b, float(k) / n)
+					t.check(terrain.is_dry(p.x, p.y), "%s: the trail is in the water at %s" % [id, p.round()])
+		terrain.free()
+
+
+func test_the_river_is_deep_and_the_bank_is_not():
+	var terrain := Terrain.new(Region.load_region("great_falls"))
+	terrain.define_points()
+	t.eq(terrain.depth_at(terrain.points["camp"].x, terrain.points["camp"].z), 0.0, "the camp is dry")
+	t.check(terrain.depth_at(478.0, 400.0) > CorpsFigure.CHEST, "the channel is over his head")
+	t.eq(terrain.depth_at(terrain.points["white_bear"].x, terrain.points["white_bear"].z), 0.0, "and so is the camp above the falls")
+	terrain.free()
+	var ice := Terrain.new(Region.load_region("fort_mandan"))
+	ice.define_points()
+	t.eq(ice.depth_at(ice.points["ice_crossing"].x, ice.points["ice_crossing"].z), 0.0, "they walk on the ice")
+	ice.free()

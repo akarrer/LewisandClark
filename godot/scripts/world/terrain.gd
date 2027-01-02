@@ -77,6 +77,7 @@ func build() -> void:
 	mat.set_shader_parameter("map_size", SIZE)
 	mat.set_shader_parameter("wet_coast", damp())
 	mat.set_shader_parameter("map_res", float(RES))
+	mat.set_shader_parameter("trail_tex", trail_texture())
 	var camp: Vector3 = points.get("camp", Vector3(-1000, 0, -1000))
 	mat.set_shader_parameter("camp", Vector2(camp.x, camp.z))
 	if region != null and not region.data.get("clear", []).is_empty():
@@ -192,6 +193,80 @@ func toward_river(x: float, z: float) -> Vector3:
 
 
 const MAX_WALK_SLOPE_DEG := 40.0
+
+
+# ------------------------------------------------------------------ trails
+
+const TRAIL_RES := 1024
+const TRAIL_FAR := 12.0
+var _trail := PackedFloat32Array()
+
+
+func _tread() -> void:
+	## The ways a Region has worn into it ("trails": lists of x, z), kept as metres
+	## from the nearest, so the ground, the grass and the trees all agree on them.
+	var ways: Array = region.data.get("trails", []) if region != null else []
+	if ways.is_empty() or not _trail.is_empty():
+		return
+	_trail.resize(TRAIL_RES * TRAIL_RES)
+	_trail.fill(TRAIL_FAR)
+	var cell := SIZE / TRAIL_RES
+	for way: Array in ways:
+		var line := PackedVector2Array()
+		for i in way.size() - 1:
+			var p := func(k: int) -> Vector2:
+				var q: Array = way[clampi(k, 0, way.size() - 1)]
+				return Vector2(float(q[0]), float(q[1]))
+			var steps := maxi(2, int((p.call(i) as Vector2).distance_to(p.call(i + 1)) / 3.0))
+			for s in steps:
+				var at: Vector2 = (p.call(i) as Vector2).cubic_interpolate(p.call(i + 1), p.call(i - 1), p.call(i + 2), float(s) / steps)
+				# Nobody walks a ruled line.
+				line.append(at + Vector2(_tint.get_noise_2d(at.y * 3.0, 7.0), _tint.get_noise_2d(at.x * 3.0, 90.0)) * 3.0)
+		line.append(Vector2(float(way[-1][0]), float(way[-1][1])))
+		for i in line.size() - 1:
+			var a := line[i]
+			var b := line[i + 1]
+			var low := ((a.min(b) - Vector2.ONE * TRAIL_FAR) / cell).floor()
+			var high := ((a.max(b) + Vector2.ONE * TRAIL_FAR) / cell).ceil()
+			for z in range(maxi(0, int(low.y)), mini(TRAIL_RES, int(high.y))):
+				for x in range(maxi(0, int(low.x)), mini(TRAIL_RES, int(high.x))):
+					var c := Vector2((x + 0.5) * cell, (z + 0.5) * cell)
+					var k := z * TRAIL_RES + x
+					_trail[k] = minf(_trail[k], c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)))
+
+
+func trail_distance(x: float, z: float) -> float:
+	_tread()
+	if _trail.is_empty() or x < 0.0 or z < 0.0 or x >= SIZE or z >= SIZE:
+		return TRAIL_FAR
+	return _trail[int(z / SIZE * TRAIL_RES) * TRAIL_RES + int(x / SIZE * TRAIL_RES)]
+
+
+var _trail_tex: ImageTexture
+
+
+func trail_texture() -> ImageTexture:
+	_tread()
+	if _trail_tex == null:
+		if _trail.is_empty():
+			var none := Image.create(1, 1, false, Image.FORMAT_RF)
+			none.fill(Color(TRAIL_FAR, 0, 0))
+			_trail_tex = ImageTexture.create_from_image(none)
+		else:
+			_trail_tex = ImageTexture.create_from_image(Image.create_from_data(TRAIL_RES, TRAIL_RES, false, Image.FORMAT_RF, _trail.to_byte_array()))
+	return _trail_tex
+
+
+func depth_at(x: float, z: float) -> float:
+	## Metres of water standing over the ground here; nothing where it is dry or frozen.
+	if frozen():
+		return 0.0
+	var level := WATER_Y
+	if meta.has("falls") and x < float(meta["falls"]["x"]) and height_at(x, z) > 6.0:
+		if river_distance(x, z) > river_half_width():
+			return 0.0
+		level = float(meta["falls"]["drop"])
+	return maxf(0.0, level - height_at(x, z))
 
 
 func walkable(x: float, z: float) -> bool:

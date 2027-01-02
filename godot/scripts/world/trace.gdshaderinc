@@ -17,6 +17,19 @@ float tr_noise(vec2 p) {
 			mix(tr_hash(i + vec2(0.0, 1.0)), tr_hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// The ways worn across a Region (terrain.gd): metres from the nearest.
+uniform sampler2D trail_tex : filter_linear, repeat_disable;
+const float TRAIL_HALF = 0.92;
+
+void trail_field(vec2 p, float size, inout float to_path, inout float half_w) {
+	float d = max(texture(trail_tex, p / size).r - 0.2, 0.0);
+	float w = TRAIL_HALF * (0.8 + 0.5 * tr_noise(p * 0.11));
+	if (d / w < to_path / half_w) {
+		to_path = d;
+		half_w = w;
+	}
+}
+
 // Distance from p to the meandering path a -> b -> c, with the path's local
 // half-width written to half_w.
 float trace_field(vec2 p, vec2 a, vec2 b, vec2 c, float width, out float half_w) {

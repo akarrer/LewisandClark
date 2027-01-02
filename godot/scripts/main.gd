@@ -282,6 +282,7 @@ func _come_into_the_region() -> void:
 
 
 func _spawn_corps() -> void:
+	CorpsFigure.country = terrain
 	var start: Vector3 = terrain.points["start"]
 	leader = Leader.new()
 	leader.name = "Lewis"
@@ -459,6 +460,14 @@ func _stage(delta: float) -> bool:
 	return true
 
 
+func _near_vista(and_by: float) -> bool:
+	var v := terrain.region.feature("vista")
+	if v.is_empty() or state.flags.get(str(v["flag"]), false):
+		return false
+	var p := leader.global_position
+	return v["near"].any(func(c): return Vector2(p.x - float(c[0]), p.z - float(c[1])).length() < float(c[2]) + and_by)
+
+
 var _veil_open := false
 
 
@@ -483,8 +492,7 @@ func _watch_vista() -> bool:
 	var hours: Array = v.get("hours", [0.0, 24.0])   # by daylight, or it waits for the next day
 	if state.minute_of_day < float(hours[0]) * 60.0 or state.minute_of_day > float(hours[1]) * 60.0:
 		return false
-	var p := leader.global_position
-	if not v["near"].any(func(c): return Vector2(p.x - float(c[0]), p.z - float(c[1])).length() < float(c[2])):
+	if not _near_vista(0.0):
 		return false
 	state.flags[str(v["flag"])] = true
 	_play(str(v["cutscene"]))
@@ -534,7 +542,8 @@ func _process(delta: float) -> void:
 	_watch_errands()
 	# Trail Moments hold their tongues while a Scenario is being played, not
 	# while one waits on the evening.
-	var started := "" if _fighting() or (scenario != null and not _scenario_waiting) else director.update(delta, leader.ground_speed() > 0.5, _moment_context())
+	# nor when he is about to come out on what the Region was crossed for.
+	var started := "" if _fighting() or _near_vista(60.0) or (scenario != null and not _scenario_waiting) else director.update(delta, leader.ground_speed() > 0.5, _moment_context())
 	if started != "":
 		_start_moment(started)
 	_run_moment(delta)

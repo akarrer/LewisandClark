@@ -128,7 +128,7 @@ func _process(delta: float) -> void:
 		_walked += speed * delta
 		if _walked > lerpf(0.75, 1.25, clampf(speed / 7.0, 0.0, 1.0)):
 			_walked = 0.0
-			_foot.stream = sound("step_%d" % _rng.randi_range(0, 2))
+			_foot.stream = sound(("wade_%d" if leader.in_water > 0.08 else "step_%d") % _rng.randi_range(0, 2))
 			_foot.pitch_scale = _rng.randf_range(0.88, 1.1)
 			_foot.play()
 	# The thunder comes after the flash, by as long as it takes to get here.

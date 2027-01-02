@@ -127,6 +127,8 @@ func _physics_process(delta: float) -> void:
 	camera_rig.rotation_degrees.y = _yaw
 	kick = lerpf(kick, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch + kick
+	if in_water > 0.1:   # he may look up from it, but not from under it
+		camera.global_position.y = maxf(camera.global_position.y, global_position.y + in_water + 0.3)
 
 
 func look_toward(p: Vector3) -> void:

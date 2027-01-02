@@ -45,6 +45,7 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 	var pm := ShaderMaterial.new()
 	pm.shader = load("res://scripts/world/grass_field.gdshader")
 	pm.set_shader_parameter("height_tex", _texture(terrain._heights))
+	pm.set_shader_parameter("trail_tex", terrain.trail_texture())
 	pm.set_shader_parameter("river_tex", _texture(terrain._river))
 	pm.set_shader_parameter("map_size", Terrain.SIZE)
 	pm.set_shader_parameter("cell", Terrain.SIZE / Terrain.RES)

@@ -59,6 +59,10 @@ const NATIONS := ["oto", "yankton", "teton", "mandan", "shoshone", "nimiipuu", "
 
 ## Winter: the men in blanket coats, caps and mittens (main.gd, from the Region's snow).
 static var winter := false
+## The country they walk on, for the water in it. Nobody here could swim it.
+static var country: Terrain
+const CHEST := 1.1       # metres of water he will go no deeper than
+var in_water := 0.0      # how deep he stands
 const BLANKETS := [Color(0.74, 0.70, 0.60), Color(0.62, 0.58, 0.50), Color(0.19, 0.23, 0.32), Color(0.36, 0.35, 0.34), Color(0.50, 0.44, 0.34), Color(0.36, 0.17, 0.13)]
 
 
@@ -635,6 +639,7 @@ func apply_locomotion(move_velocity: Vector3, delta: float) -> void:
 	var want := Vector3(move_velocity.x, 0.0, move_velocity.z)
 	var rate := ACCEL if want.length() > going.length() else BRAKE
 	var eased := going.move_toward(want, rate * delta)
+	eased = _wading(eased)
 	velocity.x = eased.x
 	velocity.z = eased.z
 	if not is_on_floor():
@@ -666,6 +671,28 @@ func apply_locomotion(move_velocity: Vector3, delta: float) -> void:
 	var share := clampf(Vector2(gone.x, gone.z).length() / speed, 0.0, 1.3) if speed > 0.25 and is_on_floor() else 1.0
 	_covers = lerpf(_covers, share, 1.0 - exp(-delta * 10.0))
 	_carry(speed * _covers, (eased - going).dot(_face_dir) / maxf(delta, 0.0001), turning, delta)
+
+
+func _wading(going: Vector3) -> Vector3:
+	## Water holds him back as it deepens, and at the chest it turns him along the bank.
+	in_water = 0.0
+	if not is_instance_valid(country):
+		return going
+	var at := global_position
+	in_water = country.depth_at(at.x, at.z)
+	if going.length() < 0.05:
+		return going
+	var ahead := at + going.normalized() * 0.7
+	var deep := country.depth_at(ahead.x, ahead.z)
+	if deep > CHEST and deep > in_water:
+		var shore := Vector3(in_water - country.depth_at(at.x + 1.0, at.z), 0, in_water - country.depth_at(at.x, at.z + 1.0))
+		if shore.length() < 0.001:
+			return Vector3.ZERO
+		shore = shore.normalized()
+		going -= shore * minf(going.dot(shore), 0.0)
+	# What he means to do is eased toward from what he is doing, so this is a
+	# pace he may not go over and not a drag laid on every frame.
+	return going.limit_length(lerpf(Leader.SPRINT * 1.05, 1.3, smoothstep(0.1, 0.9, in_water))) if in_water > 0.1 else going
 
 
 func _carry(speed: float, push: float, turning: float, delta: float) -> void:

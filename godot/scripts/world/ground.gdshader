@@ -408,12 +408,16 @@ void fragment() {
 	// Trampled ground: bare earth around the camp and along the ways between it,
 	// the boats and the bluff, with a scuffed fringe either side of the path.
 	float half_w;
-	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w) + (vnoise(p * 1.2) - 0.5) * 0.55;
+	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w);
+	float was_w = half_w;
+	trail_field(p, map_size, to_path, half_w);
+	float beaten = half_w == was_w ? 0.0 : 1.0;   // a road that many feet have used
+	to_path += (vnoise(p * 1.2) - 0.5) * 0.55;
 	float on_path = 1.0 - smoothstep(half_w * 0.35, half_w * 0.85, to_path);
 	// A trail comes and goes along its length -- bare where the ground is hard
 	// or the traffic funnels, grassed over between. A line of even width and
 	// even colour from end to end reads as something graded, not something worn.
-	on_path *= smoothstep(0.32, 0.62, fbm(p * 0.09));
+	on_path *= mix(smoothstep(0.32, 0.62, fbm(p * 0.09)), 1.0, beaten * 0.75);
 	float fringe = 1.0 - smoothstep(half_w * 0.8, half_w * 2.2, to_path);
 	float worn = 1.0 - smoothstep(camp_radius * 0.5, camp_radius, distance(p, camp) + (vnoise(p * 0.6) - 0.5) * 2.0);
 	worn = max(worn, on_path);
@@ -487,7 +491,11 @@ void fragment() {
 		c = mix(c, mix(blue, vec3(0.80, 0.86, 0.90), crack * 0.6), ice);
 		float trodden = (1.0 - smoothstep(camp_radius * 0.5, camp_radius * 1.3, distance(at, camp))) * 0.75;
 		float lie = snow_cover(at, normalize(v_normal).y, trodden + bare * 1.4);
-		c = mix(c, snow_colour(at) * mix(1.0, 0.45, moonlit), lie);
+		// A way that is walked is snow still, but packed, grey and broken through.
+		float packed = beaten * (1.0 - smoothstep(half_w * 0.5, half_w * 1.15, to_path));
+		lie *= 1.0 - packed * 0.55 * smoothstep(0.45, 0.75, snow_noise(at * 1.3));
+		vec3 laid = snow_colour(at) * mix(vec3(1.0), vec3(0.70, 0.72, 0.76), packed * 0.85);
+		c = mix(c, laid * mix(1.0, 0.45, moonlit), lie);
 		glaze = bare * (1.0 - lie);
 	}
 	ALBEDO = c * cloud_light(v_world) * mix(1.0, 0.62, wetness);
