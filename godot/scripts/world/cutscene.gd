@@ -43,7 +43,12 @@ func play(p_main: Node, id: String) -> void:
 	name = "Cutscene"
 	if _camera == null:
 		_build()
-	_map.route = def["route"]
+	_map.route = def.get("route", [])
+	_sheet.visible = true
+	_hint.text = str(def.get("hint", "Hold any key to go ashore"))
+	_bars(bool(def.get("bars", false)))
+	_weather(def.get("sky", {}))
+	_stand_all(def.get("stand", {}))
 	t = 0.0
 	_shot = -1
 	_said.clear()
@@ -67,6 +72,87 @@ func skip() -> void:
 	_finish()
 	talking = false
 	_sheet.visible = false
+
+
+var _was_sky := {}
+var _put := {}       # who was stood somewhere for this, and whom he was following
+var _edges: Array[ColorRect] = []
+
+
+func _bars(on: bool) -> void:
+	## The picture goes wide and the world waits.
+	if _edges.is_empty():
+		for i in 2:
+			var c := ColorRect.new()
+			c.color = Color.BLACK
+			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.anchor_right = 1.0
+			c.anchor_top = 0.0 if i == 0 else 0.905
+			c.anchor_bottom = 0.095 if i == 0 else 1.0
+			_sheet.add_child(c)
+			_sheet.move_child(c, _black.get_index())
+			_edges.append(c)
+	for c in _edges:
+		c.visible = on
+	_caption.anchor_top = 0.77 if on else 0.80
+	_caption.anchor_bottom = 0.89 if on else 0.94
+
+
+func _weather(want: Dictionary) -> void:
+	## The sky this was seen under, whatever the day was doing.
+	var sky: SkyAndWeather = main.sky
+	_was_sky = {}
+	if def.has("light"):   # the hour it is, so long as the sun is on it
+		hour = clampf(main.state.minute_of_day / 60.0, float(def["light"][0]), float(def["light"][1]))
+	if want.is_empty():
+		return
+	_was_sky = {"cover": sky.cover_today, "storm_today": sky.storm_today, "storm": sky.storm}
+	sky.cover_today = float(want.get("cover", sky.cover_today))
+	sky.storm_today = false
+	sky.storm = 0.0
+
+
+func _stand_all(where: Dictionary) -> void:
+	## Everybody to his place: [x, z, and which way he looks, x and z].
+	_put = {}
+	for who: String in where:
+		if not main.corps.has(who):
+			continue
+		var f: CorpsFigure = main.corps[who]
+		var w: Array = where[who]
+		_put[who] = f.leader if f is Follower else null
+		if f is Follower:
+			f.leader = null
+		f.velocity = Vector3.ZERO
+		f.global_position = main.terrain.on_ground(float(w[0]), float(w[1]))
+		f.model.global_rotation.y = atan2(float(w[2]) - float(w[0]), float(w[3]) - float(w[1]))
+
+
+func _physics_process(delta: float) -> void:
+	if not playing:
+		return
+	for who: String in _put:   # he was walking when he was stood here: let him come to rest
+		if main.corps[who] is Follower:
+			main.corps[who].apply_locomotion(Vector3.ZERO, delta)
+
+
+func _release() -> void:
+	for who: String in _put:
+		if main.corps[who] is Follower:
+			main.corps[who].leader = _put[who]
+	_put = {}
+	if not _was_sky.is_empty():
+		main.sky.cover_today = lerpf(_was_sky["cover"], main.sky.cover_today, float(def.get("clears", 0.0)))
+		main.sky.storm_today = _was_sky["storm_today"] and not def.has("clears")
+		_was_sky = {}
+	# The light went while they stood there.
+	if def.has("until_hour"):
+		var late := int(float(def["until_hour"]) * 60.0) - int(main.state.minute_of_day)
+		if late > 0:
+			main.state.advance_minutes(late)
+	if def.has("gaze"):
+		main.leader.look_toward(_place(def["gaze"]))
+	_bars(false)
 
 
 func _build() -> void:
@@ -155,7 +241,7 @@ func _show(delta: float) -> void:
 		# Nobody stands across the man being named.
 		for who in main.corps:
 			main.corps[who].visible = not s.has("face") and not s.get("alone", false) or who == s.get("face", "")
-		main.leader.visible = not s.has("face") and not s.get("alone", false)
+		main.leader.visible = s.get("face", "") == "lewis" or not s.has("face") and not s.get("alone", false)
 		for n in ["Fleet"]:
 			if main.has_node(n):
 				main.get_node(n).visible = not n in s.get("hide", [])
@@ -165,7 +251,13 @@ func _show(delta: float) -> void:
 		dark = maxf(dark, 1.0 - (t - begins) / float(s["fade_in"]))
 	if s.has("fade_out"):
 		dark = maxf(dark, 1.0 - (ends - t) / float(s["fade_out"]))
-	_black.color.a = clampf(dark, 0.0, 1.0)
+	_black.color = Color(_black.color, clampf(dark, 0.0, 1.0))
+	if def.has("veil"):
+		for v in main.find_children("FallsVeil", "", true, false):
+			v.bow = float(s.get("bow", 0.0)) * smoothstep(0.0, 1.6, t - begins) * smoothstep(0.0, 1.2, ends - t)
+	if s.has("part"):
+		for v in main.find_children("FallsVeil", "", true, false):
+			v.part(remap(t, float(s["part"][0]), float(s["part"][1]), 0.0, 1.0))
 	_map.visible = s.get("map", false)
 	if _map.visible:
 		_map.modulate.a = smoothstep(0.0, 1.4, t - begins) * smoothstep(0.0, 1.2, ends - t)
@@ -178,6 +270,19 @@ func _show(delta: float) -> void:
 		_boat.visible = false
 	_frame(s, k, eased)
 	var card: Array = s.get("card", ["", ""])
+	if s.has("roll"):
+		# One after another, each for its share of the shot: the way they came.
+		var names: Array = s["roll"]
+		var n := mini(int(k * names.size()), names.size() - 1)
+		var part := k * names.size() - n
+		_card.text = str(names[n][0])
+		_under.text = str(names[n][1])
+		_card.visible_ratio = 1.0
+		_card.modulate.a = smoothstep(0.0, 0.25, part) * smoothstep(1.0, 0.75, part)
+		_under.modulate.a = _card.modulate.a
+		_rim(_card.modulate.a)
+		return
+	_rim(1.0)
 	_card.text = str(card[0])
 	_under.text = str(card[1])
 	_card.visible_ratio = clampf((t - begins - 0.4) / 1.3, 0.0, 1.0)
@@ -185,10 +290,18 @@ func _show(delta: float) -> void:
 	_under.modulate.a = smoothstep(1.5, 2.1, t - begins) * _card.modulate.a
 
 
+func _rim(a: float) -> void:
+	## The dark edge of the letters goes before they do, or it is left standing alone.
+	for l: Label in [_card, _under]:
+		l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.85 * a * a * a))
+
+
 func _say() -> void:
 	_caption.text = ""
 	var left := false
 	for c: Dictionary in def["cues"]:
+		if c.has("when") and not main.state.flags.get(str(c["when"]["flag"]), false):
+			continue
 		left = left or t < float(c["until"])
 		if t >= float(c["at"]) and t < float(c["until"]):
 			_caption.text = str(c["text"]) if c["speaker"] == "Lewis" else "%s:  %s" % [c["speaker"], c["text"]]
@@ -208,6 +321,8 @@ func _say() -> void:
 func _place(spec: Array) -> Vector3:
 	## A Region's point, and so far toward the water, upriver, and up from it.
 	var p: Vector3
+	if spec[0] is float or spec[0] is int:   # or just so: x, height above the water, z
+		return Vector3(float(spec[0]), Terrain.WATER_Y + float(spec[1]), float(spec[2]))
 	if spec[0] == "boat":
 		p = _boat.position
 	else:
@@ -357,7 +472,10 @@ func _finish() -> void:
 	## His own eyes again, and his own feet; what is being said goes on being said.
 	if not playing:
 		return
+	for v in main.find_children("FallsVeil", "", true, false):
+		v.bow = 0.0
 	_back_from_trees()
+	_release()
 	playing = false
 	talking = true
 	if _boat:

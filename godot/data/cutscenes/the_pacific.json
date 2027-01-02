@@ -1,0 +1,281 @@
+{
+ "_note": "The end of the way west. The rain stops, and they stand in front of it until the light has gone. Times in seconds; a place is a Region point and an offset, or x, height above the water, z. Words are a first draft, for the narrator to revise.",
+ "hint": "Hold any key to go on",
+ "bars": true,
+ "sky": {
+  "cover": 0.3
+ },
+ "clears": 0.6,
+ "until_hour": 16.58,
+ "gaze": [
+  180,
+  2,
+  657
+ ],
+ "stand": {
+  "york": [
+   266,
+   590,
+   184,
+   647
+  ],
+  "clark": [
+   267.2,
+   594.5,
+   184,
+   651.5
+  ],
+  "lewis": [
+   263,
+   600,
+   184,
+   657
+  ],
+  "drouillard": [
+   267.2,
+   605.5,
+   184,
+   662.5
+  ],
+  "gass": [
+   266,
+   610,
+   184,
+   667
+  ],
+  "floyd": [
+   267.2,
+   610,
+   184,
+   667
+  ],
+  "private1": [
+   266,
+   615,
+   184,
+   672
+  ],
+  "private2": [
+   267.2,
+   620,
+   184,
+   677
+  ]
+ },
+ "shots": [
+  {
+   "at": 0,
+   "hour": 16.0,
+   "black": true,
+   "from": [
+    345,
+    4,
+    560
+   ],
+   "look": [
+    200,
+    3,
+    640
+   ],
+   "fov": 50,
+   "to_hour": 16.0
+  },
+  {
+   "at": 4.5,
+   "hour": 16.0,
+   "to_hour": 16.1,
+   "fade_in": 3.5,
+   "from": [
+    352,
+    5.0,
+    548
+   ],
+   "to": [
+    306,
+    7.5,
+    574
+   ],
+   "look": [
+    250,
+    5.5,
+    614
+   ],
+   "to_look": [
+    150,
+    4,
+    676
+   ],
+   "fov": 50
+  },
+  {
+   "at": 14,
+   "hour": 16.15,
+   "to_hour": 16.22,
+   "from": [
+    281,
+    1.9,
+    580
+   ],
+   "to": [
+    280,
+    2.3,
+    597
+   ],
+   "look": [
+    198,
+    4.5,
+    640
+   ],
+   "to_look": [
+    198,
+    4.5,
+    654
+   ],
+   "fov": 42
+  },
+  {
+   "at": 22.5,
+   "hour": 16.22,
+   "face": "york",
+   "fov": 34
+  },
+  {
+   "at": 30,
+   "hour": 16.24,
+   "face": "lewis",
+   "fov": 34,
+   "to_hour": 16.24
+  },
+  {
+   "at": 36,
+   "hour": 16.3,
+   "to_hour": 16.42,
+   "alone": true,
+   "from": [
+    258,
+    1.7,
+    606
+   ],
+   "to": [
+    254,
+    2.0,
+    609
+   ],
+   "look": [
+    176,
+    5.5,
+    663
+   ],
+   "fov": 36,
+   "roll": [
+    [
+     "Council Bluff",
+     "August, 1804"
+    ],
+    [
+     "Spirit Mound",
+     "August, 1804"
+    ],
+    [
+     "Bad River",
+     "September, 1804"
+    ],
+    [
+     "Fort Mandan",
+     "The winter"
+    ],
+    [
+     "The Great Falls",
+     "June, 1805"
+    ],
+    [
+     "Camp Fortunate",
+     "August, 1805"
+    ],
+    [
+     "Weippe Prairie",
+     "September, 1805"
+    ]
+   ]
+  },
+  {
+   "at": 53,
+   "hour": 16.42,
+   "to_hour": 16.55,
+   "from": [
+    284,
+    5.5,
+    592
+   ],
+   "to": [
+    340,
+    40,
+    552
+   ],
+   "look": [
+    200,
+    6,
+    652
+   ],
+   "to_look": [
+    150,
+    2,
+    682
+   ],
+   "fov": 46,
+   "card": [
+    "The Pacific",
+    ""
+   ],
+   "fade_out": 2.5
+  },
+  {
+   "at": 67,
+   "end": true
+  }
+ ],
+ "cues": [
+  {
+   "at": 1.0,
+   "until": 4.4,
+   "id": "oc.01",
+   "speaker": "Lewis",
+   "text": "It had rained on us for a month."
+  },
+  {
+   "at": 5.6,
+   "until": 9.0,
+   "id": "oc.02",
+   "speaker": "Lewis",
+   "text": "That evening it stopped."
+  },
+  {
+   "at": 15.2,
+   "until": 19.4,
+   "id": "oc.03",
+   "speaker": "Clark",
+   "text": "Ocean in view. O! the joy."
+  },
+  {
+   "at": 23.4,
+   "until": 28.6,
+   "id": "oc.04",
+   "speaker": "York",
+   "text": "I kept thinking there'd be one more hill."
+  },
+  {
+   "at": 30.8,
+   "until": 35.4,
+   "id": "oc.05",
+   "speaker": "Lewis",
+   "text": "I had a speech for this. Nobody asked me for it."
+  },
+  {
+   "at": 57.5,
+   "until": 64.0,
+   "id": "oc.06",
+   "speaker": "Lewis",
+   "text": "We had pulled, and pushed, and walked, until there was no more west to go."
+  }
+ ]
+}

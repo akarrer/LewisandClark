@@ -71,6 +71,10 @@ def main():
         sea += loud * np.where(s < 1.6, (s / 1.6) ** 2.5, np.exp(-(s - 1.6) / 1.5)) * band(r, 24, 70, 2600, 0.55)
         sea += loud * 0.22 * np.exp(-((s - 4.0) / 1.3) ** 2) * band(r, 24, 1800, 6000, 0.2)
     save("surf", sea, 0.6)
+    # A great fall: weight underneath, a roar over it, and the hiss of the spray.
+    own = np.random.default_rng(1306)   # so that the rest stay as they were
+    fall = 1.0 * band(own, 12, 26, 130, 0.5) * sway(own, 12, 14, 0.72) + 0.85 * band(own, 12, 110, 900, 0.7) * sway(own, 12, 8, 0.82) + 0.28 * band(own, 12, 900, 5200, 0.5) * sway(own, 12, 20, 0.7)
+    save("falls", fall, 0.7)
     # Crickets: three of them, never quite together.
     n = 10 * RATE
     t = np.arange(n) / RATE

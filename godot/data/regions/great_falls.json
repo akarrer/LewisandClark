@@ -218,6 +218,7 @@
     }
   ],
   "features": {
+    "vista": {"hours": [5.5, 19.5], "cutscene": "the_falls", "flag": "saw_the_falls", "near": [[268, 385, 75], [226, 380, 45]]},
     "landmark": {
       "at": "fall_top",
       "name": "The Great Fall",

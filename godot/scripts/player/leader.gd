@@ -129,6 +129,11 @@ func _physics_process(delta: float) -> void:
 	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch + kick
 
 
+func look_toward(p: Vector3) -> void:
+	_yaw = rad_to_deg(atan2(global_position.x - p.x, global_position.z - p.z))
+	camera_rig.global_position = global_position + Vector3(0, 1.65, 0)
+
+
 func camera_forward() -> Vector3:
 	return -Basis(Vector3.UP, deg_to_rad(_yaw)).z
 

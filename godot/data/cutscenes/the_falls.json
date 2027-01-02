@@ -1,0 +1,267 @@
+{
+ "_note": "The first sight of the Great Fall. Times in seconds; a place is a Region point and an offset, or x, height above the water, z. Words are a first draft, for the narrator to revise.",
+ "hint": "Hold any key to go on",
+ "bars": true,
+ "sky": {
+  "cover": 0.24
+ },
+ "gaze": [
+  262,
+  10,
+  318
+ ],
+ "stand": {
+  "lewis": [
+   291,
+   385,
+   262,
+   322
+  ],
+  "clark": [
+   306,
+   398,
+   262,
+   322
+  ],
+  "york": [
+   310,
+   394,
+   262,
+   322
+  ],
+  "drouillard": [
+   302,
+   402,
+   262,
+   322
+  ],
+  "gass": [
+   318,
+   400,
+   262,
+   322
+  ],
+  "floyd": [
+   318,
+   400,
+   262,
+   322
+  ],
+  "private1": [
+   322,
+   404,
+   262,
+   322
+  ],
+  "private2": [
+   326,
+   401,
+   262,
+   322
+  ]
+ },
+ "shots": [
+  {
+   "at": 0,
+   "fade_in": 2.2,
+   "from": [
+    301,
+    3.4,
+    397.5
+   ],
+   "to": [
+    302.0,
+    4.8,
+    397.6
+   ],
+   "look": [
+    270,
+    6.5,
+    346
+   ],
+   "to_look": [
+    264,
+    9.0,
+    338
+   ],
+   "fov": 54,
+   "part": [
+    4.0,
+    10.5
+   ]
+  },
+  {
+   "at": 13,
+   "alone": true,
+   "from": [
+    470,
+    3.2,
+    392
+   ],
+   "to": [
+    338,
+    6.5,
+    346
+   ],
+   "look": [
+    256,
+    13,
+    322
+   ],
+   "to_look": [
+    256,
+    13,
+    320
+   ],
+   "fov": 38,
+   "part": [
+    -2,
+    -1
+   ]
+  },
+  {
+   "at": 22,
+   "alone": true,
+   "from": [
+    298,
+    2.4,
+    350
+   ],
+   "to": [
+    291,
+    2.2,
+    341
+   ],
+   "look": [
+    262,
+    7,
+    322
+   ],
+   "to_look": [
+    256,
+    19,
+    314
+   ],
+   "fov": 62
+  },
+  {
+   "at": 30,
+   "from": [
+    338,
+    9,
+    421
+   ],
+   "to": [
+    333,
+    8.5,
+    417
+   ],
+   "look": [
+    280,
+    7.5,
+    352
+   ],
+   "fov": 46,
+   "to_look": [
+    278,
+    8.0,
+    350
+   ],
+   "bow": 0.13
+  },
+  {
+   "at": 37.5,
+   "from": [
+    295.2,
+    3.0,
+    389.6
+   ],
+   "to": [
+    294.6,
+    2.9,
+    389.0
+   ],
+   "look": [
+    287.0,
+    2.9,
+    378.0
+   ],
+   "fov": 44
+  },
+  {
+   "at": 43,
+   "from": [
+    392,
+    26,
+    402
+   ],
+   "to": [
+    520,
+    82,
+    452
+   ],
+   "look": [
+    258,
+    12,
+    322
+   ],
+   "to_look": [
+    236,
+    16,
+    332
+   ],
+   "fov": 46,
+   "card": [
+    "The Great Falls of the Missouri",
+    "June, 1805"
+   ],
+   "fade_out": 1.2
+  },
+  {
+   "at": 54,
+   "end": true
+  }
+ ],
+ "cues": [
+  {
+   "at": 0.8,
+   "until": 5.0,
+   "id": "gf.01",
+   "speaker": "Lewis",
+   "text": "We had it in our ears for hours before we saw it."
+  },
+  {
+   "at": 14.5,
+   "until": 19.5,
+   "id": "gf.02",
+   "speaker": "Lewis",
+   "text": "All winter, at the fort, they told us it would be here."
+  },
+  {
+   "at": 22.8,
+   "until": 28.2,
+   "id": "gf.03",
+   "speaker": "Lewis",
+   "text": "The whole Missouri goes over here, and does not slow down to do it."
+  },
+  {
+   "at": 31,
+   "until": 36.2,
+   "id": "gf.04",
+   "speaker": "Lewis",
+   "text": "There is a rainbow standing in the foot of it. I counted it among the party."
+  },
+  {
+   "at": 38.2,
+   "until": 42.4,
+   "id": "gf.05",
+   "speaker": "Lewis",
+   "text": "I wished for a painter. I had a pencil."
+  }
+ ],
+ "light": [
+  8.0,
+  10.5
+ ],
+ "veil": true
+}

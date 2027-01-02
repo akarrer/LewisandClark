@@ -7,7 +7,7 @@ extends Node
 const DIR := "res://audio/"
 const QUIET := -60.0
 ## How loud each steady sound is at its loudest, in decibels.
-const FULL := {"river": -13.0, "surf": -6.0, "wind": -17.0, "rain": -9.0, "crickets": -23.0}
+const FULL := {"falls": -3.0, "river": -13.0, "surf": -6.0, "wind": -17.0, "rain": -9.0, "crickets": -23.0}
 
 static var _kept := {}
 
@@ -19,6 +19,7 @@ var _foot: AudioStreamPlayer
 var _walked := 0.0
 var _flashed := false
 var _ocean := false
+var _fall_z := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -52,6 +53,13 @@ func build(p_terrain: Terrain, p_sky: SkyAndWeather, p_leader: Leader) -> void:
 	sky = p_sky
 	leader = p_leader
 	_ocean = terrain.region.data.has("ocean")
+	if terrain.meta.has("falls"):
+		var least := INF
+		for z in range(0, int(Terrain.SIZE), 4):
+			var d := terrain.flow_distance(float(terrain.meta["falls"]["x"]), z)
+			if d < least:
+				least = d
+				_fall_z = z
 	for called in FULL:
 		var p := AudioStreamPlayer.new()
 		p.stream = sound(called, true)
@@ -85,8 +93,14 @@ func levels() -> Dictionary:
 		sea = clampf(1.0 - (p.x - 250.0) / 420.0, 0.0, 1.0)
 	var frozen := terrain.frozen()
 	var summer := sky.month_now in [6, 7, 8, 9] and not sky.winter
+	# A fall is heard long before it is seen, and close to it there is nothing else.
+	var roar := 0.0
+	if terrain.meta.has("falls"):
+		var from := Vector2(p.x - float(terrain.meta["falls"]["x"]) - 8.0, p.z - _fall_z).length()
+		roar = clampf(1.15 * exp(-maxf(from - 25.0, 0.0) / 105.0), 0.03, 1.0)
 	return {
-		"river": 0.0 if frozen else exp(-off / 38.0) * (1.0 - sea),
+		"falls": roar,
+		"river": 0.0 if frozen else exp(-off / 38.0) * (1.0 - sea) * (1.0 - 0.8 * roar),
 		"surf": sea * sea,
 		"wind": clampf(0.35 + 0.02 * (p.y - 2.0) + sky.storm * 0.7 + (0.25 if sky.winter else 0.0), 0.0, 1.0),
 		"rain": 0.0 if sky.winter else clampf(sky.storm * 1.2 - 0.2, 0.0, 1.0),

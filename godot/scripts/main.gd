@@ -459,6 +459,39 @@ func _stage(delta: float) -> bool:
 	return true
 
 
+var _veil_open := false
+
+
+func _open_veil() -> void:
+	for v in find_children("FallsVeil", "", true, false):
+		v.seen = true
+
+
+func _watch_vista() -> bool:
+	## The one thing a Region was crossed for. It is seen once, the first time he
+	## comes near enough ("vista" in the Region's file).
+	var v := terrain.region.feature("vista")
+	if not v.is_empty() and state.flags.get(str(v["flag"]), false):
+		if not _veil_open:
+			_veil_open = true   # he has been here before: nothing is hidden from him
+			_open_veil()
+		return false
+	if v.is_empty() or not (_played or "--vista" in OS.get_cmdline_user_args()):
+		return false
+	if _at_title() or _leaving or _fighting() or (scenario != null and not _scenario_waiting) or not _moment.is_empty():
+		return false
+	var hours: Array = v.get("hours", [0.0, 24.0])   # by daylight, or it waits for the next day
+	if state.minute_of_day < float(hours[0]) * 60.0 or state.minute_of_day > float(hours[1]) * 60.0:
+		return false
+	var p := leader.global_position
+	if not v["near"].any(func(c): return Vector2(p.x - float(c[0]), p.z - float(c[1])).length() < float(c[2])):
+		return false
+	state.flags[str(v["flag"])] = true
+	_play(str(v["cutscene"]))
+	_open_veil()
+	return true
+
+
 func _play(id: String) -> void:
 	if cutscene == null:
 		cutscene = Cutscene.new()
@@ -506,6 +539,8 @@ func _process(delta: float) -> void:
 		_start_moment(started)
 	_run_moment(delta)
 
+	if _watch_vista():
+		return
 	_nearby = _find_nearby()
 	var prompt := ""
 	if _nearby:

@@ -48,6 +48,9 @@ static func build(terrain: Terrain) -> Node3D:
 	sheet.mesh = st.commit()
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(sheet)
+	var veil := FallsVeil.new()
+	veil.build(Vector3(lip(terrain, zs[zs.size() / 2]) + 2.0, 0.0, zs[zs.size() / 2]), drop, float(zs.size()))
+	n.add_child(veil)
 	# Spray: boiling at the foot, and a slow cloud standing over it.
 	for i in 5:
 		var at := zs[int(lerpf(zs.size() * 0.08, zs.size() * 0.92, i / 4.0))]
