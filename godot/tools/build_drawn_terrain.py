@@ -108,14 +108,17 @@ LAYOUTS = {
     # it is a walk over the ice. Hills close the north.
     "fort_mandan": {
         "seed": 1805,
-        "river": [(-40, 430), (110, 470), (250, 520), (400, 560), (560, 575), (720, 560), (880, 590), (1080, 650)],
-        "landing": (640.0, 480.0),
+        "river": [(-40, 720), (120, 655), (280, 585), (430, 525), (570, 497), (720, 500), (880, 525), (1080, 610)],
+        "landing": (620.0, 420.0),
         "islands": [(430.0, -4.0, 100.0, 17.0, 0.5)],
-        "upland": 8.0,
+        "upland": 0.0,
         "rise_at": (350.0, 230.0),
-        "hills": [(240.0, 120.0, 80.0, 50.0, 14.0), (520.0, 90.0, 90.0, 46.0, 18.0), (820.0, 130.0, 70.0, 60.0, 13.0)],
-        "far_bank": 7.0,
-        "provenance": "Drawn by hand from the 1814 edition's account of the fort and the towns; to be replaced by USGS 3DEP.",
+        "hills": [],
+        "far_bank": 0.0,
+        "survey": {"tiles": ["USGS_1_n48w102.tif"], "lat": 47.3257, "lon": -101.1589, "at": (0.0, 0.0),
+                   "metres": 8000.0, "scale": 0.38, "floor": 14.0, "wall": 40.0, "terrace": 3.6,
+                   "benches": [(595.0, 395.0, 45.0)]},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n48w102 (public domain). The Missouri has moved across its bottom since; it is drawn far enough from the north bluffs to leave the fort its timber.",
     },
     # The mouth of the Bad (Teton) River, on the south-west shore across from
     # where Pierre is now. The Missouri runs east here, so this bank is south of

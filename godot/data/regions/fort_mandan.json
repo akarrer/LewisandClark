@@ -19,8 +19,8 @@
       "note": "The landing, between the fort and the boats.",
       "rule": "bank_stand",
       "rect": [
-        610,
-        455,
+        590,
+        400,
         60,
         50
       ],
@@ -83,12 +83,12 @@
       "note": "The lower Mandan town, over the river.",
       "rule": "bank_stand",
       "rect": [
-        330,
-        670,
+        400,
+        720,
         70,
-        60
+        50
       ],
-      "from_water": 140.0
+      "from_water": 205.0
     },
     {
       "name": "town_gate",
@@ -117,8 +117,8 @@
       "note": "Where the herds come down toward the timber.",
       "rule": "flat_upland",
       "rect": [
-        760,
-        690,
+        780,
+        640,
         130,
         110
       ],
@@ -129,8 +129,8 @@
       "note": "The edge of the timber upriver.",
       "rule": "bank_stand",
       "rect": [
-        330,
-        400,
+        320,
+        410,
         70,
         60
       ],
@@ -150,9 +150,9 @@
       "rule": "highest",
       "rect": [
         440,
-        50,
-        160,
-        90
+        130,
+        170,
+        110
       ]
     },
     {
