@@ -104,6 +104,9 @@ func _ready() -> void:
 	var sounds := Sounds.new()
 	sounds.build(terrain, sky, leader)
 	add_child(sounds)
+	fiddle = Fiddle.new()
+	fiddle.build(self)
+	add_child(fiddle)
 	for grass in GrassField.fields(terrain, leader.camera):
 		add_child(grass)
 	var picture := Picture.new()
@@ -468,6 +471,7 @@ func _near_vista(and_by: float) -> bool:
 	return v["near"].any(func(c): return Vector2(p.x - float(c[0]), p.z - float(c[1])).length() < float(c[2]) + and_by)
 
 
+var fiddle: Fiddle
 var _veil_open := false
 
 
@@ -921,6 +925,7 @@ func _run_skirmish(delta: float) -> void:
 
 func _scenario_over() -> void:
 	## Back to whatever the day was waiting on, or to nothing.
+	# A tune once begun is played to its end, whoever has stopped talking.
 	scenario = _held
 	_scenario_waiting = _held != null
 	_held = null
@@ -1061,6 +1066,8 @@ func _advance_scenario() -> void:
 
 
 func _speak_node() -> void:
+	if scenario.node().has("music"):
+		fiddle.ask(str(scenario.node()["music"]))
 	scenario_prompt.play(scenario.lines(_world()), func():
 		if scenario.done:
 			_scenario_over()

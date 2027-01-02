@@ -453,3 +453,12 @@ func _flags_made(o: Variant, made: Dictionary) -> void:
 				made[str(e["flag"])] = true
 		for v in o.values():
 			_flags_made(v, made)
+
+
+func test_every_tune_called_for_has_been_made():
+	for id in Scenario.all_ids():
+		for n in Scenario.load_scenario(id).def["nodes"].values():
+			if n.has("music"):
+				t.check(FileAccess.file_exists("res://audio/%s.wav" % n["music"]) or ResourceLoader.exists("res://audio/%s.wav" % n["music"]), "%s: there is no %s" % [id, n["music"]])
+	var c := Cutscene.load_def("the_pacific")
+	t.check(ResourceLoader.exists("res://audio/%s.wav" % c["music"]["tune"]), "and the one for the ocean")

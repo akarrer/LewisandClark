@@ -145,6 +145,7 @@
    ]
   },
   "reel": {
+   "music": "fiddle_reel",
    "effects": [
     {
      "give": [
@@ -169,6 +170,7 @@
    "end": true
   },
   "york": {
+   "music": "fiddle_reel",
    "lines": [
     {
      "speaker": "York",

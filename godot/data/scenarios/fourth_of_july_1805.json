@@ -79,6 +79,7 @@
    ]
   },
   "dance": {
+   "music": "fiddle_reel",
    "lines": [
     {
      "speaker": "Sgt. Gass",
@@ -118,6 +119,7 @@
    ]
   },
   "dry": {
+   "music": "fiddle_air",
    "effects": [
     {
      "journal": "The Fourth of July, without a dram. The men were civil about it."

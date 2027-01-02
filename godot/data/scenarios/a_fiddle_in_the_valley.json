@@ -94,6 +94,7 @@
    ]
   },
   "dance": {
+   "music": "fiddle_reel",
    "effects": [
     {
      "journal": "I directed the fiddle to be played, and the party danced very merrily, much to the amusement and gratification of the natives."
@@ -108,6 +109,7 @@
    "end": true
   },
   "theirs": {
+   "music": "fiddle_air",
    "effects": [
     {
      "journal": "The Shoshone danced until late. I was woken several times in the night by their yells, and too tired to be kept awake by it."
@@ -122,6 +124,7 @@
    "end": true
   },
   "sit": {
+   "music": "fiddle_reel",
    "effects": [
     {
      "journal": "The state of my own mind at this moment did not well accord with the prevailing mirth, as I somewhat feared that the caprice of the Indians might suddenly induce them to withhold their horses from us."

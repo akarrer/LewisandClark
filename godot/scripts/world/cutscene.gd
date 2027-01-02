@@ -69,6 +69,8 @@ func play(p_main: Node, id: String) -> void:
 func skip() -> void:
 	_caption.text = ""
 	_voice.stop()
+	if def.has("music"):
+		main.fiddle.leave_off()
 	_finish()
 	talking = false
 	_sheet.visible = false
@@ -302,6 +304,10 @@ func _rim(a: float) -> void:
 
 
 func _say() -> void:
+	var music: Dictionary = def.get("music", {})
+	if playing and not music.is_empty() and not _said.has("music") and t >= float(music["at"]):
+		_said["music"] = true
+		main.fiddle.ask(str(music["tune"]), float(music.get("loud", -11.0)))
 	_caption.text = ""
 	var left := false
 	for c: Dictionary in def["cues"]:

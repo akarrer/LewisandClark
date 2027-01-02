@@ -1,6 +1,11 @@
 {
  "_note": "The end of the way west. The rain stops, and they stand in front of it until the light has gone. Times in seconds; a place is a Region point and an offset, or x, height above the water, z. Words are a first draft, for the narrator to revise.",
  "hint": "Hold any key to go on",
+ "music": {
+  "tune": "fiddle_air",
+  "at": 11.5,
+  "loud": -9.0
+ },
  "bars": true,
  "sky": {
   "cover": 0.3
