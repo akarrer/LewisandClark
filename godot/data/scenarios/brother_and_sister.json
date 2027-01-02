@@ -199,6 +199,13 @@
     },
     {
      "speaker": "Cameahwait",
+     "text": "You went outside, and you took your men with you. I saw that.",
+     "when": {
+      "flag": "left_them_alone"
+     }
+    },
+    {
+     "speaker": "Cameahwait",
      "text": "I have kept the note that you gave me. I would like one of your people to tell me what it says.",
      "when": {
       "flag": "lied_to_cameahwait"

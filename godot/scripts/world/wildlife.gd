@@ -143,6 +143,14 @@ func _add(animal: Node3D, p: Vector3, size: float) -> void:
 var _clock := 0.0
 
 
+var _turn := 0
+
+
+static func turns_at(away: float) -> int:
+	## How many frames an undisturbed animal this far off waits between moves.
+	return 1 if away < 70.0 else 3 if away < 140.0 else 8 if away < 350.0 else 16
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	var t := _clock
@@ -150,9 +158,22 @@ func _process(delta: float) -> void:
 	_wade(delta, t)
 	_loaf(delta, t)
 	var leader := watch.global_position if watch else Vector3.INF
-	for a in _animals:
-		var n: Node3D = a["node"]
+	_turn += 1
+	var glass := watch is Leader and (watch as Leader).glass_amount > 0.05
+	var frame := delta
+	for k in _animals.size():
+		var a := _animals[k]
 		var pos: Vector3 = a["pos"]
+		# A herd is thousands of pieces, and a far one grazing moves a hair's
+		# breadth in a frame: they take turns, each catching up on what it is owed.
+		# Not the near ones, nor any that run, nor through the spyglass.
+		var owed: float = float(a.get("owed", 0.0)) + frame
+		if float(a["flee"]) <= 0.0 and not glass and (_turn + k) % turns_at(pos.distance_to(leader)) != 0:
+			a["owed"] = owed
+			continue
+		a["owed"] = 0.0
+		delta = minf(owed, 0.5)
+		var n: Node3D = a["node"]
 		var home: Vector3 = a["home"]
 		var ph: float = a["phase"]
 		# Wary: a man on foot inside ~45 m sends them trotting off, away from him.

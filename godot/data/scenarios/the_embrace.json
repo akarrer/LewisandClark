@@ -88,6 +88,20 @@
     {
      "speaker": "Drouillard",
      "text": "It means, I am much pleased. Stand still, Captain. They are all going to do it."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "The old woman is riding beside him. She is showing everybody the paint on her face.",
+     "when": {
+      "flag": "painted_their_cheeks"
+     }
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "That one is the girl I caught. She is showing him her arm. Do not stop smiling.",
+     "when": {
+      "flag": "chased_her"
+     }
     }
    ],
    "choices": [

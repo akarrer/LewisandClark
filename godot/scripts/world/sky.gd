@@ -472,7 +472,7 @@ func update(hour: float, delta: float) -> void:
 	# the sky behind it is not fogged, so at full strength the moonlit air in
 	# front of the far bank glowed brighter than the sky, and the cottonwoods
 	# stood against it white as if in snow.
-	sun.light_volumetric_fog_energy = lerpf(1.0, moon_spec * 0.35, night)
+	sun.light_volumetric_fog_energy = lerpf(1.0, moon_spec * 0.35, night) * (1.0 - 0.85 * storm)   # and no sun lights a storm from inside
 
 	sky_mat.set_shader_parameter("zenith_color", zenith)
 	sky_mat.set_shader_parameter("horizon_color", horizon.lerp(Color.WHITE, _flash * 0.5))

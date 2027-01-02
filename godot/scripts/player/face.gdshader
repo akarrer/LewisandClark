@@ -185,7 +185,7 @@ void fragment() {
 
 	ALBEDO = c * cloud_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	// Light thrown up off the ground, so a hat brim does not put his face out.
-	EMISSION = c * mix(0.30, 0.17, smoothstep(0.08, 0.45, light)) * (1.0 - night_amount) * smoothstep(0.0, 0.04, hp.z);
+	EMISSION = c * mix(0.30, 0.17, smoothstep(0.08, 0.45, light)) * (1.0 - smoothstep(0.0, 0.5, night_amount)) * smoothstep(0.0, 0.04, hp.z);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.18;
 	BACKLIGHT = skin * vec3(0.34, 0.22, 0.17) * (1.0 - grown) * (1.0 - seen);

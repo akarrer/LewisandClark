@@ -36,7 +36,7 @@ func build(p_hud: Hud) -> void:
 	panel.anchor_bottom = 1.0
 	panel.offset_left = -430
 	panel.offset_right = 430
-	panel.offset_top = -330
+	panel.offset_top = -150   # no taller than what there is to choose; it grows upward
 	panel.offset_bottom = -150
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var style := StyleBoxFlat.new()

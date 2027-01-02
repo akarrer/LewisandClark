@@ -111,6 +111,20 @@
     {
      "speaker": "Cruzatte",
      "text": "The tall one is Black Buffalo. That one, they call him the Partisan, he has nearly as many lodges, and he does not look at the first one. I have not the words for your speech, Captain. I will do what I can."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He knows what you gave the Yanktons. The flag, the coat, all of it. He has been told how many buttons.",
+     "when": {
+      "flag": "yankton_medals"
+     }
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He says the Yanktons would not smoke with you. He asks me what you did.",
+     "when": {
+      "flag": "yankton_cold"
+     }
     }
    ],
    "choices": [

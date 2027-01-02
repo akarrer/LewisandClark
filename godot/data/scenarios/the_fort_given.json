@@ -60,6 +60,13 @@
     {
      "speaker": "York",
      "text": "There always was."
+    },
+    {
+     "speaker": "Coboway",
+     "text": "Four of my people slept here. They told me that they had to mend it first.",
+     "when": {
+      "flag": "guests_slept"
+     }
     }
    ],
    "choices": [

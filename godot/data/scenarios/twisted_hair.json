@@ -59,6 +59,20 @@
      "text": "You are very thin. I did not like to say so before."
     },
     {
+     "speaker": "Twisted Hair",
+     "text": "They did not sit with you, the first night. I was fishing. I have talked to them about it.",
+     "when": {
+      "flag": "a_cold_night"
+     }
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "The old woman says that you asked who she was. She has told it to everyone, twice.",
+     "when": {
+      "flag": "asked_who_she_is"
+     }
+    },
+    {
      "speaker": "Clark",
      "text": "He's drawn it on an elk skin. Look. That's the river. That's another one. These are sleeps."
     },
@@ -67,6 +81,20 @@
      "text": "I'd lay a compass to it, if the good one weren't at the bottom of the Missouri.",
      "when": {
       "flag": "compass_lost"
+     }
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "One of my young men has an axe from your side. Thin, with holes in it. It came over the mountains from hand to hand. It was here before you.",
+     "when": {
+      "flag": "war_axes"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "That's Shields's work. I stood there and watched him make it.",
+     "when": {
+      "flag": "war_axes"
      }
     }
    ],

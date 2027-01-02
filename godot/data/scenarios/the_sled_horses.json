@@ -43,6 +43,13 @@
      "text": "They were a hundred, Captain. They cut the traces and had two of the horses before we had our mittens off. One of them gave me back my knife. I do not know why."
     },
     {
+     "speaker": "Drouillard",
+     "text": "One of them had a good rope round him, for a belt. I know that rope. We cut it.",
+     "when": {
+      "flag": "cable_cut"
+     }
+    },
+    {
      "speaker": "Clark",
      "text": "Sioux?"
     },

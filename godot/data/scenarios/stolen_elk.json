@@ -57,6 +57,13 @@
     {
      "speaker": "Clatsop",
      "text": "You shot seven, and lay them in my woods, and went home. Some of my people ate some. It was wrong, if they were yours. Here are dogs."
+    },
+    {
+     "speaker": "Clatsop",
+     "text": "Before that, you left elk for us, and came and told us where. So some of them thought that it was the same.",
+     "when": {
+      "flag": "shared_the_elk"
+     }
     }
    ],
    "choices": [

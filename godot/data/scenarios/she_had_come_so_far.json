@@ -36,6 +36,27 @@
     {
      "speaker": "Sacagawea",
      "text": "I have walked as far as you. I carried more. All that way you talked about this water. Now there is a fish there as big as a house, too, and I am not to see the one or the other. I think that is hard."
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "At the fort you asked about me, and not only about him. So ask now.",
+     "when": {
+      "flag": "asked_sacagawea"
+     }
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "You took me up a hill once to look at a spring, because it was blue. This is bigger.",
+     "when": {
+      "flag": "showed_her_the_spring"
+     }
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "At the falls you bled me until I could not stand. Then I stood up, and I walked here.",
+     "when": {
+      "flag": "bled_her"
+     }
     }
    ],
    "choices": [

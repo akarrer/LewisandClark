@@ -245,6 +245,8 @@ func _add_summer() -> void:
 	var motes := Motes.new()
 	motes.build(terrain)
 	motes.follow = leader.camera
+	motes.weather = sky
+	motes.fireflies = not terrain.region.data.has("ocean") and not terrain.region.data.has("mountains")
 	add_child(motes)
 
 
@@ -267,6 +269,9 @@ func _come_into_the_region() -> void:
 	# `--standing=oto_missouria:-40` opens with a Nation already thinking so, to
 	# see what becomes of a council when the Corps has behaved badly.
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--remember="):   # and with things already done: --remember=flag,flag
+			for f in a.substr(11).split(","):
+				state.flags[f] = true
 		if a.begins_with("--standing="):
 			var said := a.substr(11).split(":")
 			state.standing[said[0]] = int(said[1])

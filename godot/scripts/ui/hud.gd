@@ -79,7 +79,7 @@ func _ready() -> void:
 	subtitle = _label(root, 26, Color(1, 1, 1))
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_anchor(subtitle, 0.5, 1.0, -620, -200, 620, -90)
+	_anchor(subtitle, 0.5, 1.0, -480, -200, 480, -90)
 
 	toasts = VBoxContainer.new()
 	root.add_child(toasts)

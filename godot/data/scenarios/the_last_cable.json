@@ -87,6 +87,20 @@
     {
      "speaker": "Lewis",
      "text": "We have given them tobacco."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "They say you paid for a cable before. They say it is what you do.",
+     "when": {
+      "flag": "paid_for_cable"
+     }
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "Black Buffalo says: you told him that the river is open. He says yes. It is open to people who stop and talk.",
+     "when": {
+      "flag": "river_open"
+     }
     }
    ],
    "choices": [

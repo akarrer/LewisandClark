@@ -44,6 +44,13 @@
      "when": {
       "flag": "whiskey_gone"
      }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "You kept some back on the Fourth, sir, for the mountains. The mountains had it.",
+     "when": {
+      "flag": "kept_the_whiskey"
+     }
     }
    ],
    "choices": [
@@ -82,6 +89,13 @@
     {
      "speaker": "York",
      "text": "That's the elk. That one is the fish. You can tell, because the fish is worse."
+    },
+    {
+     "speaker": "York",
+     "text": "There's some of them asking is there any dog. I never thought I'd hear it asked that way.",
+     "when": {
+      "flag": "ate_dog"
+     }
     }
    ],
    "choices": [
