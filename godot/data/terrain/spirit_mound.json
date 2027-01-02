@@ -1,10 +1,10 @@
 {
- "source": "Drawn by hand from the captains' descriptions, 25 August 1804; to be replaced by USGS 3DEP.",
- "drawn": true,
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n43w097 (public domain) for Spirit Mound and its prairie. The Missouri and its bluffs are drawn from the captains' descriptions, 25 to 31 August 1804.",
+ "drawn": false,
  "grid": 257,
  "row0": "north",
  "game_size_m": 1024.0,
- "vertical_scale": 0.5,
+ "vertical_scale": 0.7,
  "floodplain_y": 1.2,
  "river_half_width_m": 40.0,
  "river_1804": [

@@ -163,9 +163,13 @@ LAYOUTS = {
         "islands": [(300.0, 6.0, 90.0, 18.0, 0.45), (900.0, -8.0, 80.0, 14.0, -0.6)],
         "upland": 7.0,
         "rise_at": (600.0, 470.0),  # z where the bottom starts up, and where it is prairie
-        "hills": [(540.0, 210.0, 46.0, 78.0, 21.0)],
+        "hills": [],
         "far_bank": 20.0,  # the chalk bluffs standing over the south shore
-        "provenance": "Drawn by hand from the captains' descriptions, 25 August 1804; to be replaced by USGS 3DEP.",
+        # The mound and three kilometres of its prairie are real; the river, which is
+        # out of sight to the south, is drawn up to it, bottom, bluffs and all.
+        "survey": {"tiles": ["USGS_1_n43w097.tif"], "lat": 42.8743, "lon": -96.9590, "at": (540.0, 210.0),
+                   "metres": 3000.0, "water": 365.0, "scale": 0.7, "floor": 16.0, "wall": 40.0, "north_of": (440.0, 600.0)},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n43w097 (public domain) for Spirit Mound and its prairie. The Missouri and its bluffs are drawn from the captains' descriptions, 25 to 31 August 1804.",
     },
 }
 
@@ -210,7 +214,10 @@ def over_water(sv, courses, gx, gz, cell):
     its length does not tilt the game's level rivers."""
     real = surveyed(sv)
     if "water" in sv:
-        return np.maximum(real - sv["water"], 0.0) * sv["scale"]
+        rise = np.maximum(real - sv["water"], 0.0) * sv["scale"]
+        if "north_of" in sv:
+            rise = rise * (1 - smooth((gz - sv["north_of"][0]) / (sv["north_of"][1] - sv["north_of"][0])))
+        return rise
     pts = []
     for course in courses:
         for x, z in bh.catmull_rom(course, 4):
@@ -282,7 +289,7 @@ def main() -> int:
     south = (bank[None, :] - gz) if south_side else (gz - bank[None, :])
     land = land + lay["far_bank"] * smooth((south - 62.0) / 55.0) * (1.0 + 0.12 * bumps(rng, 12))
 
-    if "survey" in lay:
+    if "survey" in lay and not lay["upland"]:
         land = np.maximum(land, bh.FLOODPLAIN_Y - 0.2)   # the survey has the hollows; none of ours
     bh.ISLANDS = lay["islands"]
     game, flow, along = bh.carve_river(land, gx, gz, poly, np.random.default_rng(lay["seed"] * 2), lay["landing"])

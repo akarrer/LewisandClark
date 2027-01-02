@@ -7,6 +7,6 @@ Each Region carries at least five **Errands**: optional Scenarios taken up at a 
 ## Consequences
 
 - `tests/test_errands.gd` fails a Region that has a way out and fewer than five Errands.
-- A Region's ground may be drawn first (`tools/build_drawn_terrain.py`) and baked from USGS data afterwards, so content never waits on a survey. Places are search rules, so they move with the ground. Surveyed so far: Council Bluff and the Great Falls (1 January 2027).
+- A Region's ground may be drawn first (`tools/build_drawn_terrain.py`) and baked from USGS data afterwards, so content never waits on a survey. Places are search rules, so they move with the ground. All eight were surveyed by 1 January 2027: a layout's `"survey"` gives the land, and the rivers, beaches, roads and any place brought in from a distance are still drawn. Weippe joins two surveys; Spirit Mound's river bottom and Fort Clatsop's headland are drawn.
 - Scenarios after Council Bluff are dated by the day since the Corps came into the Region (`day`, `from_day`), so a late expedition still meets its history.
 - If time runs short Regions are cut from the upstream end, at an Act boundary, never by thinning all eight. See `docs/launch-plan.md`.
