@@ -33,6 +33,34 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "I've counted them, sir. It's the number that it was."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Nobody'll find that cache, sir. I put the sods back myself, and I've lost it.",
+     "when": {
+      "flag": "good_cache"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "I have his drawing. He put in a mountain, and then he looked at me, and he put in some more.",
+     "when": {
+      "flag": "toby_drew"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "No guide, then. Well, west can't be hard to find. It's where the mountains are.",
+     "when": {
+      "flag": "no_guide"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "They were hungry, and they stayed for us. I hope that goes in the book, Captain.",
+     "when": {
+      "flag": "word_kept"
+     }
     }
    ],
    "choices": [

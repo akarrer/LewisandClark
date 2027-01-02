@@ -170,36 +170,138 @@
    "roll": [
     [
      "Council Bluff",
-     "August, 1804"
+     "August, 1804",
+     [
+      [
+       "blood_at_council_bluff",
+       "The first blood"
+      ],
+      [
+       "oto_hostages",
+       "Two chiefs, held until we had our man"
+      ],
+      [
+       "oto_disarmed",
+       "They came to council, and we took their guns"
+      ],
+      [
+       "fixed_position",
+       "Where I knew to the minute where I was"
+      ]
+     ]
     ],
     [
      "Spirit Mound",
-     "August, 1804"
+     "August, 1804",
+     [
+      [
+       "blood_at_calumet_bluff",
+       "The council that ended in blood"
+      ],
+      [
+       "mound_respect",
+       "The rifles left at the foot of it"
+      ],
+      [
+       "mound_forced",
+       "Up it at a run, before the heat"
+      ]
+     ]
     ],
     [
      "Bad River",
-     "September, 1804"
+     "September, 1804",
+     [
+      [
+       "teton_fought",
+       "Where we fought the Teton"
+      ],
+      [
+       "toll_paid",
+       "Where we paid the toll"
+      ],
+      [
+       "passed_the_teton",
+       "Three days, and not a shot"
+      ]
+     ]
     ],
     [
      "Fort Mandan",
-     "The winter"
+     "The winter",
+     [
+      [
+       "fought_on_the_ice",
+       "The fight on the ice"
+      ],
+      [
+       "midwife",
+       "Where the old woman crossed the ice, and a boy was born"
+      ],
+      [
+       "jean_baptiste",
+       "Where the boy was born"
+      ]
+     ]
     ],
     [
      "The Great Falls",
-     "June, 1805"
+     "June, 1805",
+     [
+      [
+       "iron_boat_floats",
+       "Where the iron boat floated"
+      ],
+      [
+       "sacagawea_well",
+       "Where she got well"
+      ]
+     ]
     ],
     [
      "Camp Fortunate",
-     "August, 1805"
+     "August, 1805",
+     [
+      [
+       "fought_the_shoshone",
+       "The fight over the horses"
+      ],
+      [
+       "lied_to_cameahwait",
+       "The note, and what we said was in it"
+      ],
+      [
+       "word_kept",
+       "Where Cameahwait kept his word"
+      ]
+     ]
     ],
     [
      "Weippe Prairie",
-     "September, 1805"
+     "September, 1805",
+     [
+      [
+       "fought_the_nez_perce",
+       "They gave us supper, and we fought them"
+      ],
+      [
+       "robbed_weippe",
+       "The food we took from empty houses"
+      ],
+      [
+       "she_spoke",
+       "Where an old woman spoke for us"
+      ],
+      [
+       "knows_watkuweis",
+       "Where Watkuweis spoke for us"
+      ]
+     ]
     ]
    ]
   },
   {
-   "at": 53,
+   "at": 61.0,
    "hour": 16.42,
    "to_hour": 16.55,
    "from": [
@@ -230,7 +332,7 @@
    "fade_out": 2.5
   },
   {
-   "at": 67,
+   "at": 75.0,
    "end": true
   }
  ],
@@ -271,8 +373,8 @@
    "text": "I had a speech for this. Nobody asked me for it."
   },
   {
-   "at": 57.5,
-   "until": 64.0,
+   "at": 65.5,
+   "until": 72.0,
    "id": "oc.06",
    "speaker": "Lewis",
    "text": "We had pulled, and pushed, and walked, until there was no more west to go."

@@ -33,6 +33,13 @@
     {
      "speaker": "Sgt. Gass",
      "text": "There's tallow, sir. There's a bit of tallow."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "It's all elk, sir. We've eaten the elk, and we're wearing the elk. You may as well read by him.",
+     "when": {
+      "flag": "elk_all_winter"
+     }
     }
    ],
    "choices": [

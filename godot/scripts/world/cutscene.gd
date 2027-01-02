@@ -277,6 +277,11 @@ func _show(delta: float) -> void:
 		var part := k * names.size() - n
 		_card.text = str(names[n][0])
 		_under.text = str(names[n][1])
+		# And what he did there, if it was a thing he would think of now.
+		for did: Array in (names[n][2] if names[n].size() > 2 else []):
+			if main.state.flags.get(str(did[0]), false):
+				_under.text = str(did[1])
+				break
 		_card.visible_ratio = 1.0
 		_card.modulate.a = smoothstep(0.0, 0.25, part) * smoothstep(1.0, 0.75, part)
 		_under.modulate.a = _card.modulate.a

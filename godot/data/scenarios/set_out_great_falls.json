@@ -32,6 +32,34 @@
     {
      "speaker": "Clark",
      "text": "A month. We'd allowed a day."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I look at that compass every hour now, and it's not to see where north is.",
+     "when": {
+      "flag": "compass_saved"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I've still got the lump from the hail. I've got used to it.",
+     "when": {
+      "flag": "stayed_in_the_hail"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "She's walked most of it, since you put the physic away.",
+     "when": {
+      "flag": "no_more_physic"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The men want to know if they can keep the sail on, sir. They liked that.",
+     "when": {
+      "flag": "sail_on_land"
+     }
     }
    ],
    "choices": [

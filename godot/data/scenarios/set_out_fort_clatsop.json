@@ -40,6 +40,34 @@
      "when": {
       "flag": "moccasins_made"
      }
+    },
+    {
+     "speaker": "York",
+     "text": "Everybody has a hat now that keeps the rain off. So it stopped.",
+     "when": {
+      "flag": "cedar_hats"
+     }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Bratton walked down here by himself, sir. He'd like it noticed.",
+     "when": {
+      "flag": "sweated_bratton"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "Twisted Hair has our saddles. I've thought about those saddles all winter.",
+     "when": {
+      "flag": "saddles_kept"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "I buried those saddles so that nobody could find them. I've thought about that all winter.",
+     "when": {
+      "flag": "saddles_buried"
+     }
     }
    ],
    "choices": [
@@ -99,6 +127,20 @@
     {
      "speaker": "Clark",
      "text": "Towards breakfast. East. Home."
+    },
+    {
+     "speaker": "York",
+     "text": "She's up in front. She's been in front since the whale.",
+     "when": {
+      "flag": "she_went_first"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "We had best go with the tide, sir. Nobody here is going to wave.",
+     "when": {
+      "flag": "fought_the_clatsop"
+     }
     }
    ],
    "end": true

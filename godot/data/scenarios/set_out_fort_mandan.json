@@ -28,6 +28,27 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Six canoes and the two pirogues, Captain. Thirty-two of us, and one of those asleep. There's nobody past here has ever seen a map of it."
+    },
+    {
+     "speaker": "Clark",
+     "text": "If the keelboat sinks, we have the second copy. If we sink, they have the first.",
+     "when": {
+      "flag": "second_copy"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I can feel nine of my toes, Captain. I've decided nine is plenty.",
+     "when": {
+      "flag": "york_warmed"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There'll be Sioux on the bank who remember the ice, sir. I've put a man in every bow.",
+     "when": {
+      "flag": "fought_on_the_ice"
+     }
     }
    ],
    "choices": [
@@ -63,6 +84,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Shove off! Handsomely, now!"
+    },
+    {
+     "speaker": "York",
+     "text": "That old woman came down to look at the boy. She counted his toes, and then she looked at mine.",
+     "when": {
+      "flag": "midwife"
+     }
     }
    ],
    "end": true

@@ -47,6 +47,10 @@ func test_what_a_region_was_crossed_for():
 				if s.has(what):
 					t.check(s[what][0] is float or terrain.points.has(str(s[what][0])), "%s: there is no %s" % [id, s[what][0]])
 		t.check(d["shots"][-1].get("end", false), "%s ends" % id)
+		for s in d["shots"]:
+			for named: Array in s.get("roll", []):
+				for did: Array in (named[2] if named.size() > 2 else []):
+					t.check(_something_sets(str(did[0])), "%s: nothing sets %s" % [id, did[0]])
 		for who in d["stand"]:
 			var w: Array = d["stand"][who]
 			t.check(terrain.height_at(float(w[0]), float(w[1])) > Terrain.WATER_Y, "%s: %s stands on dry ground" % [id, who])
@@ -56,3 +60,17 @@ func test_what_a_region_was_crossed_for():
 			till = float(c["until"])
 			t.check(str(c["text"]).split(" ").size() / (till - float(c["at"])) < 3.2, "%s: there is time to read %s" % [id, c["id"]])
 		terrain.free()
+
+
+var _effects := ""
+
+
+func _something_sets(flag: String) -> bool:
+	if _effects == "":
+		for f in DirAccess.get_files_at("res://data/scenarios"):
+			if f.ends_with(".json"):
+				for n in JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios/" + f)).get("nodes", {}).values():
+					_effects += JSON.stringify(n.get("effects", []))
+					for c in n.get("choices", []):
+						_effects += JSON.stringify(c)
+	return _effects.contains("\"flag\":\"%s\"" % flag)

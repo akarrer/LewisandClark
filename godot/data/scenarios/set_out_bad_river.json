@@ -24,6 +24,27 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Frost on the oars this morning, Captain. If we mean to winter with the Mandan we had better go and find them."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "I've written the tobacco down as paid, sir. I didn't write what for.",
+     "when": {
+      "flag": "toll_paid"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "That dog came down to see us off. Nobody else did.",
+     "when": {
+      "flag": "passed_the_teton"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The ones who can't row are in the pirogue, sir, out of the wind.",
+     "when": {
+      "flag": "teton_fought"
+     }
     }
    ],
    "choices": [
@@ -53,6 +74,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Shove off! Handsomely, now!"
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Shannon's in the boat, sir. I look every time, since.",
+     "when": {
+      "flag": "shannon_ahead"
+     }
     }
    ],
    "end": true

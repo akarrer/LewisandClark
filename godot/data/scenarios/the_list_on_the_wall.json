@@ -33,6 +33,20 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "I've done the names, sir. Do I put in York?"
+    },
+    {
+     "speaker": "York",
+     "text": "She's never asked about the belt, Captain. I'd feel better if she did.",
+     "when": {
+      "flag": "took_the_belt"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That robe weighs nothing. I keep thinking that you've lost it.",
+     "when": {
+      "flag": "has_otter_robe"
+     }
     }
    ],
    "choices": [

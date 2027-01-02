@@ -33,6 +33,41 @@
     {
      "speaker": "Clark",
      "text": "It's going the right way, York. Look at it. It's going our way."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "There's men who still can't look at a root, sir. It'd have been all of them, but for the one cup.",
+     "when": {
+      "flag": "rationed_the_roots"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I've still got Captain Clark's pills. Nobody's asked. I'd like it if nobody asked.",
+     "when": {
+      "flag": "hid_the_pills"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "Nobody has come down to see us off. I wouldn't have.",
+     "when": {
+      "flag": "fought_the_nez_perce"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "We've eaten the horses, one way and another. So I hope that the river goes all the way.",
+     "when": {
+      "flag": "sold_the_horses"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "We've no horses now. So I hope that the river goes all the way.",
+     "when": {
+      "flag": "horses_loose"
+     }
     }
    ],
    "choices": [
