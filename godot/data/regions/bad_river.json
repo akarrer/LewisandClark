@@ -3,6 +3,7 @@
   "name": "Bad River",
   "note": "24 to 28 September 1804, at the mouth of the Bad, which the Corps called the Teton. The council ground is a bar at its mouth, the camp is just above it, and Black Buffalo's lodges, some miles further up in history, are within a walk. His bank is the south-west one, so the river is to the north of him here.",
   "look": {
+    "stone": [1.15, 1.05, 0.95],
     "note": "Late September on the shale: short curly grass, grey gumbo banks, sage, and the cottonwoods gone yellow.",
     "gold": [0.7, 0.64, 0.46],
     "green": [0.57, 0.56, 0.4],

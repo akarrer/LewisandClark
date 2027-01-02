@@ -157,7 +157,16 @@ func _mesh(name: String, kind: String) -> Mesh:
 func _with_wind(mesh: Mesh, profile: Dictionary) -> Mesh:
 	## Swap each textured surface's material for the wind shader, keeping its texture.
 	if profile.is_empty():
-		return mesh
+		# Rocks: of the same stone as the ground they lie on.
+		var stone: Array = terrain.look().get("stone", [])
+		if stone.is_empty():
+			return mesh
+		var tinted: Mesh = mesh.duplicate()
+		for s in tinted.get_surface_count():
+			var rm := tinted.surface_get_material(s).duplicate() as BaseMaterial3D
+			rm.albedo_color = Color(float(stone[0]), float(stone[1]), float(stone[2]))
+			tinted.surface_set_material(s, rm)
+		return tinted
 	var out: Mesh = mesh.duplicate()
 	var height := maxf(mesh.get_aabb().end.y, 0.5)
 	for s in out.get_surface_count():
@@ -313,7 +322,12 @@ func _bush_ok(p: Vector3) -> bool:
 
 
 func _open_ok(p: Vector3) -> bool:
-	## Out on the dry ground, in drifts, and off the bars and the paths.
+	## Out on the dry ground, in drifts, and off the bars and the paths; on the
+	## coast, where the scrub is fern, under the trees and not in the meadows.
+	if terrain.region.data.has("ocean"):
+		for o in _stands.get("pines", {}).get("open", []):
+			if Vector2((p.x - float(o[0])) / float(o[2]), (p.z - float(o[1])) / float(o[3])).length() < 1.12:
+				return false
 	return _dist_to_river(p) > 20.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) \
 			and terrain.normal_at(p.x, p.z).y > 0.8 and _groves.get_noise_2d(p.x * 2.0 + 90.0, p.z * 2.0) > -0.28
 
@@ -421,8 +435,11 @@ func _cottonwood(variants: Array, p: Vector3, near_water: float) -> void:
 	var stretch := Vector3(rng.randf_range(1.0, 1.3), rng.randf_range(1.05, 1.4), 1.0)
 	stretch.z = stretch.x * rng.randf_range(0.85, 1.15)
 	var lean := Vector3(rng.randf_range(-0.12, 0.12), 1.0, rng.randf_range(-0.12, 0.12))
+	var which: String = variants[rng.randi() % variants.size()]
+	if p.y > float(_stands["cottonwoods"].get("highest", INF)):
+		return   # they want wet feet: none up a dry hillside
 	timber.append(p)
-	_add("cottonwood", variants[rng.randi() % variants.size()], p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)
+	_add("cottonwood", which, p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)
 
 
 func _scatter_groves(spec: Dictionary) -> void:
@@ -834,10 +851,10 @@ const SHRUBS := {
 			"dark": Color(0.48, 0.53, 0.45), "light": Color(0.60, 0.65, 0.56)}},
 	# Sword fern: a green fountain of fronds on the floor of the coast woods.
 	"fern": {"seed": 9100, "wands": [14, 20], "tall": [0.55, 0.95], "root": 0.10, "splay": [0.5, 1.0],
-		"bow": [0.5, 1.1], "stem": 0.007, "from": 0.10, "sprays": [13.0, 17.0], "size": [0.34, 0.46],
+		"bow": [0.3, 0.8], "stem": 0.007, "from": 0.10, "sprays": [13.0, 17.0], "size": [0.34, 0.46],
 		"lean": [0.9, 1.5], "spread": 0.2, "bark": Color(0.30, 0.30, 0.14),
 		"leaf": {"w": 96, "h": 128, "n": 22, "shape": "lance", "pairs": true, "angle": [62.0, 74.0], "len": [34.0, 44.0],
-			"half": [3.6, 4.6], "silver": 0.1, "pale": Color(0.34, 0.48, 0.22),
+			"half": [2.0, 2.7], "silver": 0.1, "pale": Color(0.34, 0.48, 0.22),
 			"dark": Color(0.13, 0.28, 0.11), "light": Color(0.22, 0.40, 0.15)}},
 	# A cottonwood seedling on the bar: one to three straight whips, grey-green
 	# bark, big glossy leaves shaped like a spade.

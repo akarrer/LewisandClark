@@ -3,6 +3,7 @@
   "name": "The Great Falls",
   "note": "13 June to 15 July 1805, on the south side. The Great Fall is the lowest of five; the others are not shown. The portage was about eighteen miles and is pressed into the plain between the ravine, where the boats lie, and the camp at the White Bear Islands above the falls (docs/research/great-falls-portage.md). Nobody was met here.",
   "look": {
+    "stone": [1.45, 1.02, 0.72],
     "note": "June: new short grass, red-brown sandstone, and the mountains still white to the west and south.",
     "gold": [0.58, 0.66, 0.3],
     "green": [0.36, 0.58, 0.24],
@@ -310,7 +311,7 @@
     "seed": 1804,
     "stands": {
       "cottonwoods": {
-        "canopy": 300,
+        "canopy": 0,
         "tries": 420,
         "variants": [
           "twisted_tree_1",

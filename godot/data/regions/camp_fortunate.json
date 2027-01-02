@@ -3,6 +3,7 @@
   "name": "Camp Fortunate",
   "note": "11 to 30 August 1805. The forks of the Jefferson, the dividing ridge, and the Lemhi Shoshone village, which stood thirty miles off on the other side of it and is brought in to a walk (docs/research/shoshone-august-1805.md).",
   "look": {
+    "stone": [1.75, 1.25, 0.80],
     "note": "August at seven thousand feet: sage, bunchgrass, dust, bald brown hills and a hard blue sky.",
     "gold": [0.8, 0.71, 0.5],
     "green": [0.66, 0.63, 0.46],
@@ -275,7 +276,7 @@
     "stands": {
       "scrub": {"tries": 15000, "note": "Big sagebrush over everything dry.", "variants": ["proc_sage_0", "proc_sage_1", "proc_sage_2"]},
       "cottonwoods": {
-        "canopy": 70,
+        "canopy": 0, "highest": 8.0,
         "tries": 160,
         "variants": [
           "twisted_tree_1",

@@ -279,7 +279,7 @@
     "note": "Spruce and hemlock to the back of the dunes.",
     "seed": 1804,
     "stands": {
-      "scrub": {"tries": 9000, "note": "Sword fern.", "variants": ["proc_fern_0", "proc_fern_1", "proc_fern_2"]},
+      "scrub": {"tries": 30000, "note": "Sword fern.", "variants": ["proc_fern_0", "proc_fern_1", "proc_fern_2"]},
       "cottonwoods": {
         "canopy": 0,
         "tries": 20,
