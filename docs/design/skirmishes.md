@@ -6,6 +6,8 @@ Rules `godot/scripts/rules/skirmish.gd`, staging `godot/scripts/world/skirmish_f
 
 The rifle comes into the Leader's hands. Fire with the left mouse button or RT; it takes seven seconds to load, and he cannot load at a run. Moving spoils his aim and makes him harder to hit. C or B calls cease fire, which takes five seconds to be believed. Going 75 metres from the place falls back.
 
+The sights open as he moves and a ring closes round them as he loads (`scripts/ui/fight_marks.gd`). When he is struck his sight jumps and reddens at the edges; the third time he is carried off. The named party is on the ground to either side of him: each man kneels to load, rises to fire, and goes down if he is hit. Whoever was speaking when it began goes to the rear.
+
 It ends one of four ways, each a flag: `fight_drove_off`, `fight_ceased`, `fight_fell_back`, `fight_beaten`. `fight_blood` is set if any of theirs died.
 
 When they break, they run for fourteen seconds and the HUD says to hold fire. The Corps does. The Leader may not, and that is the Deed `pursuit`.
@@ -32,4 +34,4 @@ Watch one: `-- --autopilot --brisk --scenario=empty_awning --standing=oto_missou
 
 ## Not yet
 
-Sound; men reloading and crouching on the Corps' side; the swivel gun; the same rifle for hunting.
+The swivel gun; the same rifle for hunting.

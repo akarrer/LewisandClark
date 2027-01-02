@@ -18,6 +18,8 @@ var look_enabled := true
 ## In hand: the rifle off the back (1), and the spyglass to the eye (2). Only one
 ## at a time -- a man cannot hold both, and the game should not pretend he can.
 var rifle_ready := false
+## Degrees the rifle, or a blow, has thrown his sight up or down; it settles.
+var kick := 0.0
 var glassing := false
 const FOV := 62.0
 const FOV_GLASS := 13.0     # about six power, which is what a pocket glass gave
@@ -123,7 +125,8 @@ func _physics_process(delta: float) -> void:
 
 	camera_rig.global_position = camera_rig.global_position.lerp(global_position + Vector3(0, 1.65, 0), clampf(delta * 12.0, 0.0, 1.0))
 	camera_rig.rotation_degrees.y = _yaw
-	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch
+	kick = lerpf(kick, 0.0, clampf(delta * 6.0, 0.0, 1.0))
+	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch + kick
 
 
 func camera_forward() -> Vector3:

@@ -15,6 +15,7 @@ var _frame_at: Array[float] = []   # when each of those frames ended, for locati
 var _skip_frames := 0              # frames a screenshot cost us: ours, not the game's
 var _fought := false
 var _fight_clock := 0.0
+var _struck_shot := false
 var _fish_show: RiverLife          # --fish: keep something in the air for the camera
 var _fish_t := 0.0
 var _log: Array[String] = []
@@ -758,6 +759,9 @@ func _process(delta: float) -> void:
 						fld.fire()
 				if _fight_clock > 12.0 and "--cease" in OS.get_cmdline_user_args():
 					fld.rules.cease()
+				if fld.hurt > 0.8 and not _struck_shot:
+					_struck_shot = true
+					_shot("fight_struck")
 				for at in [3.0, 9.0, 20.0]:
 					if _fight_clock - delta < at and _fight_clock >= at:
 						_shot("fight_%d" % int(at))

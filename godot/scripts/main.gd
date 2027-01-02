@@ -847,6 +847,11 @@ func _run_skirmish(delta: float) -> void:
 		field.rules.cease()
 	field.live(delta)
 	hud.show_fight(field.status() if _fighting() else "")
+	if _fighting():
+		hud.sights.follow(field, delta)
+	for id in field.news:
+		hud.toast("%s is down." % the_corps.short_name(the_corps.man(id)))
+	field.news.clear()
 
 
 func _scenario_over() -> void:

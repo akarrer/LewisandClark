@@ -1,9 +1,10 @@
 class_name Fighter
 extends CorpsFigure
-## One of the people the Corps is fighting: he goes from cover to cover, rises
+## One of those in a Skirmish, theirs or ours: he goes from cover to cover, rises
 ## to fire, and runs when the rest do. What becomes of him is decided by
 ## Skirmish; this only shows it.
 
+var ours := false
 var goal := Vector3.INF
 var foe: Node3D
 var fleeing := false

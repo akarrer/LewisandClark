@@ -9,7 +9,7 @@ var weather: Label
 var prompt: Label
 var errands: Label
 var fight: Label
-var sights: Label
+var sights: FightMarks
 var subtitle: Label
 var toasts: VBoxContainer
 var fps: Label
@@ -66,11 +66,10 @@ func _ready() -> void:
 	fight = _label(root, 20, Color(1.0, 0.86, 0.5))
 	fight.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_anchor(fight, 0.5, 1.0, -520, -70, 520, -36)
-	sights = _label(root, 34, Color(1.0, 0.93, 0.72))
-	sights.text = "+"
-	sights.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sights.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_anchor(sights, 0.5, 0.5, -30, -30, 30, 30)
+	sights = FightMarks.new()
+	sights.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(sights)
+	root.move_child(sights, glass.get_index() + 1)
 	show_fight("")
 
 	prompt = _label(root, 24, Color(1.0, 0.86, 0.5))

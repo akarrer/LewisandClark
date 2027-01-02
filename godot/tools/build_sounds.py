@@ -94,6 +94,15 @@ def main():
         t = np.arange(int(0.2 * RATE)) / RATE
         step = band(r, 0.2, 90, 1500, 0.5) * np.exp(-t * 34) + 0.35 * band(r, 0.2, 1500, 5200) * np.exp(-((t - 0.05) / 0.03) ** 2)
         save(f"step_{i}", step * np.minimum(1, t * 300) * np.minimum(1, (0.2 - t) * 60), 0.45)
+    # A Skirmish: an arrow going over, an arrow in the ground, a ball passing, a blow.
+    t = np.arange(int(0.55 * RATE)) / RATE
+    save("arrow", band(r, 0.55, 900, 4200, 0.4) * np.exp(-((t - 0.16) / 0.10) ** 2) * (1 + 0.5 * np.sin(2 * np.pi * 38 * t)), 0.5)
+    t = np.arange(int(0.3 * RATE)) / RATE
+    save("thud", band(r, 0.3, 70, 900, 0.6) * np.exp(-t * 30) * np.minimum(1, t * 900) + 0.5 * np.sin(2 * np.pi * 95 * t) * np.sin(2 * np.pi * 27 * t) * np.exp(-t * 18), 0.5)
+    t = np.arange(int(0.4 * RATE)) / RATE
+    save("whizz", np.sin(2 * np.pi * (2600 * t - 2300 * t ** 2)) * np.exp(-((t - 0.13) / 0.06) ** 2) + 0.5 * band(r, 0.4, 1500, 6000) * np.exp(-((t - 0.14) / 0.05) ** 2), 0.5)
+    t = np.arange(int(0.35 * RATE)) / RATE
+    save("struck", np.sin(2 * np.pi * 78 * t * np.exp(-t * 3)) * np.exp(-t * 16) + 0.5 * band(r, 0.35, 120, 1600, 0.5) * np.exp(-t * 40), 0.8)
     return 0
 
 

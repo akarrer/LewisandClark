@@ -8,6 +8,13 @@ var terrain: Terrain
 var leader: Leader
 var followers: Array[Follower] = []
 var fighters: Array[Fighter] = []
+## The named party on the ground, in the order of rules.ours.
+var party: Array[CorpsFigure] = []
+## Ids of ours who have just gone down, for main.gd to tell of.
+var news: Array[String] = []
+var wounds := 0     # of the Leader's, once the shot has reached him
+var hurt := 0.0
+var _doomed: Array[CorpsFigure] = []
 var settled := false
 var centre := Vector3.ZERO
 var _away := Vector3.FORWARD
@@ -47,6 +54,21 @@ static func start(p_rules: Skirmish, p_terrain: Terrain, p_leader: Leader, figur
 		if c is Follower:
 			f.followers.append(c)
 			c.engage = f.centre + f._away * 24.0
+	# The party comes up from behind him to either side.
+	for i in p_rules.ours.size():
+		var id := p_rules.ours[i]
+		if figures.has(id) and figures[id] is CorpsFigure:
+			f.party.append(figures[id])
+			continue
+		var man := Fighter.new()
+		man.setup(id, "", Color(0.45, 0.36, 0.25).lerp(Color(0.28, 0.32, 0.40), fposmod(hash(id) * 0.137, 1.0)), hash(id) % 3 != 0)
+		man.ours = true
+		var at := f._place_in_line(i, -9.0)
+		man.position = p_terrain.on_ground(at.x, at.z) + Vector3(0, 0.3, 0)
+		man.goal = f._place_in_line(i, 1.0)
+		man.foe = f.fighters[i % f.fighters.size()]
+		f.add_child(man)
+		f.party.append(man)
 	p_leader.rifle_ready = true
 	p_leader.glassing = false
 	return f
@@ -59,15 +81,13 @@ func live(delta: float) -> void:
 	var exposure := clampf(1.0 - speed * 0.09, 0.45, 1.0)
 	for shot in rules.tick(delta, exposure, speed < Leader.JOG + 0.6):
 		if shot["by"] == "ours":
-			if not followers.is_empty():
-				ScenarioStage.gunshot(self, _muzzle(followers[int(shot["who"]) % followers.size()]), 0.0)
+			var man := party[int(shot["who"])]
+			if man is Fighter:
+				man.rise_to_fire()
+			ScenarioStage.gunshot(self, _muzzle(man), 0.5)
 		else:
-			var man := fighters[int(shot["who"])]
-			man.rise_to_fire()
-			if man._armed():
-				ScenarioStage.gunshot(self, _muzzle(man), 0.5)
-			else:
-				_arrow(man)
+			_shot_at_us(shot)
+	hurt = move_toward(hurt, 0.0, delta * 0.9)
 	_show()
 	_shift -= delta
 	if _shift <= 0.0 and rules.phase == "fighting":
@@ -76,6 +96,15 @@ func live(delta: float) -> void:
 		var who := fighters[_rng.randi() % fighters.size()]
 		if not who.fallen:
 			who.goal = _cover(who.global_position)
+		# And one of ours comes up, or back, to where the Leader has got to.
+		var i := _rng.randi() % maxi(party.size(), 1)
+		if i < party.size() and party[i] is Fighter and not party[i].fallen:
+			var man := party[i] as Fighter
+			if man.foe == null or man.foe.fallen:
+				man.foe = fighters[_rng.randi() % fighters.size()]
+			var there := _place_in_line(i, 1.0)
+			if man.global_position.distance_to(there) > 9.0 and terrain.clear_run(man.global_position, there) >= Vector2(there.x - man.global_position.x, there.z - man.global_position.z).length() - 0.1:
+				man.goal = there
 	if leader.global_position.distance_to(centre) > float(rules.rules["too_far"]):
 		rules.fall_back()
 	if rules.phase == "over":
@@ -86,13 +115,70 @@ func fire() -> bool:
 	## The Leader fires along his sights. A moving man shoots wide.
 	if not rules.can_fire():
 		return false
-	var off := 0.004 + leader.ground_speed() * 0.006
+	var off := wander()
 	var dir := -leader.camera.global_basis.z
 	dir = dir.rotated(Vector3.UP, _rng.randfn(0.0, off)).rotated(leader.camera.global_basis.x, _rng.randfn(0.0, off))
 	rules.leader_fires(mark(leader.camera.global_position, dir))
 	ScenarioStage.gunshot(self, _muzzle(leader), 0.0)
+	leader.kick = 2.4
 	_show()
 	return true
+
+
+func wander() -> float:
+	## How far off his mark he is likely to shoot, in radians.
+	return 0.004 + leader.ground_speed() * 0.006
+
+
+func _place_in_line(i: int, ahead: float) -> Vector3:
+	## To the left and the right of the Leader by turns, a few yards apart.
+	var side := _away.cross(Vector3.UP) * (1.0 if i % 2 else -1.0)
+	var p := leader.global_position + side * (3.4 + 2.7 * (i / 2)) + _away * (ahead + 1.6 * sin(i * 2.3))
+	return terrain.on_ground(p.x, p.z)
+
+
+func _shot_at_us(shot: Dictionary) -> void:
+	## It is fired now and arrives a moment after, whoever it was meant for.
+	var man := fighters[int(shot["who"])]
+	man.rise_to_fire()
+	var told := int(shot["hit"]) >= 0
+	var at: CorpsFigure = leader
+	if not shot["at_leader"]:
+		if told:
+			at = party[rules.ours.find(rules.ours_hit[-1])]
+			_doomed.append(at)
+		else:
+			var up := party.filter(func(p): return not p in _doomed)
+			if not up.is_empty():
+				at = up[_rng.randi() % up.size()]
+	var flight := 0.5
+	if man._armed():
+		ScenarioStage.gunshot(self, _muzzle(man), 0.5)
+		if at == leader and not told:
+			_later(0.55, func(): Sounds.at(self, leader.global_position + Vector3(0, 1.6, 0), "whizz", -4.0))
+	else:
+		flight = _arrow(man, at, told)
+	if told:
+		var id := "" if at == leader else rules.ours_hit[-1]
+		_later(flight, func(): _struck(at, id))
+
+
+func _later(seconds: float, what: Callable) -> void:
+	var tw := create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_callback(what)
+
+
+func _struck(at: CorpsFigure, id: String) -> void:
+	Sounds.at(self, at.global_position + Vector3(0, 1.2, 0), "struck", 2.0)
+	if at == leader:
+		wounds = rules.leader_hits
+		hurt = 1.0
+		leader.kick = -3.5
+		return
+	if at is Fighter:
+		at.fall(_lie_of(at.global_position))
+	news.append(id)
 
 
 func mark(from: Vector3, dir: Vector3) -> int:
@@ -134,6 +220,8 @@ func status() -> String:
 		"ceasing":
 			return "Cease fire!"
 	var load := "Loaded" if rules.reload <= 0.0 else "Loading, %d" % ceili(rules.reload)
+	if wounds > 0:
+		load = "%s   ·   %s" % ["You are hit" if wounds == 1 else "You are hit again, and will not stand a third", load]
 	return "%s   ·   [%s] fire   ·   [%s] cease fire   ·   or fall back" % [load,
 			GameInput.hint("fire"), GameInput.hint("cease_fire")]
 
@@ -172,6 +260,11 @@ func _stand_down() -> void:
 	for c in followers:
 		c.engage = Vector3.INF
 	leader.rifle_ready = false
+	for man in party:   # and ours go back the way they came
+		if man is Fighter and not man in _doomed:
+			man.foe = null
+			man.goal = terrain.way_out(man.global_position, -_away)
+			get_tree().create_timer(14.0).timeout.connect(man.queue_free)
 	for man in fighters:
 		if not man.fallen:
 			_run(man)
@@ -192,14 +285,13 @@ func _muzzle(f: CorpsFigure) -> Vector3:
 	return f.global_position + Vector3(0, 1.45, 0) + f._face_dir * 0.9
 
 
-func _arrow(man: CorpsFigure) -> void:
+func _arrow(man: CorpsFigure, at: CorpsFigure, told: bool) -> float:
 	## Most of them carry bows: an arrow comes over, and stands in the ground by
-	## whoever it was meant for. Who is hit is settled by Skirmish, not by this.
+	## whoever it was meant for, unless it found him. Returns how long it flies.
 	var from := man.global_position + Vector3(0, 1.45, 0)
-	var at: CorpsFigure = leader
-	if not followers.is_empty() and randf() > 0.4:
-		at = followers[randi() % followers.size()]
 	var to := terrain.on_ground(at.global_position.x + randf_range(-1.8, 1.8), at.global_position.z + randf_range(-1.8, 1.8))
+	if told:
+		to = at.global_position + Vector3(0, 1.15, 0)
 	var arrow := Node3D.new()
 	var shaft := Props.cylinder(0.006, 0.72, Color(0.62, 0.48, 0.32))
 	shaft.rotation_degrees.x = 90.0
@@ -217,6 +309,11 @@ func _arrow(man: CorpsFigure) -> void:
 			arrow.global_transform = Transform3D(Basis.looking_at(ahead.normalized()), p)
 	place.call(0.0)
 	var fly := create_tween()
-	fly.tween_method(place, 0.0, 1.0, maxf(0.15, from.distance_to(to) / 48.0))
-	fly.tween_interval(40.0)
+	var flight := maxf(0.15, from.distance_to(to) / 48.0)
+	Sounds.at(self, from, "arrow", -2.0)
+	fly.tween_method(place, 0.0, 1.0, flight)
+	if not told:
+		fly.tween_callback(func(): Sounds.at(self, to, "thud", -5.0))
+		fly.tween_interval(40.0)
 	fly.tween_callback(arrow.queue_free)
+	return flight

@@ -232,9 +232,13 @@ func _send_for(here: Vector3) -> void:
 			if here.distance_to(w.global_position) > 5.0:
 				var a: float = w.get_meta("from") + [0.0, 0.8, -0.8, 1.6][i]
 				w.route.assign([main.terrain.on_ground(here.x + sin(a) * 2.6, here.z + cos(a) * 2.6)])
-	elif s == null or s.is_errand():
+	elif s == null or s.is_errand() or main._fighting():
 		for w in _come:
 			var off := (w.global_position - here).normalized() * 60.0
+			if main._fighting():   # out of the line of fire, each to his own side
+				var back: Vector3 = main.leader.camera.global_basis.z * Vector3(1, 0, 1)
+				off = back.normalized() * (60.0 if w.nation() == "" else -60.0)
+				w.pace = 4.6
 			w.face_toward = Vector3.INF
 			w.route.assign([main.terrain.on_ground(here.x + off.x, here.z + off.z)])
 			_going.append({"who": w, "by": Time.get_ticks_msec() + 30000})
