@@ -1069,6 +1069,8 @@ func _speak_node() -> void:
 	if scenario.node().has("music"):
 		fiddle.ask(str(scenario.node()["music"]))
 	scenario_prompt.play(scenario.lines(_world()), func():
+		if scenario == null:
+			return
 		if scenario.done:
 			_scenario_over()
 			return
