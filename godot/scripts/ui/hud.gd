@@ -11,6 +11,7 @@ var errands: Label
 var fight: Label
 var sights: FightMarks
 var subtitle: Label
+var news_shade: TextureRect
 var toasts: VBoxContainer
 var fps: Label
 ## The loaded Region's name, shown top left.
@@ -49,6 +50,10 @@ func _ready() -> void:
 	gm.shader = load("res://scripts/ui/spyglass.gdshader")
 	glass.material = gm
 	root.add_child(glass)
+
+	_shade(root, false)
+	news_shade = _shade(root, true)
+	news_shade.modulate.a = 0.0
 
 	place = _label(root, 30, Color(0.98, 0.94, 0.84))
 	place.position = Vector2(28, 22)
@@ -117,6 +122,31 @@ func say(speaker: String, text: String, seconds: float) -> void:
 	_subtitle_left = seconds
 
 
+func _shade(root: Control, right: bool) -> TextureRect:
+	## A little dusk in a top corner, so that small print reads against a pale sky.
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(0.03, 0.03, 0.04, 0.50))
+	g.gradient.set_color(1, Color(0.03, 0.03, 0.04, 0.0))
+	g.gradient.add_point(0.5, Color(0.03, 0.03, 0.04, 0.30))
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(1, 0) if right else Vector2.ZERO
+	g.fill_to = Vector2(0, 0) if right else Vector2(1, 0)
+	var s := TextureRect.new()
+	s.texture = g
+	s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	s.stretch_mode = TextureRect.STRETCH_SCALE
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(s)
+	_anchor(s, 1.0 if right else 0.0, 0.0, -760.0 if right else 0.0, 0.0, 0.0 if right else 760.0, 260.0)
+	return s
+
+
+func hush() -> void:
+	_subtitle_left = 0.0
+	subtitle.modulate.a = 0.0
+
+
 func show_fight(text: String) -> void:
 	fight.text = text
 	sights.visible = text != ""
@@ -182,5 +212,6 @@ func update(state: ExpeditionState, delta: float, prompt_text: String, sky: SkyA
 		c.modulate.a = clampf(left / 1.0, 0.0, 1.0)
 		if left <= 0.0:
 			c.queue_free()
+	news_shade.modulate.a = move_toward(news_shade.modulate.a, 1.0 if toasts.get_child_count() > 0 else 0.0, delta * 1.5)
 	fps.visible = OS.is_debug_build() and "--fps" in OS.get_cmdline_user_args()
 	fps.text = "%d fps" % Engine.get_frames_per_second()

@@ -23,6 +23,13 @@ var _queue: Array = []
 var _then: Callable
 var _line_left := 0.0
 var _auto_left := 0.0
+## Seconds since this line was begun, or the choices put up. A key pressed for
+## the last thing is not an answer to this one.
+var _since := 0.0
+const SETTLE := 0.35
+## How often he has moved a line on himself. After a few he knows the key.
+var _hurried := 0
+var _last := {}
 
 
 func build(p_hud: Hud) -> void:
@@ -55,14 +62,57 @@ func build(p_hud: Hud) -> void:
 func play(lines: Array, then: Callable) -> void:
 	## Speak each line in turn, then call ``then``.
 	_queue = lines.duplicate()
+	_last = {}
 	_then = then
 	_line_left = 0.0
+
+
+func speaking() -> bool:
+	return not _then.is_null()
+
+
+func hurry() -> bool:
+	## The next line now. True if there was somebody speaking, so that the same
+	## key does not also take up whatever he is standing beside.
+	if not speaking():
+		return false
+	if _since >= SETTLE:
+		_line_left = 0.0
+		_hurried += 1
+	return true
+
+
+func how_to_hurry() -> String:
+	return "[%s]  Go on" % GameInput.hint("interact") if speaking() and _hurried < 5 and _since > 1.0 else ""
+
+
+func _input(event: InputEvent) -> void:
+	# The choices by their numbers.
+	if not choosing or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var n: int = event.physical_keycode - KEY_1
+	var open := _box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
+	if n < 0 or n >= open.size():
+		return
+	get_viewport().set_input_as_handled()
+	if not (open[n] as Button).disabled:
+		(open[n] as Button).pressed.emit()
 
 
 func show_choices(entries: Array[Dictionary]) -> void:
 	for c in _box.get_children():
 		c.queue_free()
 	var first: Button = null
+	var number := 0
+	# What he is answering stays over the answers, and comes off the picture.
+	if not _last.is_empty():
+		var said := Label.new()
+		said.text = "%s:  %s" % [_last["speaker"], _last["text"]]
+		said.add_theme_font_size_override("font_size", 20)
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_box.add_child(said)
+		hud.hush()
+	_since = 0.0
 	for e in entries:
 		var b := Button.new()
 		var text := str(e["label"])
@@ -70,7 +120,8 @@ func show_choices(entries: Array[Dictionary]) -> void:
 			text += "   —  %d%%" % roundi(float(e["chance"]) * 100.0)
 		if not e["available"]:
 			text += "   (%s)" % e["why_not"]
-		b.text = text
+		number += 1
+		b.text = "%d.  %s" % [number, text]
 		b.disabled = not e["available"]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 18)
@@ -100,7 +151,7 @@ func show_choices(entries: Array[Dictionary]) -> void:
 
 
 func _pick(index: int) -> void:
-	if not choosing:
+	if not choosing or _since < SETTLE:
 		return
 	choosing = false
 	(_box.get_parent() as Control).visible = false
@@ -109,11 +160,12 @@ func _pick(index: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_since += delta
 	if choosing and auto_choose:
 		_auto_left -= delta
 		if _auto_left <= 0.0:
 			var wanted := func(c): return c is Button and not c.disabled \
-					and Array(auto_picks).any(func(p): return c.text.begins_with(p))
+					and Array(auto_picks).any(func(p): return c.text.get_slice(".  ", 1).begins_with(p))
 			var liked := _box.get_children().filter(wanted)
 			for c in liked if not liked.is_empty() else _box.get_children():
 				if c is Button and not c.disabled:
@@ -131,6 +183,8 @@ func _process(delta: float) -> void:
 		return
 	var line: Dictionary = _queue.pop_front()
 	var text := str(line["text"])
+	_last = line
 	# Long enough to read, at about fifteen characters a second.
+	_since = 0.0
 	_line_left = clampf(1.5 + text.length() / 15.0, 2.5, 8.0)
 	hud.say(str(line["speaker"]), text, _line_left)

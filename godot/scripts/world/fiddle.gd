@@ -28,7 +28,7 @@ func build(p_main: Node) -> void:
 	_fire.attenuation_filter_cutoff_hz = 4200.0
 	add_child(_fire)
 	if main.terrain.points.has("camp"):
-		_fire.position = main.terrain.points["camp"] + Vector3(0, 1.0, 0)
+		_fire.position = (main.get_node("Camp").fiddler.global_position if main.has_node("Camp") else main.terrain.points["camp"]) + Vector3(0, 1.0, 0)
 	_scene.finished.connect(func(): tune = "")
 
 

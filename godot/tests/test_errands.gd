@@ -35,7 +35,7 @@ func test_errands_are_taken_up_at_places_he_can_walk_to():
 				t.check(terrain.points.has(place), "%s: no place %s in %s" % [s.id, place, region])
 				var p: Vector3 = terrain.points.get(place, Vector3.ZERO)
 				t.check(Terrain.reaches(reached, p.x, p.z), "%s: %s cannot be walked to" % [s.id, place])
-			var off: Array = s.def["errand"].get("offset", [0, 0])
+			var off: Array = terrain.region.data.get("rings", {}).get(s.id, s.def["errand"].get("offset", [0, 0]))
 			var at: Vector3 = terrain.points.get(places[0], Vector3.ZERO)
 			t.check(Terrain.reaches(reached, at.x + float(off[0]), at.z + float(off[1])), "%s: its ring is out of reach" % s.id)
 		terrain.free()
@@ -68,6 +68,17 @@ func test_rings_do_not_lie_on_one_another():
 		for other in at.get(where, []):
 			t.check(Vector2(off[0], off[1]).distance_to(other) > 8.0, "%s: its ring lies on another at %s" % [s.id, where])
 		at.get_or_add(where, []).append(Vector2(off[0], off[1]))
+
+
+func test_rings_a_region_places_itself_are_clear_of_each_other():
+	for f in DirAccess.get_files_at(Region.DIR):
+		var rings: Dictionary = Region.load_region(f.get_basename()).data.get("rings", {}) if f.ends_with(".json") else {}
+		var ids := rings.keys()
+		for i in ids.size():
+			t.check(Scenario.load_scenario(ids[i]).is_errand(), "%s: %s is an Errand" % [f, ids[i]])
+			for j in i:
+				var gap := Vector2(rings[ids[i]][0], rings[ids[i]][1]).distance_to(Vector2(rings[ids[j]][0], rings[ids[j]][1]))
+				t.check(gap > 3.2, "%s: %s lies on %s" % [f, ids[i], ids[j]])
 
 
 func test_an_errand_put_off_can_be_taken_up_again():

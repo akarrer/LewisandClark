@@ -20,7 +20,7 @@
   "terrain": "res://data/terrain/great_falls",
   "facing": 75,
   "arrive": "1805-06-16",
-  "arrival": "A mist stands over the plain to the west like smoke, and does not blow away. We have been hearing it since noon.",
+  "arrival": "A mist stands over the plain to the west like smoke, and does not blow away. We have been hearing it since yesterday noon.",
   "leg": {
     "to": "camp_fortunate",
     "arrive": "1805-08-11",

@@ -351,6 +351,8 @@ func _place_world_features() -> void:
 		add_child(Portage.build(terrain, region.feature("portage")))
 	if region.has_feature("camp"):
 		add_child(Camp.pitch(terrain))
+	elif region.data.has("hearth"):
+		add_child(Camp.hearth(terrain, region.data["hearth"]))
 
 	_today = _date_key()
 	_count_the_corps()
@@ -556,7 +558,9 @@ func _process(delta: float) -> void:
 		return
 	_nearby = _find_nearby()
 	var prompt := ""
-	if _nearby:
+	if scenario_prompt.speaking():
+		prompt = scenario_prompt.how_to_hurry()
+	elif _nearby:
 		prompt = "[%s]  %s" % [GameInput.hint("interact"), _nearby.label]
 	elif _moment.has("hint"):
 		prompt = _moment["hint"]
@@ -588,8 +592,9 @@ func _process(delta: float) -> void:
 		(get_node("Camp") as Camp).night = sky.night_amount
 	hud.update(state, delta, prompt, sky, stores)
 	hud.show_spyglass(leader.glass_amount)
-	if Input.is_action_just_pressed("interact") and _nearby:
-		_nearby.interact()
+	if Input.is_action_just_pressed("interact") and not sheets:
+		if not scenario_prompt.hurry() and _nearby:
+			_nearby.interact()
 	if Input.is_action_just_pressed("menu") and not sheets:
 		_stop()
 
@@ -843,7 +848,7 @@ func _lay_out_errands() -> void:
 		var spec: Dictionary = s.def["errand"]
 		if not terrain.points.has(str(spec["at"])):
 			continue
-		var off: Array = spec.get("offset", [0, 0])
+		var off: Array = _ring_at(s, spec)
 		var anchor: Vector3 = terrain.points[str(spec["at"])]
 		var offer := Interactable.errand(terrain.on_ground(anchor.x + float(off[0]), anchor.z + float(off[1])), str(spec["label"]))
 		offer.on_interact = func():
@@ -855,6 +860,11 @@ func _lay_out_errands() -> void:
 	var callers := Callers.new()
 	add_child(callers)
 	callers.build(self)
+
+
+func _ring_at(s: Scenario, spec: Dictionary) -> Array:
+	## Metres from its place. A Region may have a better one: by its own fire, say.
+	return terrain.region.data.get("rings", {}).get(s.id, spec.get("offset", [0, 0]))
 
 
 func _can_take_up() -> bool:

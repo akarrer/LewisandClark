@@ -12,6 +12,8 @@
   "terrain": "res://data/terrain/fort_clatsop",
   "facing": 80,
   "arrive": "1805-12-07",
+  "hearth": {"at": [-5.6, -1.8], "log": [-1.9, -0.3], "fiddler": [0.7, 1.9]},
+  "rings": {"rest": [-2.4, -1.5], "days_at_fort_clatsop": [3.2, 0.6], "the_last_candle": [-8.9, -2.9], "moccasins_by_the_hundred": [6.6, 0.4]},
   "arrival": "Great joy. We are in view of the ocean, this great Pacific Ocean which we have been so long anxious to see. It has rained on us every day since.",
   "points": [
     {
