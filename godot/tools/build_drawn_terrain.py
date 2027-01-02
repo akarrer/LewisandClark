@@ -24,22 +24,27 @@ from PIL import Image
 import build_heightmap as bh
 
 LAYOUTS = {
-    # Fort Clatsop on the west bank of the Netul, with the ocean brought in from
-    # seven miles to a walk: the river runs west along the north into the sea, a
-    # long beach faces it, and a headland (Tillamook Head) closes the south.
+    # Fort Clatsop on the west bank of the Netul, which runs north to the bay and
+    # so round to the sea. The wooded hills and the old dune ridges between the fort
+    # and the beach are the real ones; a headland (Tillamook Head, really twenty
+    # miles south) is drawn to close the beach.
     "fort_clatsop": {
         "seed": 1206,
-        "river": [(-40, 190), (110, 180), (280, 200), (440, 232), (600, 215), (760, 240), (920, 222), (1080, 200)],
-        "landing": (700.0, 320.0),
+        "river": [(1060, 1070), (1050, 850), (968, 654), (902, 515), (925, 335), (945, 210), (890, 112), (760, 70), (560, 62), (300, 70), (110, 70), (-40, 70)],
+        "landing": (850.0, 340.0),
         "south": True,
-        "islands": [(520.0, -6.0, 90.0, 15.0, 0.3)],
-        "upland": 7.0,
+        "islands": [(1420.0, -6.0, 90.0, 15.0, 0.3)],
+        "upland": 0.0,
         "rise_at": (600.0, 430.0),
-        "hills": [(880.0, 640.0, 110.0, 130.0, 24.0), (700.0, 900.0, 150.0, 90.0, 30.0), (960.0, 930.0, 90.0, 90.0, 34.0),
-                  (230.0, 960.0, 120.0, 75.0, 46.0), (430.0, 990.0, 110.0, 50.0, 34.0)],
-        "far_bank": 12.0,
+        "hills": [(230.0, 960.0, 120.0, 75.0, 46.0), (430.0, 990.0, 110.0, 50.0, 34.0)],
+        "far_bank": 0.0,
         "ocean": {"shore": 250.0, "wander": 24.0, "head": (845.0, 110.0, 190.0), "beach": 58.0},
-        "provenance": "Drawn by hand from the journals of the winter of 1805 to 1806; to be replaced by USGS 3DEP.",
+        "survey": {"tiles": ["USGS_1_n47w124.tif"], "lat": 46.1590, "lon": -123.9756, "at": (0.0, 0.0),
+                   "metres": 8620.0, "water": 3.0, "scale": 0.23, "floor": 26.0, "wall": 45.0, "terrace": 1.6,
+                   "benches": [(818.0, 332.0, 38.0)],
+                   # Clark's road from the fort to the sea.
+                   "roads": [[(790, 325), (720, 338), (655, 330), (600, 345), (545, 385), (490, 440), (420, 520)]]},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n47w124 (public domain). The river, the beach and the headland are drawn from the journals of the winter of 1805 to 1806.",
     },
     # Two pieces of country thirty kilometres apart, laid one above the other:
     # the Clearwater's canyon at Canoe Camp, with the camp on its south bank, and
@@ -236,14 +241,15 @@ def graded(sv, rise, shore, gx, gz):
     for x, z, r in sv.get("benches", []):
         level = sv.get("terrace", 0.0) * smooth((shore - 62.0) / 70.0)
         rise = level + (rise - level) * smooth((np.hypot(gx - x, gz - z) - r) / 30.0)
-    for way in sv.get("ways", []):
-        # Up the floor of the real ravine, its steps worn smooth, never going down again.
+    for way, over in [(w, False) for w in sv.get("ways", [])] + [(w, True) for w in sv.get("roads", [])]:
+        # Up the floor of the real ravine, its steps worn smooth, never going down
+        # again; or a road cut over the hills, which does.
         run = bh.catmull_rom(way, 24)
         gone = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(run, axis=0).T))])
         far = np.hypot(gx[..., None] - run[:, 0], gz[..., None] - run[:, 1])
         near = far.argmin(axis=-1)
         floor = np.array([rise[np.hypot(gx - x, gz - z) < 15.0].min() for x, z in run])
-        grade = np.maximum.accumulate(floor)
+        grade = floor if over else np.maximum.accumulate(floor)
         even = np.linspace(0.0, gone[-1], 120)
         worn = np.pad(np.interp(even, gone, grade), 14, mode="edge")
         grade = np.interp(gone, even, np.convolve(worn, np.ones(29) / 29, mode="valid"))
