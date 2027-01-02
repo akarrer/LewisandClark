@@ -6,7 +6,7 @@
   "facing": 28,
   "arrive": "1805-09-20",
   "arrival": "Level ground. Grass, and smoke, and people. I had begun to think that the mountains went on to the sea.",
-  "leg": {
+  "leg": { "country": ["nez_perce", "clatsop_chinook"],
     "to": "fort_clatsop",
     "arrive": "1805-12-07",
     "days": 55,

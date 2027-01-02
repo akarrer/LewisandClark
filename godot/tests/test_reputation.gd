@@ -203,3 +203,42 @@ func test_a_late_start_is_a_late_arrival():
 	var s := _state()
 	s.set_date("1804-08-20")
 	t.eq(Leg.arrival(s, {"arrive": "1804-08-24", "days": 12}), ExpeditionState.day_of("1804-09-01"), "the boats take what they take")
+
+
+func _leg(standing: int) -> Dictionary:
+	## Forty days on the river through Teton country, thought of so.
+	var s := _state()
+	s.standing["teton"] = standing
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Leg.live_until(s, corps, stores, s.day_number() + 40, false, false, {}, ["teton"])
+	return {"food": stores.days_of_provisions(corps.eating()), "morale": corps.mean_morale(), "journal": "\n".join(s.journal.map(func(j): return str(j)))}
+
+
+func test_a_leg_goes_hard_through_the_country_of_people_we_have_wronged():
+	var friends := _leg(60)
+	var nobody := _leg(0)
+	var closed := _leg(-80)
+	t.check(friends["food"] > nobody["food"] and nobody["food"] > closed["food"], "food: %s, %s, %s" % [friends["food"], nobody["food"], closed["food"]])
+	t.check(friends["food"] < nobody["food"] + 60, "friends feed the Corps, they do not bury it in corn")
+	t.check(friends["morale"] > closed["morale"] + 3.0, "and the men feel it")
+	t.check(closed["journal"].contains("fires on the hills"), "the Journal says why")
+
+
+func test_hard_deeds_weigh_on_the_men_and_have_a_floor():
+	var s := _state()
+	t.eq(Reputation.spirits(s), 0.0, "nothing done, nothing felt")
+	Reputation.deed(s, "threat", "teton")
+	var one := Reputation.spirits(s)
+	t.check(one < 0.0, "a threat is felt")
+	for i in 30:
+		Reputation.deed(s, "threat", "teton")
+	t.check(Reputation.spirits(s) < one and Reputation.spirits(s) >= -16.0, "more of them weigh more, to a limit")
+
+
+func test_every_country_on_a_leg_is_somebodys():
+	for id in ["council_bluff", "spirit_mound", "bad_river", "fort_mandan", "great_falls", "camp_fortunate", "weippe"]:
+		for nation in Region.load_region(id).data["leg"].get("country", []):
+			t.check(Reputation.data()["nations"].has(nation), "%s: nobody called %s" % [id, nation])
+	for name in Reputation.data()["road"]:
+		t.check(Reputation.data()["bands"].any(func(b): return b["name"] == name), "no band called %s" % name)

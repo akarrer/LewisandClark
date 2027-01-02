@@ -5,7 +5,7 @@
   "terrain": "res://data/terrain/spirit_mound",
   "arrive": "1804-08-24",
   "arrival": "Came to under the larboard shore, near the mouth of the White Stone River. Sergeant Floyd lies four days behind us. To the north a single hill stands up out of the plain.",
-  "leg": {
+  "leg": { "country": ["yankton", "teton"],
     "to": "bad_river",
     "arrive": "1804-09-24",
     "days": 20,

@@ -29,6 +29,12 @@ Ask after it with `standing_at_least`, `standing_below`, `deed`, `no_deed`, as c
 | A rifle sold to the Shoshone | Four horses, and a Nation with a fourth gun |
 | Corn taken by threat at the forge | The Mandan bring it, and do not look at us |
 
+## On the road, and in the men
+
+A Leg names the Nations whose land it crosses (`"country"` in the Region's `leg`). Friends sell corn at the water's edge. Offended, they sell little, the hunters stay in sight of the boats and the watch is doubled every third night; closed to us, every second night, and most of the table bought along the Columbia is gone. The numbers are `road` in `nations.json`.
+
+Each hard Deed lowers what the men's morale settles at, to a floor; being well thought of raises it a little (`spirits`). Before this, every Corps reached Fort Mandan at a morale of about 62 whatever it had done. Check the balance with `tools/whole_journey.gd`.
+
 ## Writing a hostile choice
 
 Say what it gains and what it risks in the `note`. Let someone in the Corps object, in a few words. Show what is left afterwards. Put it last in the list, so it is never the default.

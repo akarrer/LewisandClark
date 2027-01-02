@@ -88,6 +88,24 @@ static func band(state: ExpeditionState, nation: String) -> Dictionary:
 	return data()["bands"].back()
 
 
+static func spirits(state: ExpeditionState) -> float:
+	## What the Corps' own conduct does to the men's hearts, day in and day out:
+	## hard Deeds weigh on them, and going among people glad to see them lifts them.
+	var n: Dictionary = data()["spirits"]
+	var at := maxf(float(n["hard_most"]), float(n["hard_deed"]) * count(state, "hard"))
+	if not state.standing.is_empty():
+		var sum := 0.0
+		for nation in state.standing:
+			sum += float(state.standing[nation])
+		at += clampf(sum / state.standing.size() * float(n["per_standing"]), 0.0, float(n["good_most"]))
+	return at
+
+
+static func road(state: ExpeditionState, nation: String) -> Dictionary:
+	## How a Leg goes through the country of people who think so of the Corps.
+	return data()["road"].get(str(band(state, nation)["name"]), {})
+
+
 static func summary(state: ExpeditionState) -> Array[String]:
 	## Every Nation that has met the Corps or heard of it, for the captains.
 	var out: Array[String] = []

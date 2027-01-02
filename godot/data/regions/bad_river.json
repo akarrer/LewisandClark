@@ -6,7 +6,7 @@
   "facing": 70,
   "arrive": "1804-09-24",
   "arrival": "Came to above the mouth of a river about seventy yards wide, which we called Teton, for the people whose lodges stand two miles above it. Five of them have been walking level with the boats.",
-  "leg": {
+  "leg": { "country": ["teton", "mandan_hidatsa"],
     "to": "fort_mandan",
     "arrive": "1804-12-07",
     "days": 62,

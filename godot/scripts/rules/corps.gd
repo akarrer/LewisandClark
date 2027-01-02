@@ -254,6 +254,8 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 	##   travel  true on a Leg day (the Corps works the boats upriver)
 	##   storm   0..1, how much rain fell on the stores
 	##   hot_f   the day's high, Fahrenheit
+	##   spirits what their own conduct does to the men's hearts (Reputation.spirits)
+	##   kept_in true where it is not safe to send a hunter out
 	## Returns the lines for the Journal.
 	var lines: Array[String] = []
 	yesterday = {"kills": {"deer": 0, "elk": 0}, "snag": "", "died": [], "fell_sick": [], "wet_new": {}, "spoiled": {}}
@@ -262,6 +264,8 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 	var work := {}
 	for m in present():
 		work[m["id"]] = duty_of(m, travel)
+		if work[m["id"]] == "hunt" and bool(ctx.get("kept_in", false)):
+			work[m["id"]] = "rest"   # nobody goes out of sight of the boats
 
 	_hunt(work, stores)
 	_boats(work, travel, lines)
@@ -282,7 +286,7 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 		_live_the_day(m, str(work[m["id"]]), hot, short, lines)
 	_history(str(ctx.get("ended", "")), lines)
 	for m in present():
-		_morale(m, str(work.get(m["id"], "rest")), short, gill, fiddle)
+		_morale(m, str(work.get(m["id"], "rest")), short, gill, fiddle, float(ctx.get("spirits", 0.0)))
 	for m in men:
 		if m["status"] == "away" and str(m.get("due", "")) == str(ctx.get("ended", "")):
 			m["overdue"] = true
@@ -508,8 +512,8 @@ func _part(h: Dictionary, lines: Array[String]) -> void:
 	lines.append(str(h.get("journal", "")))
 
 
-func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool) -> void:
-	var target := float(rules["morale_base"])
+func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool, spirits: float) -> void:
+	var target := float(rules["morale_base"]) + spirits
 	if not gill:
 		target += float(rules["morale_no_gill"])
 	if short:

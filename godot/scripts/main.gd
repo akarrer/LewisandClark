@@ -705,7 +705,7 @@ func _feed_the_corps(_day: int) -> void:
 	## work, sickness and supper, what the rain got into, and history's own dates
 	## (scripts/rules/corps.gd). In a Region the Corps is in camp; a Leg's days
 	## will pass with ``travel`` set.
-	var lines := the_corps.pass_day({"ended": _today, "travel": false, "storm": _day_storm, "hot_f": _day_high}, stores)
+	var lines := the_corps.pass_day({"ended": _today, "travel": false, "storm": _day_storm, "hot_f": _day_high, "spirits": Reputation.spirits(state)}, stores)
 	lines.append_array(Reputation.pass_day(state))
 	for line in lines:
 		state.add_journal(line)
@@ -916,12 +916,7 @@ func _set_out() -> void:
 	# One frame for the curtain to be drawn before the days are worked through.
 	await get_tree().create_timer(3.0).timeout
 	state.journal_added.disconnect(hud.toast)
-	if leg.has("quarters"):
-		# The boats stop for the winter, and the rest of it is lived ashore.
-		Leg.live_until(state, the_corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])))
-		Leg.live_until(state, the_corps, stores, arrives, true)
-	else:
-		Leg.live_until(state, the_corps, stores, arrives, false, str(leg.get("by", "river")) != "river", leg.get("table", {}))
+	Leg.travel(state, the_corps, stores, leg)
 	Leg.carry(str(leg["to"]), state, the_corps, stores)
 	get_tree().reload_current_scene()
 

@@ -99,7 +99,7 @@ func _count() -> void:
 func _midnight(_day: int) -> void:
 	if stores.days_of_provisions(corps.eating()) <= 0:
 		starved += 1
-	corps.pass_day({"ended": today, "travel": false, "storm": 0.0, "hot_f": 75.0}, stores)
+	corps.pass_day({"ended": today, "travel": false, "storm": 0.0, "hot_f": 75.0, "spirits": Reputation.spirits(state)}, stores)
 	Reputation.pass_day(state)
 	today = state.date_key()
 	_count()
@@ -284,10 +284,5 @@ func _leg(leg: Dictionary) -> void:
 	if bool(leg.get("home", false)):
 		return
 	state.day_passed.disconnect(_midnight)
-	var arrives := Leg.arrival(state, leg)
-	if leg.has("quarters"):
-		Leg.live_until(state, corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])))
-		Leg.live_until(state, corps, stores, arrives, true)
-	else:
-		Leg.live_until(state, corps, stores, arrives, false, str(leg.get("by", "river")) != "river", leg.get("table", {}))
+	Leg.travel(state, corps, stores, leg)
 	state.day_passed.connect(_midnight)

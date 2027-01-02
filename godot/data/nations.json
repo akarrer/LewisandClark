@@ -9,6 +9,13 @@
   "nez_perce": {"name": "Nez Perce", "word": [["clatsop_chinook", 30, 0.35], ["shoshone", 20, 0.35]]},
   "clatsop_chinook": {"name": "Clatsop and Chinook", "word": [["nez_perce", 40, 0.25]]}
  },
+ "spirits": {"hard_deed": -2.0, "hard_most": -16.0, "per_standing": 0.07, "good_most": 6.0},
+ "road": {
+  "Friends": {"sells_every": 5, "corn": 5, "journal": "We are in the country of the %s, who come down to the water with corn to sell, and will not hear of our going hungry."},
+  "Well disposed": {"sells_every": 9, "corn": 4},
+  "Offended": {"kept_in": true, "alarm_every": 3, "fatigue": 8, "table": 0.7, "journal": "The %s see us pass, and do not come down to the water. I keep the hunters within sight of the boats."},
+  "Closed to us": {"kept_in": true, "alarm_every": 2, "fatigue": 12, "table": 0.4, "journal": "There are fires on the hills ahead of us every night. The %s will sell us nothing, and a third of the men are on watch."}
+ },
  "bands": [
   {"from": 40, "name": "Friends", "says": "They speak for the Corps to others."},
   {"from": 15, "name": "Well disposed", "says": "They will trade, and look for a strayed man."},

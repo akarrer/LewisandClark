@@ -33,12 +33,28 @@ static func arrival(state: ExpeditionState, leg: Dictionary) -> int:
 	return maxi(ExpeditionState.day_of(str(leg["arrive"])), state.day_number() + int(leg["days"]))
 
 
-static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false, by_land := false, table := {}) -> void:
+static func travel(state: ExpeditionState, corps: Corps, stores: Stores, leg: Dictionary) -> void:
+	## The whole of a Leg as its Region gives it, with any winter at the end of it.
+	var arrives := arrival(state, leg)
+	var country: Array = leg.get("country", [])
+	if leg.has("quarters"):
+		# The boats stop for the winter, and the rest of it is lived ashore.
+		live_until(state, corps, stores, mini(arrives, state.day_number() + int(leg["quarters"])), false, false, {}, country)
+		live_until(state, corps, stores, arrives, true, false, {}, country.slice(-1))
+	else:
+		live_until(state, corps, stores, arrives, false, str(leg.get("by", "river")) != "river", leg.get("table", {}), country)
+
+
+static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day: int, camped := false, by_land := false, table := {}, country := []) -> void:
 	## Resolve every day between, writing the Journal as it goes. ``camped`` is
 	## in winter quarters: nobody is at the oars, and a mess hunts every day.
-	## ``table`` is food bought along the way: {"item": pounds a day}.
+	## ``table`` is food bought along the way: {"item": pounds a day}. ``country``
+	## is the Nations whose land it is, in order: how they think of the Corps
+	## decides what is sold, who may hunt, and how the nights are slept.
 	var n := 0
 	var since := 0
+	var whole := maxi(day - state.day_number(), 1)
+	var told := {}
 	while state.day_number() < day:
 		n += 1
 		since += 1
@@ -50,8 +66,22 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] and not by_land else 0.0,   # no boats for the rain to get into
 				
 				"hot_f": Weather.temperature_f(state.current_month, state.current_day, 15.0, float(sky["cover"]), 0.0)}
+		ctx["spirits"] = Reputation.spirits(state)
+		var road := {}
+		if not country.is_empty():
+			var nation := str(country[mini((n - 1) * country.size() / whole, country.size() - 1)])
+			road = Reputation.road(state, nation)
+			ctx["kept_in"] = bool(road.get("kept_in", false))
+			if road.has("sells_every") and n % int(road["sells_every"]) == 0:
+				stores.add("corn_hominy", float(road["corn"]))
+			if road.has("alarm_every") and n % int(road["alarm_every"]) == 0:
+				for m in corps.present():
+					m["fatigue"] = clampf(float(m["fatigue"]) + float(road["fatigue"]), 0.0, 96.0)
+			if road.has("journal") and not told.has(nation):
+				told[nation] = true
+				state.add_journal(str(road["journal"]) % Reputation.nation_name(nation))
 		for id in table:
-			stores.add(str(id), float(table[id]))
+			stores.add(str(id), float(table[id]) * float(road.get("table", 1.0)))
 		var orders := corps.duties.duplicate()
 		if not ctx["travel"]:
 			corps.duties.merge(_lay_by_orders(corps), true)
