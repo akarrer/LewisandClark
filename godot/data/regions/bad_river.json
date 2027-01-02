@@ -71,10 +71,10 @@
       "note": "Down off the prairie, past the camp.",
       "rule": "bank_stand",
       "rect": [
-        420,
-        350,
-        36,
-        30
+        444,
+        462,
+        24,
+        20
       ],
       "from_water": 125.0
     },
