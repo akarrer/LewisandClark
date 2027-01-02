@@ -5,7 +5,7 @@
  "sources": [
   "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-02"
  ],
- "review": "Oto and Missouria presence, speech and dress are placeholders pending the paid cultural review (ADR-0004, ADR-0013). Their words here are only what Fairfong reports.",
+ "portrayal": "Oto and Missouria presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md. Their words here are only what Fairfong reports.",
  "when": {
   "region": "council_bluff",
   "date": "1804-08-02",
@@ -23,7 +23,7 @@
   {
    "id": "oto",
    "name": "Oto and Missouria",
-   "outfit": "messenger",
+   "outfit": "oto",
    "hat": false,
    "count": 13
   }
@@ -324,6 +324,37 @@
     },
     {
      "label": "The usual guard",
+     "next": "night"
+    },
+    {
+     "label": "Take their guns from them until morning",
+     "note": "They came in as guests. Every Nation on the river will hear how they were treated.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "oto_missouria"
+       ]
+      },
+      {
+       "flag": "oto_disarmed"
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "journal": "I had the guns of our visitors collected and put under guard for the night. They gave them up without a word."
+      }
+     ],
+     "reply": [
+      {
+       "speaker": "Fairfong",
+       "text": "Messieurs, they came to eat with you. They will remember whose hands did this."
+      }
+     ],
      "next": "night"
     }
    ]

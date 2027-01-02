@@ -1,0 +1,122 @@
+{
+ "id": "set_out_fort_mandan",
+ "title": "Setting out",
+ "note": "7 April 1805, at four in the afternoon. The way out of this Region.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Give the word to set out",
+  "offset": [
+   12,
+   -2
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-04-01",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-apr-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Six canoes and the two pirogues, Captain. Thirty-two of us, and one of those asleep. There's nobody past here has ever seen a map of it."
+    },
+    {
+     "speaker": "Clark",
+     "text": "If the keelboat sinks, we have the second copy. If we sink, they have the first.",
+     "when": {
+      "flag": "second_copy"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I can feel nine of my toes, Captain. I've decided nine is plenty.",
+     "when": {
+      "flag": "york_warmed"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There'll be Sioux on the bank who remember the ice, sir. I've put a man in every bow.",
+     "when": {
+      "flag": "fought_on_the_ice"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "She was down here before the cook was, sir. She's been packed since the ice went.",
+     "when": {
+      "flag": "sacagawea_with_us"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Push off",
+     "note": "Anything left undone here stays undone.",
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "journal": "This little fleet, although not quite so respectable as those of Columbus or Captain Cook, was still viewed by us with as much pleasure. I esteem this moment of departure as among the most happy of my life."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Shove off! Handsomely, now!"
+    },
+    {
+     "speaker": "York",
+     "text": "That old woman came down to look at the boy. She counted his toes, and then she looked at mine.",
+     "when": {
+      "flag": "midwife"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The boy slept through the gun, sir. He's got the best seat in the boat.",
+     "when": {
+      "flag": "jean_baptiste"
+     }
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Aye, sir. It's waited this long."
+    }
+   ],
+   "end": true
+  }
+ }
+}

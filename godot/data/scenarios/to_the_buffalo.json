@@ -1,0 +1,238 @@
+{
+ "id": "to_the_buffalo",
+ "title": "Men of their word",
+ "note": "25 August 1805. The Shoshone had gone hungry to wait for the Corps. Sacagawea told Charbonneau in the morning that her brother had sent for the village to go down to the buffalo, and leave the baggage on the mountain; he mentioned it to Lewis in the afternoon. Lewis smoked with three chiefs and asked them if they were men of their word. Cameahwait was silent for some time. He said that he had done wrong, that it was because he had seen his people hungry, and that he would keep his promise.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-25",
+  "after_hour": 11,
+  "requires": {
+   "flag": "cameahwait_promised"
+  }
+ },
+ "nation": "shoshone",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/25-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "late",
+ "nodes": {
+  "late": {
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "Also, Captain, my wife says they all go to the buffalo tomorrow. Down the river. Not over the mountain."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "When did she say this?"
+    },
+    {
+     "speaker": "Charbonneau",
+     "text": "This morning."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Call the chiefs, and smoke with them",
+     "cost": [
+      [
+       "tobacco",
+       0.5
+      ]
+     ],
+     "next": "smoke"
+    },
+    {
+     "label": "Send the hunters out first. Nobody listens hungry",
+     "effects": [
+      {
+       "fatigue": [
+        "drouillard",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "colter",
+        8
+       ]
+      },
+      {
+       "flag": "fed_before_speaking"
+      }
+     ],
+     "next": "smoke"
+    }
+   ]
+  },
+  "smoke": {
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "They are right. We said that we would carry your things."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ask if they are men of their word",
+     "note": "And say that no trader comes back to a people who break it.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -3
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.7,
+      "mods": [
+       {
+        "when": {
+         "flag": "fed_before_speaking"
+        },
+        "add": 0.15,
+        "why": "they have eaten"
+       },
+       {
+        "when": {
+         "flag": "changed_hats"
+        },
+        "add": 0.1,
+        "why": "he wore your hat"
+       },
+       {
+        "when": {
+         "flag": "promised_shoshone_guns"
+        },
+        "add": 0.1,
+        "why": "he is counting on guns"
+       },
+       {
+        "when": {
+         "flag": "lied_to_cameahwait"
+        },
+        "add": -0.2,
+        "why": "he has found out what the note said"
+       }
+      ]
+     },
+     "pass": "keeps",
+     "fail": "splits"
+    },
+    {
+     "label": "Say that hungry people should go where the food is, and ask for half of them",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.8,
+      "mods": [
+       {
+        "when": {
+         "flag": "fed_before_speaking"
+        },
+        "add": 0.1,
+        "why": "they have eaten"
+       },
+       {
+        "when": {
+         "flag": "lied_to_cameahwait"
+        },
+        "add": -0.2,
+        "why": "he has found out what the note said"
+       }
+      ]
+     },
+     "pass": "half",
+     "fail": "splits"
+    },
+    {
+     "label": "Say that the horses we have paid for stay, and put a guard on them",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "splits"
+    }
+   ]
+  },
+  "keeps": {
+   "effects": [
+    {
+     "horses": 4
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "word_kept"
+    },
+    {
+     "journal": "The chief remained silent for some time. He said that he knew he had done wrong, but that he had been induced to that measure from seeing all his people hungry. I could not but feel for him."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "I did wrong. I saw my people hungry, and I sent for them. But I gave my word. I have sent a young man to stop them."
+    }
+   ],
+   "end": true
+  },
+  "half": {
+   "effects": [
+    {
+     "deed": [
+      "kept_word",
+      "shoshone"
+     ]
+    },
+    {
+     "horses": 3
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "Half the village goes to the buffalo and half comes with us. It is a better bargain than the one I had."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You did not ask for all. I will remember that. The strong ones will go with you, and the children will eat."
+    }
+   ],
+   "end": true
+  },
+  "splits": {
+   "effects": [
+    {
+     "hearten": -6
+    },
+    {
+     "journal": "The village has gone down to the buffalo. We have a handful left to help us over."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Most are going. He stays, and a few with him. He does not look at you."
+    }
+   ],
+   "end": true
+  }
+ }
+}

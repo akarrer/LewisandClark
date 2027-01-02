@@ -15,6 +15,9 @@ const CLIMATE := [
 const LITTLE_ICE_AGE := -2.0
 
 ## How often a thunderstorm breaks over the plains in the afternoon, by month.
+## A Region with a climate of its own ("climate": {"high", "low", "rain", "cover"}), set when it opens.
+static var own := {}
+
 const STORM_CHANCE := [0.02, 0.03, 0.10, 0.18, 0.28, 0.30, 0.28, 0.26, 0.16, 0.10, 0.05, 0.03]
 
 ## Coldest just before dawn, warmest in the middle of the afternoon.
@@ -24,8 +27,10 @@ const WARMEST_HOUR := 15.5
 
 static func temperature_f(month: int, day: int, hour: float, cloud: float, storm: float) -> float:
 	var m: Array = CLIMATE[clampi(month - 1, 0, 11)]
-	var high: float = m[0] + LITTLE_ICE_AGE
-	var low: float = m[1] + LITTLE_ICE_AGE
+	if not own.is_empty():
+		m = [float(own["high"]) + 3.0 * clampf(absf(month - 6.5) - 4.5, -1.0, 1.0) * -1.0, float(own["low"])]
+	var high: float = m[0] + (LITTLE_ICE_AGE if own.is_empty() else 0.0)
+	var low: float = m[1] + (LITTLE_ICE_AGE if own.is_empty() else 0.0)
 	# Cloud holds the night's warmth in and keeps the day's heat off.
 	high -= 9.0 * cloud
 	low += 5.0 * cloud
@@ -47,7 +52,7 @@ static func temperature_f(month: int, day: int, hour: float, cloud: float, storm
 static func describe(cloud: float, storm: float, hour: float, haze: float) -> String:
 	## The word a journal would use for the sky.
 	if storm > 0.55:
-		return "Thunderstorm"
+		return "Rain" if not own.is_empty() else "Thunderstorm"
 	if storm > 0.2:
 		return "Rain"
 	if haze > 0.6 and cloud < 0.6 and hour < 9.0:
@@ -66,7 +71,7 @@ static func describe(cloud: float, storm: float, hour: float, haze: float) -> St
 static func describe_night(cloud: float, storm: float) -> String:
 	## At night "sunny" makes no sense; the sky is clear or it is not.
 	if storm > 0.55:
-		return "Thunderstorm"
+		return "Rain" if not own.is_empty() else "Thunderstorm"
 	if storm > 0.2:
 		return "Rain"
 	if cloud > 0.85:
@@ -94,6 +99,14 @@ static func day_pattern(month: int, day: int) -> Dictionary:
 	var winter := 1.0 - absf(float(month) - 7.0) / 6.0
 	var cover: float = clampf(0.12 + roll * 0.7 + (1.0 - winter) * 0.18, 0.0, 1.0)
 	var storms: bool = roll2 < STORM_CHANCE[clampi(month - 1, 0, 11)] * (0.5 + cover)
+	if not own.is_empty():
+		# Rain off the sea at any hour and for hours together, and seldom thunder.
+		return {
+			"cover": lerpf(float(own["cover"]), 1.0, roll),
+			"storm": roll2 < float(own["rain"]),
+			"storm_hour": 7.5 + roll3 * 7.0,
+			"storm_seconds": 200.0 + roll * 260.0,
+		}
 	return {
 		"cover": cover,
 		"storm": storms,

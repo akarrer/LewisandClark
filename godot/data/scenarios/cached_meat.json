@@ -1,0 +1,148 @@
+{
+ "id": "cached_meat",
+ "title": "The meat rack",
+ "note": "Invented: nothing of the kind is in the journals. It is here to put a small, private chance to do wrong before the Leader early on.",
+ "errand": {
+  "things": ["scaffold"],
+  "at": "bluff_approach",
+  "label": "Look at the scaffold",
+  "offset": [
+   12,
+   -8
+  ]
+ },
+ "when": {
+  "region": "council_bluff",
+  "after_hour": 7
+ },
+ "mood": 0.2,
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "rack",
+ "nodes": {
+  "rack": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Buffalo, dried. Somebody's winter. They hung it high for the wolves and went on to the hunt."
+    },
+    {
+     "speaker": "Sgt. Floyd",
+     "text": "There's a hundredweight if there's a pound, Captain. Nobody'd know."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave it as it hangs, and mend the fallen pole",
+     "note": "An hour's work for people who may never hear of it.",
+     "effects": [
+      {
+       "fatigue": [
+        "floyd",
+        4
+       ]
+      },
+      {
+       "standing": [
+        "oto_missouria",
+        3
+       ]
+      },
+      {
+       "journal": "Found a scaffold of dried meat belonging to the Otoes, and set up a pole of it that was down."
+      }
+     ],
+     "next": "left"
+    },
+    {
+     "label": "Take some, and leave fair goods tied to the pole",
+     "note": "Awls, beads and a knife.",
+     "cost": [
+      [
+       "knives",
+       3
+      ],
+      [
+       "awls",
+       6
+      ],
+      [
+       "blue_beads",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        60
+       ]
+      },
+      {
+       "deed": [
+        "kept_word",
+        "oto_missouria"
+       ]
+      },
+      {
+       "journal": "Took some dried meat from a scaffold of the Otoes, and left knives and beads in payment."
+      }
+     ],
+     "next": "traded"
+    },
+    {
+     "label": "Take it all",
+     "note": "Two days' meat for forty-five men.",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        160
+       ]
+      },
+      {
+       "deed": [
+        "theft",
+        "oto_missouria"
+       ]
+      },
+      {
+       "journal": "Carried in a quantity of dried meat found on a scaffold."
+      }
+     ],
+     "next": "taken"
+    }
+   ]
+  },
+  "left": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They will see a strange knot in the rope. They will know."
+    }
+   ],
+   "end": true
+  },
+  "traded": {
+   "lines": [
+    {
+     "speaker": "Sgt. Floyd",
+     "text": "Dear meat, Captain."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Cheap."
+    }
+   ],
+   "end": true
+  },
+  "taken": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "You asked me to read sign, Captain. So can they."
+    }
+   ],
+   "end": true
+  }
+ }
+}

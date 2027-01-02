@@ -2,6 +2,14 @@
 // switchgrass staying silver-green, goldenrod coming into bloom in drifts.
 // Shared by the grass blades and the ground under/beyond them so they agree.
 
+// What a Region's own grass is (Terrain.wear, its "look"); all linear.
+global uniform vec3 grass_gold;
+global uniform vec3 grass_green;
+global uniform vec3 grass_low;
+global uniform float grass_species;   // how much of a patchwork it is
+global uniform float grass_cover;     // 1 a closed sod, less is bunches with the soil between
+global uniform vec4 soil;             // bare ground, and how far it takes over from loess
+
 float ps_hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
 	p3 += dot(p3, p3.yzx + 33.33);
@@ -26,8 +34,8 @@ vec3 prairie_species(vec2 p, vec3 base, float upland) {
 	vec3 silver_c = pow(vec3(0.52, 0.58, 0.40), vec3(2.2));
 	vec3 rod = pow(vec3(0.84, 0.66, 0.14), vec3(2.2));
 	vec3 c = base;
-	c = mix(c, bronze_c, bluestem * 0.5 * upland);
-	c = mix(c, silver_c, switchgrass * 0.4);
-	c = mix(c, rod, goldenrod * 0.45 * upland);
+	c = mix(c, bronze_c, clamp(bluestem * 0.5 * grass_species, 0.0, 0.9) * upland);
+	c = mix(c, silver_c, switchgrass * 0.4 * min(grass_species, 1.0));
+	c = mix(c, rod, goldenrod * 0.45 * min(grass_species, 1.0) * upland);
 	return c;
 }

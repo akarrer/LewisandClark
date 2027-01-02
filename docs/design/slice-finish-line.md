@@ -16,7 +16,7 @@ page is that written test. Tick a line only when it is true on `main`.
 - [x] Discoveries from Region data (badger)
 - [ ] Title screen (ADR-0008: live night camp) — not built
 - [ ] Opening (ADR-0008: ~85 s in-engine, Lewis VO) — script approved, not built
-- [ ] A way the Slice *ends*: after the last beat the player is told the demo is over and what happened (verdict, Corps state)
+- [x] A way the Slice *ends*: setting out from the last built Region says so, with the Corps state and how each Nation stands
 - [ ] Save at camp / autosave on Region entry
 - [ ] Rifle stalk (1 / X) and spyglass sketching (2 / LB) — check each does something a tester can finish
 
@@ -41,11 +41,11 @@ What an uncoached tester needs before the session counts:
 - [ ] An exported Windows build (no `export_presets.cfg` yet) handed over as a zip
 - [ ] Controls shown on first need (move, look, interact, map, report), keyboard or pad
 - [x] The HUD names the place from the Region file (was hard-coded "Sioux Country")
-- [ ] The Oto and Missouria cast look like themselves: today they are dark mannequins carrying the Corps' rifles and kit (ADR-0013; needs the cultural review)
+- [ ] The Oto and Missouria cast look like themselves: today they are dark mannequins carrying the Corps' rifles and kit (ADR-0013; dress from published sources)
 - [ ] Choices say why they're being asked: the 1 Aug prompt reads "Send the hunters out for his dinner" with no sign it is Clark's birthday
 - [ ] The `--slice` autopilot finishes every time: 3 of 4 runs on 2026-10-21 shot all 7 beats; the one where Trail Moments (floyd_pain, thunderstorm) fired on 1 Aug stalled before the dinner and never finished. Moments are unseeded, so it is random — find what holds it, then seed the director for repeatable runs
 - [ ] The first five minutes point the player at something to do (hunters, Clark's birthday) without a coach
-- [ ] Nothing debug on screen (fps counter off by default)
+- [x] Nothing debug on screen (fps counter only with `--fps`)
 - [ ] A short feedback form: where were you lost, what did you want to do and couldn't, what did you remember
 
 ## 4. The playtest

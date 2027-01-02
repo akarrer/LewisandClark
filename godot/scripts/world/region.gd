@@ -27,6 +27,8 @@ static func wanted() -> String:
 	## Which Region to open: `--region=<id>` on the command line, else the one
 	## the Slice starts in. This is how a new Region is proved to cost a data
 	## file and not code (ADR-0014).
+	if Leg.carried.has("region"):
+		return str(Leg.carried["region"])
 	for a in OS.get_cmdline_user_args():
 		if str(a).begins_with("--region="):
 			return str(a).split("=")[1]
@@ -47,6 +49,31 @@ static func load_region(region_id: String) -> Region:
 	r.points = parsed.get("points", [])
 	r.moorings = parsed.get("moorings", [])
 	return r
+
+
+static func opening() -> Region:
+	## The Region the game opens on, as it is at the time of year he comes to it.
+	var r := load_region(wanted())
+	r.turn(str(Leg.carried.get("date", asked_date() if asked_date() != "" else r.data.get("arrive", ""))))
+	return r
+
+
+static func asked_date() -> String:
+	## `--date=1805-04-02` opens a Region later than the Corps came to it.
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--date="):
+			return str(a).split("=")[1]
+	return ""
+
+
+func turn(date: String) -> void:
+	## A Region lived in for months changes ("seasons": [{"from": date, ...}]):
+	## whatever a season names takes the place of the Region's own.
+	for season in data.get("seasons", []):
+		if date != "" and ExpeditionState.day_of(date) >= ExpeditionState.day_of(str(season["from"])):
+			for k in season:
+				if k != "from":
+					data[k] = season[k]
 
 
 func feature(name: String) -> Dictionary:

@@ -1,0 +1,245 @@
+{
+ "id": "strayed_horses",
+ "title": "Strayed horses",
+ "note": "The Corps' horses strayed on 31 July 1804; Drouillard and Colter were out after them and came in on 2 August with an elk. Here the Leader may go along.",
+ "errand": {
+  "at": "start",
+  "label": "Hear Drouillard about the horses",
+  "offset": [
+   -9,
+   6
+  ]
+ },
+ "when": {
+  "region": "council_bluff",
+  "after_hour": 6
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-02"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "gone",
+ "nodes": {
+  "gone": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The horses slipped their hobbles in the night. They went up toward the high ground."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "The ground is soft. I can show you, if you want to walk."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Follow the sign with him",
+     "next": "sign"
+    },
+    {
+     "label": "Send him with Colter, and stay with the boats",
+     "note": "They will be all day about it, and it is Ordway's mess that goes short.",
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "journal": "Drouillard and Colter sent out after the strayed horses."
+      }
+     ],
+     "next": "sent"
+    }
+   ]
+  },
+  "sign": {
+   "wait": "at:bluff_approach",
+   "hint": "Follow the horses' sign to the back of the bluff",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Here they stopped to graze. Then something walked behind them. A man, on foot."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go on quietly and see who it is",
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.2,
+        "why": "Drouillard reads sign"
+       },
+       {
+        "when": {
+         "present": "colter"
+        },
+        "add": 0.1,
+        "why": "Colter is quick on his feet"
+       }
+      ]
+     },
+     "pass": "boy",
+     "fail": "spooked"
+    },
+    {
+     "label": "Call out",
+     "effects": [
+      {
+       "standing": [
+        "oto_missouria",
+        2
+       ]
+      }
+     ],
+     "next": "boy"
+    }
+   ]
+  },
+  "boy": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "An Oto boy. He has caught them for us, or for himself. He has not decided."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Ask him which."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him a knife and a looking glass for his trouble",
+     "note": "A fair price for two horses.",
+     "cost": [
+      [
+       "knives",
+       1
+      ],
+      [
+       "looking_glasses",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "oto_missouria"
+       ]
+      }
+     ],
+     "next": "home"
+    },
+    {
+     "label": "Take the halters from him and say nothing",
+     "effects": [
+      {
+       "standing": [
+        "oto_missouria",
+        -4
+       ]
+      }
+     ],
+     "next": "home"
+    },
+    {
+     "label": "Take the horses, and his own pony with them",
+     "note": "One horse the richer. He will walk home and say why.",
+     "effects": [
+      {
+       "deed": [
+        "theft",
+        "oto_missouria"
+       ]
+      },
+      {
+       "horses": 1
+      }
+     ],
+     "next": "home_three"
+    }
+   ]
+  },
+  "spooked": {
+   "effects": [
+    {
+     "fatigue": [
+      "captains",
+      8
+     ]
+    },
+    {
+     "journal": "The horses ran before us into the timber; Drouillard had them by dark."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They heard us. They are down in the timber by now. I will have them by dark, but not before."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go back to camp",
+     "next": "end"
+    }
+   ]
+  },
+  "home": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "The strayed horses are recovered, an Oto boy having caught them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Good. My feet thank him."
+    }
+   ],
+   "end": true
+  },
+  "home_three": {
+   "effects": [
+    {
+     "journal": "Brought in our two horses, and a third that was not ours."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Captain. That pony has his family's mark on it."
+    }
+   ],
+   "end": true
+  },
+  "sent": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Then keep me some supper."
+    }
+   ],
+   "end": true
+  },
+  "end": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Tomorrow, two hobbles each."
+    }
+   ],
+   "end": true
+  }
+ }
+}

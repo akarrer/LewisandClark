@@ -24,15 +24,19 @@ uniform float give_way = 0.0;       // 1 on leaves: pressed flat as the camera b
 // gives straw (it only goes lime), so grass is repainted from the texture's
 // light and dark between the prairie field's own green and gold.
 uniform float repaint = 0.0;
-uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
-uniform vec3 straw : source_color = vec3(0.72, 0.62, 0.30);
+global uniform vec3 grass_gold;
+global uniform vec3 grass_green;
+uniform float turns = 0.0;         // 1 on leaves that colour in the fall
+global uniform vec4 leaf_turn;     // the colour, and how many have
 global uniform float wind_strength;     // darken toward the ground (fake occlusion)
 
 varying float v_cure;
+varying float v_turned;
 varying float v_height;
 varying vec3 v_tint;
 varying vec3 v_local;
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
+#include "res://scripts/world/snow.gdshaderinc"
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -73,6 +77,7 @@ void vertex() {
 	float g = hash(origin.zx + 7.7);
 	v_tint = vec3(1.0 + (r - 0.5) * variation * 2.0, 1.0 + (g - 0.5) * variation * 1.5, 1.0 - (r - 0.5) * variation);
 	v_cure = COLOR.r;
+	v_turned = turns * smoothstep(1.0 - leaf_turn.a, 1.15 - leaf_turn.a, hash(origin.xz * 0.37) + h * 0.1);
 	v_height = h;
 	v_local = VERTEX;
 }
@@ -80,6 +85,11 @@ void vertex() {
 global uniform float night_amount;
 
 void fragment() {
+	// Leaves right against the lens come apart, so a low bough never blacks out the view.
+	if (bark < 0.5 && plant_height > 5.0) {
+		float lens = smoothstep(1.5, 5.0, length(VERTEX));
+		if (lens < fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) discard;
+	}
 	// Thinned out right in front of the lens. The camera rides a spring arm
 	// behind the Leader and backs into whatever stands there; a blade or a leaf
 	// a hand's breadth away fills half the screen as a flat green slab. A
@@ -92,9 +102,23 @@ void fragment() {
 	vec3 c = tex.rgb * tint.rgb * v_tint;
 	if (repaint > 0.5) {
 		float shade = clamp(dot(tex.rgb, vec3(0.3, 0.59, 0.11)) / 0.42, 0.45, 1.5);
-		c = mix(green, straw, v_cure) * shade * v_tint;
+		c = mix(grass_green, grass_gold, v_cure) * shade * v_tint;
 	}
+	if (bark < 0.5) c = mix(c, leaf_turn.rgb * clamp(dot(tex.rgb, vec3(0.3, 0.59, 0.11)) / 0.16, 0.5, 1.5) * v_tint, v_turned * 0.9);
 	c *= mix(base_shade, 1.08, smoothstep(0.0, 0.6, v_height));
+	float leafless = 1.0;
+	if (snow > 0.001) {
+		float bareness = smoothstep(0.0, 0.25, snow);
+		if (bark < 0.5) {
+			// The leaves are down. A few hang on, brown; low growth stands dead.
+			vec2 leaf_at = floor(v_local.xz * 9.0) + floor(v_local.y * 9.0) * 7.0;
+			leafless = mix(1.0, step(bareness * 0.80, snow_hash(leaf_at)), step(2.0, plant_height));
+			c = mix(c, vec3(0.42, 0.33, 0.21) * (0.6 + 0.8 * dot(tex.rgb, vec3(0.3, 0.59, 0.11))), bareness);
+		}
+		vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		c = mix(c, vec3(0.84, 0.87, 0.92), snow * 0.9 * smoothstep(0.35, 0.75, wn.y + (snow_noise(wp.xz * 3.0 + wp.y) - 0.5) * 0.4));
+	}
 	if (bark > 0.5) {
 		c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.0, 0.95, 0.88), bark_grey);
 		// Furrows running up the trunk, deeper and wider low down, as a mature
@@ -115,7 +139,7 @@ void fragment() {
 	// Mip levels average leaf alpha toward the cut, so distant canopies would
 	// dissolve into bare branches; boost alpha as the mip level climbs.
 	float lod = textureQueryLod(albedo_tex, UV).x;
-	ALPHA = tex.a * (1.0 + max(lod, 0.0) * 0.28);
+	ALPHA = tex.a * (1.0 + max(lod, 0.0) * 0.28) * leafless;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;

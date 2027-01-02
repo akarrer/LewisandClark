@@ -1,0 +1,44 @@
+{
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n48w102 (public domain). The Missouri has moved across its bottom since; it is drawn far enough from the north bluffs to leave the fort its timber.",
+ "drawn": false,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.38,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   -40,
+   720
+  ],
+  [
+   120,
+   655
+  ],
+  [
+   280,
+   585
+  ],
+  [
+   430,
+   525
+  ],
+  [
+   570,
+   497
+  ],
+  [
+   720,
+   500
+  ],
+  [
+   880,
+   525
+  ],
+  [
+   1080,
+   610
+  ]
+ ]
+}

@@ -12,6 +12,7 @@ uniform float spacing = 0.5;
 uniform float clump_scale = 1.0;
 uniform int rows = 200;
 uniform float river_clear = 48.0;
+global uniform float grass_cover;
 uniform float max_dist = 46.0;
 uniform float min_dist = 0.0;   // the far field leaves the middle to the near field
 uniform vec2 camp = vec2(-1000.0);  // trampled ground around the camp
@@ -22,6 +23,9 @@ uniform float camp_radius = 9.0;
 uniform float camp_clear = 13.5;
 uniform vec2 town = vec2(-1000.0);   // a dog town, where the grass is kept cropped
 uniform float town_radius = 24.0;
+uniform vec3 bare[24];          // x, z, radius: the rest of what a Region keeps clear
+uniform int bare_count = 0;
+uniform float town_keep = 0.3;   // how much of it is left standing in the middle
 uniform vec2 trace_a = vec2(-1000.0);
 uniform vec2 trace_b = vec2(-1000.0);
 uniform vec2 trace_c = vec2(-1000.0);
@@ -59,6 +63,8 @@ float grass_patch(vec2 p) {
 
 #include "res://scripts/world/trace.gdshaderinc"
 
+
+#include "res://scripts/world/snow.gdshaderinc"
 
 void start() {
 	ACTIVE = true;
@@ -99,16 +105,21 @@ void process() {
 			// Nor on a cut bank's raw face (see Terrain._color_at).
 			* (1.0 - smoothstep(0.1, 0.2, slope) * (1.0 - smoothstep(river_clear - 4.0, river_clear + 4.0, river)));
 	// Thin patches are short, sparse grass rather than bare ground.
+	keep *= step(hash(c + 31.0), grass_cover * 1.1);
 	float s = keep * mix(0.6, 1.2, hash(c + 5.1)) * mix(0.8, 1.2, patch) * clump_scale;
 	// The path: bare down the middle, then grass beaten short either side of it,
 	// and shorter as it nears the camp, rather than a hard edge anywhere.
 	float half_w;
 	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w);
+	trail_field(p, map_size, to_path, half_w);
 	s *= smoothstep(half_w * 0.45, half_w * 1.15, to_path);
 	s *= mix(0.45, 1.0, smoothstep(half_w, half_w * 2.4, to_path));
 	s *= mix(0.55, 1.0, smoothstep(camp_clear, camp_clear * 1.7, distance(p, camp)));
+	for (int i = 0; i < bare_count; i++) s *= smoothstep(bare[i].z * 0.7, bare[i].z * 1.1, distance(p, bare[i].xy));
 	// A dog town is mown to the ground: they keep it short to see what is coming.
-	s *= mix(0.3, 1.0, smoothstep(town_radius * 0.45, town_radius, distance(p, town)));
+	s *= mix(town_keep, 1.0, smoothstep(town_radius * mix(0.8, 0.45, step(0.001, town_keep)), town_radius, distance(p, town)));
+	// Under snow most of it is down, and what stands is half buried.
+	s *= mix(1.0, step(0.55, hash(c + 21.0)) * 0.72, step(0.001, snow));
 	float ang = hash(c + 9.7) * 6.2831;
 	float ca = cos(ang);
 	float sa = sin(ang);

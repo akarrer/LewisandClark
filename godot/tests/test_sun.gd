@@ -27,3 +27,14 @@ func test_the_sun_rises_in_the_east_and_sets_in_the_west() -> void:
 	var dusk: Vector2 = SkyScript.solar_position(8, 3, 19.5)
 	t.check(dawn.y > 45.0 and dawn.y < 115.0, "rises about east, got %.0f" % dawn.y)
 	t.check(dusk.y > 245.0 and dusk.y < 315.0, "sets about west, got %.0f" % dusk.y)
+
+
+func test_the_light_goes_early_in_winter() -> void:
+	t.check(SkyScript.light_hour(1, 8, 17.6) > 19.5, "dark by half past five in January")
+	t.check(SkyScript.light_hour(1, 8, 7.0) < 5.75, "and not light at seven in the morning")
+	t.check(SkyScript.light_hour(6, 21, 19.0) < 19.0, "broad day at seven in June")
+	var was := -1.0
+	for i in 97:
+		var h: float = SkyScript.light_hour(1, 8, i * 0.25)
+		t.check(h > was and h <= 24.0, "and never runs backward, at %.2f" % (i * 0.25))
+		was = h

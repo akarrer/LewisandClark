@@ -1,0 +1,174 @@
+{
+ "id": "canoes_to_sleep",
+ "title": "Stones in the boats",
+ "note": "19 to 23 August 1805. They had done with the river. The baggage that could not go over was buried in the night three-quarters of a mile below the forks, out of sight of everyone, and the canoes were filled with stones and sunk in a pond, to keep them from fire and high water. They were there the next summer.",
+ "errand": {
+  "things": ["cache"],
+  "at": "cache_ground",
+  "label": "See to the cache",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-19",
+   12
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "where",
+ "nodes": {
+  "where": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Oars into packsaddles, and boxes into boards. We've nothing left that floats but the boats, and you want those sunk."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "And a hole dug, sir, where nobody'll see us dig it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dig at night, and carry the earth to the river",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "flag": "good_cache"
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": []
+     },
+     "pass": "hid",
+     "fail": "seen"
+    },
+    {
+     "label": "Tell Cameahwait where it is, and ask him to watch it",
+     "when": {
+      "standing_at_least": [
+       "shoshone",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        10
+       ]
+      },
+      {
+       "flag": "good_cache"
+      }
+     ],
+     "next": "trusted"
+    },
+    {
+     "label": "Leave the boats on the bank, and carry everything",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        10
+       ]
+      },
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "carry"
+    }
+   ]
+  },
+  "hid": {
+   "effects": [
+    {
+     "journal": "The canoes are sunk with stones, and the cache closed. No one has seen it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "You'd never know. I dug it, and I don't."
+    }
+   ],
+   "end": true
+  },
+  "seen": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Our secret cache was watched from first to last by a boy of about nine."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's a boy on that hill, sir. He's been there all night, I think. He waved."
+    }
+   ],
+   "end": true
+  },
+  "trusted": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Showed the chief where the cache is. Clark thinks me rash."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You have shown me where your things are. Nobody has ever shown me that. They will be here."
+    }
+   ],
+   "end": true
+  },
+  "carry": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Then we're two horses short, and a back."
+    }
+   ],
+   "end": true
+  }
+ }
+}

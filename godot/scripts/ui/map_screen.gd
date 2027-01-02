@@ -24,7 +24,50 @@ const NAMES := {
 	"camp": "Camp",
 	"prairie_dog_town": "Barking squirrels",
 	"smoke_ridge": "Smoke seen",
+	"spirit_mound": "Mountain of spirits",
+	"calumet_bluff": "Calumet Bluff",
+	"teton_village": "Teton lodges",
+	"council_ground": "Council",
+	"clay_hill": "Broken hills",
+	"creek_bend": "Teton River",
+	"fort": "Fort Mandan",
+	"mandan_town": "Mandan 1st village",
+	"north_hill": "Hill",
 }
+## And in the Regions where a place of the same name is somewhere else.
+const IN_REGION := {
+	"great_falls": {"camp": "Portage camp", "fall_top": "The Great Falls", "white_bear": "White Bear Islands", "great_spring": "Large fountain", "great_lodge": "Great lodge", "halfway": "Halfway"},
+	"camp_fortunate": {"forks_meeting": "The forks", "village": "Shoshone lodges", "little_stream": "Head of the Missouri", "cache_ground": "Deposit"},
+	"weippe": {"start": "Foot of the mountains", "village": "Village in the quamash", "canoe_yard": "Canoe yard", "horse_herd": "Horses"},
+	"fort_clatsop": {"fort": "Fort Clatsop", "canoe_landing": "Canoe landing", "salt_camp": "Salt makers", "village": "Clatsop town", "marked_tree": "Marked tree", "elk_swamp": "Elk swamp"},
+}
+
+
+static func _clear_place(p: Vector2, size: Vector2, written: Array[Rect2]) -> Vector2:
+	## Beside the place, or above or below it: the first spot on the sheet that
+	## nothing else is written on.
+	var mid := -size.y * 0.5
+	var tries := [Vector2(8, mid), Vector2(-size.x - 8, mid)]
+	for off in [size.y * 0.5 + 5.0, size.y + 6.0, size.y * 1.5 + 8.0]:
+		for x in [8.0, -size.x - 8.0, -size.x * 0.5]:
+			tries.append(Vector2(x, mid - off))
+			tries.append(Vector2(x, mid + off))
+	for t: Vector2 in tries:
+		var r := Rect2(p + t, size)
+		if Rect2(4, 4, SHEET - 8, SHEET - 8).encloses(r) and not written.any(func(w): return w.intersects(r)):
+			return r.position
+	return p + tries[0]
+
+
+static func names(region: String) -> Dictionary:
+	var out := NAMES.duplicate()
+	out.merge(IN_REGION.get(region, {}), true)
+	if out.has("fort"):
+		out.erase("camp")   # the camp is the fort, and two names would print over each other
+	if region != "fort_mandan" and region != "fort_clatsop":
+		out.erase("fort")
+		out["camp"] = IN_REGION.get(region, {}).get("camp", NAMES["camp"])
+	return out
 
 var terrain: Terrain
 var watch: Leader
@@ -57,17 +100,23 @@ func build(p_terrain: Terrain, p_watch: Leader) -> void:
 	sheet.set_anchors_preset(Control.PRESET_CENTER)
 	sheet.offset_left = -SHEET / 2.0 - 30.0
 	sheet.offset_right = SHEET / 2.0 + 30.0
-	sheet.offset_top = -SHEET / 2.0 - 70.0
-	sheet.offset_bottom = SHEET / 2.0 + 40.0
+	sheet.offset_top = -SHEET / 2.0 - 55.0
+	sheet.offset_bottom = SHEET / 2.0 + 55.0
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sheet)
+	# The whole sheet is on the screen, however small the window.
+	var fit := func():
+		sheet.pivot_offset = sheet.size * 0.5
+		sheet.scale = Vector2.ONE * minf(1.0, (sheet.get_viewport_rect().size.y - 24.0) / (SHEET + 110.0))
+	sheet.resized.connect(fit)
+	sheet.ready.connect(func(): sheet.get_viewport().size_changed.connect(fit); fit.call())
 	var paper := ColorRect.new()
 	paper.color = PAPER
 	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sheet.add_child(paper)
 
 	var title := _label(sheet, 26, INK)
-	title.text = "A Sketch of the Missouri at the Council Bluff"
+	title.text = "A Sketch of the Country at %s" % str(terrain.region.data["name"]).replace("The ", "the ")
 	title.position = Vector2(30, 14)
 	_date = _label(sheet, 16, INK.lightened(0.25))
 	_date.position = Vector2(32, 46)
@@ -95,15 +144,20 @@ func build(p_terrain: Terrain, p_watch: Leader) -> void:
 	_route.joint_mode = Line2D.LINE_JOINT_ROUND
 	_map.add_child(_route)
 
-	for key in NAMES:
+	var called := names(terrain.region.id)
+	# The places themselves first, so that no name is written over one.
+	var written: Array[Rect2] = []
+	for key in called:
+		if terrain.points.has(key):
+			written.append(Rect2(_to_map(terrain.points[key]) - Vector2(4, 4), Vector2(8, 8)))
+	for key in called:
 		if not terrain.points.has(key):
 			continue
-		var l := _label(_map, 15, INK)
-		l.text = NAMES[key]
+		var l := _label(_map, 19, INK)
+		l.text = called[key]
 		var p := _to_map(terrain.points[key])
-		# The landing and the camp are a few yards apart; set their names
-		# either side of the point so they do not print over one another.
-		l.position = p + (Vector2(7, 2) if key == "camp" else Vector2(7, -20) if key == "start" else Vector2(7, -9))
+		l.position = _clear_place(p, l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19), written)
+		written.append(Rect2(l.position, l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19)))
 		l.visible = false
 		var dot := ColorRect.new()
 		dot.color = INK

@@ -102,6 +102,10 @@ _Avoid_: freeze, winter penalty
 A branching, choice-driven story moment, whether historical, random, or a consequence of an earlier choice.
 _Avoid_: event, dialogue, quest
 
+**Errand**:
+An optional Scenario taken up at a place in a Region, which never starts by itself and never holds up the day's own.
+_Avoid_: side quest, mission, task
+
 **Random Event**:
 A Scenario that fires by chance, weighted by Region, season, time of day, and the state of the Corps.
 _Avoid_: random encounter
@@ -135,8 +139,12 @@ A Scenario choice whose success chance is shown to the player before it is rolle
 _Avoid_: dice roll, saving throw
 
 **Stand-off**:
-A Scenario of high tension between the Corps and another people, resolved through choices rather than combat.
-_Avoid_: battle, fight, combat
+A Scenario of high tension between the Corps and another people, resolved through choices; if they fail it can break into a Skirmish.
+_Avoid_: battle, fight
+
+**Skirmish**:
+A short fight with people, started only by a Scenario, in one place, which either side breaks off and the captain can call off.
+_Avoid_: battle, combat encounter, mob fight
 
 **Discovery**:
 A plant, animal, or geographic feature documented in the Journal, which grants a lasting benefit.
@@ -159,6 +167,14 @@ _Avoid_: tribe (in design and player-facing text), faction, enemy
 **Reputation**:
 How a single Nation regards the Corps; changes partly carry over to that Nation's neighbours.
 _Avoid_: faction standing, hostility
+
+**Deed**:
+Something the Corps does to or for a Nation that people will tell of: a gift, a promise kept, a theft, a threat, a hostage, a killing.
+_Avoid_: crime, karma, morality points
+
+**Word**:
+The news of a Deed or a change in Reputation, travelling from Nation to Nation and arriving days later.
+_Avoid_: rumour system, aggro
 
 ### Outcomes
 

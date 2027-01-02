@@ -1,0 +1,156 @@
+{
+ "id": "goodrich_line",
+ "title": "Goodrich's line",
+ "note": "Silas Goodrich was the Corps' best fisherman, and the men took great catfish along this reach at the end of July 1804.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Give Goodrich a hand",
+  "offset": [
+   -6,
+   -10
+  ]
+ },
+ "when": {
+  "region": "council_bluff"
+ },
+ "start": "bank",
+ "nodes": {
+  "bank": {
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "There's catfish under that cut bank as long as my leg, sir. Lend me a hand with the set line?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bait it with the last of the venison",
+     "note": "Forty pounds of meat, if there is that much.",
+     "cost": [
+      [
+       "fresh_meat",
+       5
+      ]
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "present": "goodrich"
+        },
+        "add": 0.1,
+        "why": "nobody fishes like Goodrich"
+       }
+      ]
+     },
+     "pass": "wait",
+     "fail": "wait_thin"
+    },
+    {
+     "label": "Bait it with salt pork",
+     "cost": [
+      [
+       "salt_pork",
+       0.1
+      ],
+      [
+       "fish_hooks",
+       6
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "present": "goodrich"
+        },
+        "add": 0.15,
+        "why": "nobody fishes like Goodrich"
+       }
+      ]
+     },
+     "pass": "wait",
+     "fail": "wait_thin"
+    },
+    {
+     "label": "Another time",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "end"
+    }
+   ]
+  },
+  "wait": {
+   "wait": "hour:18",
+   "hint": "The line is set; go back to camp and let it fish until evening",
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "Take hold, sir! He'll have the pair of us in!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Haul",
+     "next": "fish"
+    }
+   ]
+  },
+  "wait_thin": {
+   "wait": "hour:18",
+   "hint": "The line is set; go back to camp and let it fish until evening",
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "Cut clean through. Something down there has teeth, or I can't tie a knot."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave the river to its secrets",
+     "next": "end"
+    }
+   ]
+  },
+  "fish": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      90
+     ]
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "discovery": [
+      "channel_catfish",
+      "Goodrich caught a white catfish, its eyes small and its tail much like that of a dolphin. One of them yields near a quart of oil."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "A quart of oil in him if there's a drop. White catfish, or I never saw one."
+    }
+   ],
+   "end": true
+  },
+  "end": {
+   "lines": [
+    {
+     "speaker": "Pvt. Goodrich",
+     "text": "The river will be here, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

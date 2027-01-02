@@ -1,0 +1,615 @@
+{
+ "id": "teton_council",
+ "title": "The cable",
+ "note": "25 September 1804. The council sat on a bar at the river's mouth with no one who could interpret it well. Black Buffalo had the coat and cocked hat, and the Partisan, his rival, a medal. Aboard the keelboat they were given a quarter glass of whiskey. When Clark put them ashore three young men took hold of the pirogue's cable, another put his arms round the mast, and the Partisan said the presents were not enough. Clark drew his sword and Lewis had the swivel loaded. It was Black Buffalo who took the cable out of their hands.",
+ "when": {
+  "region": "bad_river",
+  "day": 2,
+  "after_hour": 11,
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "cast": [
+  {
+   "id": "teton",
+   "name": "Teton",
+   "outfit": "teton",
+   "hat": false,
+   "count": 13
+  }
+ ],
+ "stage": {
+  "from": "teton_approach",
+  "to": "council_ground",
+  "radius": 14.0,
+  "prompt": "Meet the Teton under the sail"
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-25",
+  "https://lewis-clark.org/day-by-day/25-sep-1804/",
+  "https://lewis-clark.org/?p=3912",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md. The Teton side of it, a rivalry of two chiefs and a trade they meant to keep, follows James Ronda.",
+ "start": "sail",
+ "nodes": {
+  "sail": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Sail's up and the flag's out. I make it fifty or sixty of them coming down, and more behind on the hill."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Seventy in the boats, sir, with the men told off. If it came to it."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They know about Calumet Bluff, sir. There's not one of them has come without his bow.",
+     "when": {
+      "flag": "blood_at_calumet_bluff"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Have the meat they sent cooked, and eat with them first",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        4
+       ]
+      },
+      {
+       "flag": "ate_with_teton"
+      }
+     ],
+     "next": "talk"
+    },
+    {
+     "label": "Parade the company under arms",
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        4
+       ]
+      },
+      {
+       "flag": "teton_parade"
+      }
+     ],
+     "next": "talk"
+    },
+    {
+     "label": "Load with ball, and let them see it done",
+     "note": "It may save trouble. It may bring it.",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "teton"
+       ]
+      }
+     ],
+     "next": "talk"
+    }
+   ]
+  },
+  "talk": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "The tall one is Black Buffalo. That one, they call him the Partisan, he has nearly as many lodges, and he does not look at the first one. I have not the words for your speech, Captain. I will do what I can."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He knows what you gave the Yanktons. The flag, the coat, all of it. He has been told how many buttons.",
+     "when": {
+      "flag": "yankton_medals"
+     }
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He says the Yanktons would not smoke with you. He asks me what you did.",
+     "when": {
+      "flag": "yankton_cold"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give Black Buffalo the coat and the cocked hat, and the others medals",
+     "note": "What was done. One chief made large in front of another.",
+     "cost": [
+      [
+       "medals",
+       3
+      ],
+      [
+       "chief_coats",
+       1
+      ],
+      [
+       "flags",
+       1
+      ],
+      [
+       "tobacco",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "partisan_slighted"
+      },
+      {
+       "standing": [
+        "teton",
+        5
+       ]
+      },
+      {
+       "journal": "Made the grand chief a present of a red coat, a cocked hat and feather, and a flag; the others medals."
+      }
+     ],
+     "next": "aboard"
+    },
+    {
+     "label": "Dress all three chiefs alike",
+     "note": "Three coats. There are more Nations ahead, and not many coats.",
+     "cost": [
+      [
+       "medals",
+       3
+      ],
+      [
+       "chief_coats",
+       3
+      ],
+      [
+       "flags",
+       1
+      ],
+      [
+       "tobacco",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "teton"
+       ]
+      },
+      {
+       "flag": "teton_alike"
+      },
+      {
+       "journal": "Dressed the three chiefs alike, there being more than one of them who thinks himself the first."
+      }
+     ],
+     "next": "aboard"
+    },
+    {
+     "label": "Make the speech, and give nothing until the horse is back",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -8
+       ]
+      },
+      {
+       "flag": "partisan_slighted"
+      }
+     ],
+     "next": "aboard"
+    }
+   ]
+  },
+  "aboard": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "They want to see the boat. If I take them aboard I shall have to get them off again."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take them aboard, and give each a quarter glass of whiskey",
+     "note": "What was done.",
+     "cost": [
+      [
+       "whiskey",
+       0.5
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "teton_whiskey"
+      }
+     ],
+     "next": "cable"
+    },
+    {
+     "label": "Show them the air gun, and nothing to drink",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        2
+       ]
+      }
+     ],
+     "next": "cable"
+    },
+    {
+     "label": "Keep them ashore",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -4
+       ]
+      }
+     ],
+     "next": "cable"
+    }
+   ]
+  },
+  "cable": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Three of them have the pirogue's cable! There's one with his arms round the mast."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "The Partisan says you have given too little. He says you will go no further."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Draw your sword, call the men to arms, and wait",
+     "note": "What Clark did. Every bow on the bank will be strung.",
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "flag": "ate_with_teton"
+        },
+        "add": 0.1,
+        "why": "they have eaten together"
+       },
+       {
+        "when": {
+         "flag": "teton_alike"
+        },
+        "add": 0.15,
+        "why": "the Partisan was not slighted"
+       },
+       {
+        "when": {
+         "flag": "teton_whiskey"
+        },
+        "add": -0.05,
+        "why": "the whiskey"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.3,
+        "why": "they have heard that the Corps has killed"
+       }
+      ]
+     },
+     "pass": "released",
+     "fail": "brink"
+    },
+    {
+     "label": "Ask Black Buffalo, before his own people, to take the cable himself",
+     "note": "Leave it to him, and he has to be able to hear you.",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "dorion_kept"
+        },
+        "add": 0.2,
+        "why": "Dorion speaks their tongue"
+       },
+       {
+        "when": {
+         "flag": "dorion_left"
+        },
+        "add": -0.1,
+        "why": "nobody here speaks it well"
+       },
+       {
+        "when": {
+         "flag": "partisan_slighted"
+        },
+        "add": 0.05,
+        "why": "it lets him answer his rival"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.3,
+        "why": "they have heard that the Corps has killed"
+       },
+       {
+        "when": {
+         "deed": "threat"
+        },
+        "add": -0.1,
+        "why": "they have heard the Corps levels its guns"
+       },
+       {
+        "when": {
+         "flag": "yankton_hostages"
+        },
+        "add": -0.15,
+        "why": "they know whose sons are aboard"
+       }
+      ]
+     },
+     "pass": "released",
+     "fail": "brink"
+    },
+    {
+     "label": "Put tobacco into the hands of the three who hold it",
+     "cost": [
+      [
+       "tobacco",
+       6
+      ]
+     ],
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "flag": "teton_alike"
+        },
+        "add": 0.15,
+        "why": "the Partisan was not slighted"
+       },
+       {
+        "when": {
+         "flag": "teton_gun"
+        },
+        "add": -0.1,
+        "why": "they have had a cannon pointed at them"
+       }
+      ]
+     },
+     "effects": [
+      {
+       "flag": "paid_for_cable"
+      }
+     ],
+     "pass": "released",
+     "fail": "brink"
+    }
+   ]
+  },
+  "brink": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Swivel's loaded, Captain. Sixteen balls. Arrows out all along the bank."
+    },
+    {
+     "speaker": "York",
+     "text": "There's women up there. There's little ones up on that bank."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ground arms, and hold out your hand",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        3
+       ]
+      },
+      {
+       "journal": "Offered my hand to the chiefs, who would not take it; then the first of them came and took hold of the cable himself."
+      }
+     ],
+     "next": "released"
+    },
+    {
+     "label": "Cut the cable, and shove off",
+     "note": "A good cable, and they will say you ran.",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -6
+       ]
+      },
+      {
+       "flag": "cable_cut"
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "cut"
+    },
+    {
+     "label": "Give the order to fire",
+     "note": "Two hundred on the bank. Nothing here asks for it.",
+     "effects": [
+      {
+       "flag": "fired_first"
+      },
+      {
+       "hearten": -8
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "released": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Black Buffalo has taken it out of their hands. He has sent the young men up the bank."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He asks that his women and his boys may see the boat. They have never seen one so big."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take him and two of his men aboard for the night",
+     "note": "What was done.",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        8
+       ]
+      },
+      {
+       "flag": "chief_aboard"
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "journal": "The grand chief and two warriors slept aboard. We lay off a willow island, which I called Bad Humoured Island, as we were in a bad humour."
+      }
+     ],
+     "next": "island"
+    },
+    {
+     "label": "Say good night, and anchor well out",
+     "effects": [
+      {
+       "journal": "Anchored off a willow island, which I called Bad Humoured Island, as we were in a bad humour."
+      }
+     ],
+     "next": "island"
+    }
+   ]
+  },
+  "cut": {
+   "effects": [
+    {
+     "journal": "Cut our cable to be clear of them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Well, we are off. And they have thirty fathom of our rope to show for it."
+    }
+   ],
+   "end": true
+  },
+  "island": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "My hand was shaking, after. I don't mind telling you."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "So was theirs, sir. I was looking."
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:teton_cable",
+   "hint": "Shots! Take cover, or call the men off",
+   "effects": [
+    {
+     "flag": "teton_fought"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Who's hurt? Sing out!"
+    },
+    {
+     "speaker": "York",
+     "text": "He was going to let it go. That one in the coat. He had his hand out for the rope."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bury their dead with their own things, and leave cloth over them",
+     "note": "It mends nothing. It is done anyway.",
+     "when": {
+      "flag": "fight_blood"
+     },
+     "cost": [
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        5
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "journal": "We buried their dead as decently as we knew how, and left what was theirs beside them."
+      }
+     ],
+     "next": "after"
+    },
+    {
+     "label": "Get the hurt men to the boats",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Every town from here to the mountains will know it before we get there."
+    }
+   ],
+   "end": true
+  }
+ }
+}

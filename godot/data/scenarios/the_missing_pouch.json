@@ -1,0 +1,309 @@
+{
+ "id": "the_missing_pouch",
+ "title": "A knife and some other things",
+ "note": "22 to 24 September 1805. In a crowd about the fires somebody took a knife, a compass and a few other things out of a man's shot pouch. The captains asked the chief, got nothing back, and left it. Here they may do worse. There were hardly any fighting men in the villages, and everyone in them knew it.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-09-24",
+  "after_hour": 8,
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "cast": [
+  {
+   "id": "nimiipuu",
+   "name": "Nez Perce",
+   "outfit": "nimiipuu",
+   "hat": false,
+   "count": 10
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 12.0,
+  "prompt": "Go to the crowd at the lodges"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://lewis-clark.org/day-by-day/24-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "told",
+ "nodes": {
+  "told": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Captain, there's trouble up at the lodges. Colter's been robbed, and he's saying so."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go and see",
+     "next": "pouch"
+    }
+   ]
+  },
+  "pouch": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Pvt. Colter",
+     "text": "My knife, and the small compass, and the steel. Out of the pouch, and the pouch was on me."
+    },
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "There's forty of them round us, sir. There's not ten that could draw a bow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ask for it back in front of everyone, and name nobody",
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "flag": "she_spoke"
+        },
+        "add": 0.15,
+        "why": "an old woman spoke for you"
+       },
+       {
+        "when": {
+         "deed": "gift"
+        },
+        "add": 0.1,
+        "why": "you have given presents"
+       }
+      ]
+     },
+     "pass": "back",
+     "fail": "shrug"
+    },
+    {
+     "label": "Let it go",
+     "note": "What they did.",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        4
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "let"
+    },
+    {
+     "label": "No trade until it comes back",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        -8
+       ]
+      }
+     ],
+     "next": "shrug"
+    },
+    {
+     "label": "Search the lodges",
+     "note": "Every one. With rifles.",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "search"
+    }
+   ]
+  },
+  "back": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      5
+     ]
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "The compass is returned. The man had followed it a mile to the north."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "Here is a knife. Here is this thing with a needle. He says that he thought it was alive, and wanted to see where it would go."
+    }
+   ],
+   "end": true
+  },
+  "shrug": {
+   "effects": [
+    {
+     "take": [
+      "compass",
+      1
+     ]
+    },
+    {
+     "journal": "The Indians have stolen a knife, a compass and other small things. I do not think it worth what it would cost to have them back."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "Nobody has seen it. I have asked. I will ask again when you have gone, and then somebody will have seen it."
+    }
+   ],
+   "end": true
+  },
+  "let": {
+   "effects": [
+    {
+     "take": [
+      "compass",
+      1
+     ]
+    },
+    {
+     "journal": "Lost a knife and a few trifles out of a shot pouch. They have fed thirty of us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Colter",
+     "text": "It was a good knife."
+    },
+    {
+     "speaker": "Clark",
+     "text": "You ate four pounds of their fish."
+    }
+   ],
+   "end": true
+  },
+  "search": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Captain, there are women in there. There are some boys at the horses, with bows. They are maybe fourteen."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stop. Call them out, and beg pardon",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        8
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "stopped"
+    },
+    {
+     "label": "Go on with it, and take what we need while we are in there",
+     "note": "Food, and horses. There is no one here who could stop you. That is the reason that they will never forget it.",
+     "effects": [
+      {
+       "hearten": -12
+      },
+      {
+       "deed": [
+        "theft",
+        "nez_perce"
+       ]
+      },
+      {
+       "flag": "robbed_weippe"
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "stopped": {
+   "effects": [
+    {
+     "journal": "I had begun to search their lodges, and stopped. The chief was good enough to find me an excuse."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "I told them that it was the hunger. Was it?"
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:camas_ground",
+   "hint": "Shots! Call the men off",
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "It was the old ones, sir. It was anyone who could stand up."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bring the men off",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "effects": [
+    {
+     "horses": 5
+    },
+    {
+     "give": [
+      "fresh_meat",
+      150
+     ]
+    },
+    {
+     "hearten": -16
+    },
+    {
+     "flag": "fought_the_nez_perce"
+    },
+    {
+     "journal": "We have robbed the people who fed us. There is food in camp, and I have not seen anyone eating it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "They gave us supper."
+    },
+    {
+     "speaker": "York",
+     "text": "That's all I've got to say. They gave us supper."
+    }
+   ],
+   "end": true
+  }
+ }
+}

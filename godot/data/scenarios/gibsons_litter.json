@@ -1,0 +1,203 @@
+{
+ "id": "gibsons_litter",
+ "title": "Carried in from the salt works",
+ "note": "10 to 15 February 1806. Willard came in from the salt works with his knee cut by a tomahawk, and said that Bratton was very unwell and Gibson could not sit up. Pryor went out with four men and a litter, and on the evening of the 15th carried Gibson in. Lewis gave him nitre, sage tea, a footbath and thirty-five drops of laudanum, and he had a good night.",
+ "errand": {
+  "people": [{"outfit": "gibson", "name": "Pvt. Gibson"}],
+  "at": "shore_path",
+  "label": "Hear how they are at the salt works",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-02-12",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/10-feb-1806/",
+  "https://lewis-clark.org/day-by-day/15-feb-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "word",
+ "nodes": {
+  "word": {
+   "lines": [
+    {
+     "speaker": "Pvt. Willard",
+     "text": "Gibson can't sit up, sir. Bratton's walking, if you call it that. I've only cut my knee."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pryor, four men, and a litter. Now",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "windsor",
+        10
+       ]
+      },
+      {
+       "health": [
+        "willard",
+        5
+       ]
+      }
+     ],
+     "next": "litter"
+    },
+    {
+     "label": "Ask the Clatsop to bring him round by canoe",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       15
+      ]
+     },
+     "cost": [
+      [
+       "knives",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        5
+       ]
+      }
+     ],
+     "next": "canoe"
+    },
+    {
+     "label": "He may be better in a day or two",
+     "effects": [
+      {
+       "health": [
+        "gibson",
+        -18
+       ]
+      },
+      {
+       "hearten": -5
+      }
+     ],
+     "next": "wait"
+    }
+   ]
+  },
+  "litter": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Here he is, sir. He weighs nothing. It was the blankets that were heavy."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Nitre, sage tea, and laudanum to sleep",
+     "note": "What was given.",
+     "cost": [
+      [
+       "laudanum",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "health": [
+        "gibson",
+        15
+       ]
+      }
+     ],
+     "next": "better"
+    },
+    {
+     "label": "Broth, a dry bed, and somebody to sit with him",
+     "effects": [
+      {
+       "health": [
+        "gibson",
+        18
+       ]
+      },
+      {
+       "fatigue": [
+        "york",
+        8
+       ]
+      }
+     ],
+     "next": "better"
+    }
+   ]
+  },
+  "canoe": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They have brought him in with a mat over him, and a hot stone. They ask why you keep people on the beach in the winter."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put him to bed",
+     "effects": [
+      {
+       "health": [
+        "gibson",
+        22
+       ]
+      }
+     ],
+     "next": "better"
+    }
+   ]
+  },
+  "wait": {
+   "effects": [
+    {
+     "journal": "Gibson was brought in, much reduced. I ought to have sent sooner."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "We went for him anyway, sir, last night. He'd not have had a day or two."
+    }
+   ],
+   "end": true
+  },
+  "better": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Gibson arrived on a litter. He is very weak, but I do not conceive him to be in any danger. We have had more sick at once than at any time since we left Wood River."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "He's asked for elk. He must be out of his head."
+    }
+   ],
+   "end": true
+  }
+ }
+}

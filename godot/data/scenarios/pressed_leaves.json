@@ -1,0 +1,121 @@
+{
+ "id": "pressed_leaves",
+ "title": "A leaf for Mr. Jefferson",
+ "note": "Lewis collected and pressed plants all along this reach in August 1804. The choice here is invented.",
+ "errand": {
+  "at": "camp",
+  "label": "Help with the plant press",
+  "offset": [
+   8,
+   7
+  ]
+ },
+ "when": {
+  "region": "council_bluff",
+  "after_hour": 8
+ },
+ "portrayal": "York's line about the root is invented.",
+ "start": "book",
+ "nodes": {
+  "book": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "The President asked for everything that grows. I have sunflower and plum. I want something from the high ground, where the soil changes."
+    },
+    {
+     "speaker": "York",
+     "text": "Up there, then. I'll bring the book."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Climb for it",
+     "next": "top"
+    },
+    {
+     "label": "Press what grows by the camp, and be done",
+     "effects": [
+      {
+       "journal": "Pressed some leaves of the bottom land."
+      }
+     ],
+     "next": "plain"
+    }
+   ]
+  },
+  "top": {
+   "wait": "at:council_bluff",
+   "hint": "Carry the plant press up to the bluff top",
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That one, with the purple head gone to seed. My mother's people would dig the root of something like it, for teeth."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Would they? Write that down, York."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Write it down as York's",
+     "note": "His name goes in the book beside the plant.",
+     "effects": [
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "yorks"
+    },
+    {
+     "label": "Write down the plant",
+     "next": "plain2"
+    }
+   ]
+  },
+  "yorks": {
+   "effects": [
+    {
+     "discovery": [
+      "coneflower",
+      "Discovery: a purple coneflower of the high prairie. York says a root very like it is used for the toothache, and his is the only account we have."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Never been in a book before, Captain."
+    }
+   ],
+   "end": true
+  },
+  "plain2": {
+   "effects": [
+    {
+     "discovery": [
+      "coneflower",
+      "Discovery: a purple coneflower of the high prairie, the root said to ease the toothache."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Yes, Captain."
+    }
+   ],
+   "end": true
+  },
+  "plain": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "It will have to do."
+    }
+   ],
+   "end": true
+  }
+ }
+}

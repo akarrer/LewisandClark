@@ -1,0 +1,48 @@
+{
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n47w117 (Canoe Camp) and USGS_1_n47w116 (Weippe Prairie) (public domain), thirty kilometres apart and joined here. The river is drawn in its real valley.",
+ "drawn": false,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.1,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   1080,
+   262
+  ],
+  [
+   1000,
+   262
+  ],
+  [
+   853,
+   226
+  ],
+  [
+   740,
+   190
+  ],
+  [
+   640,
+   160
+  ],
+  [
+   512,
+   212
+  ],
+  [
+   284,
+   268
+  ],
+  [
+   120,
+   276
+  ],
+  [
+   -40,
+   276
+  ]
+ ]
+}

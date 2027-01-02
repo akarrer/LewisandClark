@@ -45,16 +45,33 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 	var pm := ShaderMaterial.new()
 	pm.shader = load("res://scripts/world/grass_field.gdshader")
 	pm.set_shader_parameter("height_tex", _texture(terrain._heights))
+	pm.set_shader_parameter("trail_tex", terrain.trail_texture())
 	pm.set_shader_parameter("river_tex", _texture(terrain._river))
 	pm.set_shader_parameter("map_size", Terrain.SIZE)
 	pm.set_shader_parameter("cell", Terrain.SIZE / Terrain.RES)
 	pm.set_shader_parameter("spacing", spacing)
-	pm.set_shader_parameter("clump_scale", clump_scale)
+	pm.set_shader_parameter("clump_scale", clump_scale * float(terrain.look().get("grass", 1.0)))
 	pm.set_shader_parameter("rows", rows)
 	pm.set_shader_parameter("river_clear", terrain.river_half_width() + 4.0)  # past the silt margin; the bars are kept bare by their height
 	pm.set_shader_parameter("max_dist", rows * spacing * 0.5 - 2.0)
 	pm.set_shader_parameter("min_dist", min_dist)
 	var town: Vector3 = terrain.points.get("prairie_dog_town", Vector3(-1000, 0, -1000))
+	# Ground trodden bare round what is built, the first of it the camp's own.
+	var bare: Array = terrain.region.data.get("clear", [])
+	if bare.size() > 1:
+		town = terrain.points[str(bare[1]["at"])]
+		pm.set_shader_parameter("town_radius", float(bare[1]["radius"]) * 1.15)
+		pm.set_shader_parameter("town_keep", 0.0)
+	var rest := PackedVector3Array()
+	for i in range(2, mini(bare.size(), 10)):
+		var q: Vector3 = terrain.points[str(bare[i]["at"])]
+		rest.append(Vector3(q.x, q.z, float(bare[i]["radius"])))
+	pm.set_shader_parameter("bare_count", rest.size())
+	_bare = rest.duplicate()
+	rest.resize(BARE)
+	pm.set_shader_parameter("bare", rest)
+	if bare.size() > 0:
+		pm.set_shader_parameter("camp_clear", float(bare[0]["radius"]))
 	pm.set_shader_parameter("town", Vector2(town.x, town.z))
 	var camp: Vector3 = terrain.points.get("camp", Vector3(-1000, 0, -1000))
 	pm.set_shader_parameter("camp", Vector2(camp.x, camp.z))
@@ -71,6 +88,7 @@ func build(terrain: Terrain, min_dist := 0.0, shadows := false, blades := 8, wid
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://scripts/world/grass_blades.gdshader")
 	mat.set_shader_parameter("floodplain_y", float(terrain.meta["floodplain_y"]))
+	mat.set_shader_parameter("damp", terrain.damp())
 	mesh.surface_set_material(0, mat)
 	draw_pass_1 = mesh
 
@@ -79,6 +97,21 @@ func _process(_delta: float) -> void:
 	if follow:
 		var p := follow.global_position
 		global_position = Vector3(snappedf(p.x, spacing), 0.0, snappedf(p.z, spacing))
+
+
+const BARE := 24   # patches, as in grass_field.gdshader
+var _bare := PackedVector3Array()
+
+
+func clear(patches: PackedVector3Array) -> void:
+	## More bare ground (x, z, radius), after it is built.
+	for p in patches:
+		if _bare.size() < BARE:
+			_bare.append(p)
+	var all := _bare.duplicate()
+	all.resize(BARE)
+	process_material.set_shader_parameter("bare_count", _bare.size())
+	process_material.set_shader_parameter("bare", all)
 
 
 static func r_is_last(min_dist: float) -> bool:

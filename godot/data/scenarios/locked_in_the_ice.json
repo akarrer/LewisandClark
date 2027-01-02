@@ -1,0 +1,221 @@
+{
+ "id": "locked_in_the_ice",
+ "title": "Axes and hot stones",
+ "note": "22 January to 26 February 1805. The boats had been left in the water when the river closed. The men chopped through ice to find water running over more ice, tried hot stones, which burst, and at last cut them out with iron spikes on poles and hauled them up the bank with a windlass and elk-skin rope.",
+ "errand": {
+  "at": "landing_edge",
+  "label": "Look at the boats in the ice",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-01-22",
+   8
+  ],
+  "requires": {
+   "before_date": "1805-03-25"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-jan-1805/",
+  "https://lewis-clark.org/day-by-day/3-feb-1805/",
+  "https://lewis-clark.org/day-by-day/26-feb-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "stuck",
+ "nodes": {
+  "stuck": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Three foot of ice, then water, then ice again. You cut a hole and it fills, and freezes, and there's your axe in it."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "If she's in there when it breaks up, Captain, we'll be walking to the Pacific."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Heat stones, and melt her out",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        6
+       ]
+      }
+     ],
+     "next": "stones"
+    },
+    {
+     "label": "Spikes on poles, and every man on it",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        14
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "fit_at_least": 36
+        },
+        "add": 0.15,
+        "why": "thirty-six fit men"
+       }
+      ]
+     },
+     "pass": "out",
+     "fail": "slow"
+    },
+    {
+     "label": "Ask the town how they keep a boat in winter",
+     "note": "Theirs are round, and made of one hide.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        4
+       ]
+      },
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "asked"
+    }
+   ]
+  },
+  "stones": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They burst, sir. Like shells. Potts has a bit of one in his hat."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spikes, then",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        14
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": []
+     },
+     "pass": "out",
+     "fail": "slow"
+    }
+   ]
+  },
+  "asked": {
+   "lines": [
+    {
+     "speaker": "Sheheke",
+     "text": "We carry ours home on a woman's back in the autumn. Yours is heavier. It is a very good boat for somewhere else."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Back to the spikes",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        12
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.7,
+      "mods": []
+     },
+     "pass": "out",
+     "fail": "slow"
+    }
+   ]
+  },
+  "out": {
+   "effects": [
+    {
+     "hearten": 6
+    },
+    {
+     "flag": "boats_free"
+    },
+    {
+     "journal": "Got the keelboat and both pirogues out of the ice and on the bank, to the great joy of the party."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Haul! And haul! She's coming, she's coming, mind the rope!"
+    }
+   ],
+   "end": true
+  },
+  "slow": {
+   "effects": [
+    {
+     "hearten": -2
+    },
+    {
+     "flag": "boats_free"
+    },
+    {
+     "journal": "Employed many days in cutting the boats out of the ice. It is the most tedious work we have had."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Tomorrow, then. And the day after."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -1,0 +1,126 @@
+{
+ "id": "guns_in_a_clear_sky",
+ "title": "Guns in a clear sky",
+ "note": "4 July 1805. Several times, by day and night, and out of a clear sky, the men heard a noise from the north-west like a cannon at three miles. The captains had doubted them, and then heard it. The Hidatsa had told them that the mountains did this. Nobody has settled what it was.",
+ "errand": {
+  "at": "plain_hill",
+  "label": "Listen with Shannon",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-20",
+   12
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/4-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "boom",
+ "nodes": {
+  "boom": {
+   "lines": [
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "There! You heard it, sir. That's a six-pounder, or I never heard one."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "There isn't a six-pounder within a thousand miles of us."
+    },
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "No, sir."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sit down, and wait for another",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        3
+       ]
+      }
+     ],
+     "next": "count"
+    },
+    {
+     "label": "Tell the men it is wind in the rocks",
+     "note": "You do not think so.",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "wind"
+    },
+    {
+     "label": "Ask what the Hidatsa said about it",
+     "next": "told"
+    }
+   ]
+  },
+  "count": {
+   "effects": [
+    {
+     "discovery": [
+      "mountain_guns",
+      "Heard, and not explained: reports like cannon, out of the north-west, from a clear sky."
+     ]
+    },
+    {
+     "journal": "I have thought it probable that it might be caused by running water in some of the caverns of those immense mountains, on the principle of the blowing caverns; but in such case the sounds would be periodical and regular, which is not the case with this."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "North-west. Three miles, if it were a gun. Two discharges, and then nothing. I can't account for it."
+    }
+   ],
+   "end": true
+  },
+  "wind": {
+   "effects": [
+    {
+     "journal": "The men hear guns. I have told them it is the wind."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "Yes, sir. It's keeping time, for wind."
+    }
+   ],
+   "end": true
+  },
+  "told": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "The Minnetarees told us of this noise, and I paid no attention to it. I owe them an apology."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "They told us the mountains made a noise. I wrote down that it was superstition."
+    },
+    {
+     "speaker": "Pvt. Shannon",
+     "text": "Did you write it in ink, sir?"
+    }
+   ],
+   "end": true
+  }
+ }
+}

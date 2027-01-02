@@ -1,0 +1,166 @@
+{
+ "id": "dog_for_supper",
+ "title": "The price of a dog",
+ "note": "October 1805. The men could not live on roots and dried fish, and there was no game. They began to buy dogs. Most came to like it; Lewis said that he preferred it to venison. Clark never could eat it. Some of the Nez Perce laughed at them, for they kept dogs but did not eat them.",
+ "errand": {
+  "people": [{"outfit": "nimiipuu", "name": "Nez Perce"}, {"outfit": "nimiipuu_woman", "name": "Nez Perce"}],
+  "at": "village_edge",
+  "label": "See what there is to buy",
+  "offset": [
+   13,
+   4
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-28",
+   9
+  ],
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/2-oct-1805/",
+  "https://lewis-clark.org/day-by-day/4-oct-1805/",
+  "https://lewis-clark.org/day-by-day/10-oct-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "dogs",
+ "nodes": {
+  "dogs": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "In my country, Captain, and on the river, it is a feast. Fat ones. Look at that one. He has never done anything in his life."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Buy ten",
+     "cost": [
+      [
+       "bells",
+       10
+      ],
+      [
+       "awls",
+       10
+      ],
+      [
+       "rings",
+       6
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        130
+       ]
+      },
+      {
+       "flag": "ate_dog"
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "ate"
+    },
+    {
+     "label": "Kill a horse instead",
+     "when": {
+      "horses_at_least": 2
+     },
+     "effects": [
+      {
+       "horses": -1
+      },
+      {
+       "give": [
+        "fresh_meat",
+        160
+       ]
+      },
+      {
+       "hearten": -2
+      }
+     ],
+     "next": "horse"
+    },
+    {
+     "label": "Roots and fish, and be thankful",
+     "effects": [
+      {
+       "hearten": -3
+      },
+      {
+       "standing": [
+        "nez_perce",
+        3
+       ]
+      }
+     ],
+     "next": "roots"
+    }
+   ]
+  },
+  "ate": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      -1
+     ]
+    },
+    {
+     "journal": "Bought dogs, which most of the party relish. I have not become reconciled to the taste of this animal as yet."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "It's good. It's good! Captain Clark, sir, will you not?"
+    },
+    {
+     "speaker": "Clark",
+     "text": "No."
+    }
+   ],
+   "end": true
+  },
+  "horse": {
+   "effects": [
+    {
+     "journal": "Killed a horse for the sick. We had nothing else to give them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That was the lame one. She carried the flour over, when there was flour."
+    }
+   ],
+   "end": true
+  },
+  "roots": {
+   "effects": [
+    {
+     "journal": "Nothing to eat but dried fish and roots."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "I am thankful, sir. I'm thankful every hour. I'm up half the night being thankful."
+    }
+   ],
+   "end": true
+  }
+ }
+}

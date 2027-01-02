@@ -29,14 +29,13 @@
     },
     {
       "name": "dry_upland",
-      "rule": "flat_upland",
+      "rule": "bluff_top",
       "rect": [
-        520,
-        700,
-        150,
+        360,
+        440,
+        140,
         150
-      ],
-      "above_flood": 5.0
+      ]
     }
   ],
   "features": {

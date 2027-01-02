@@ -1,0 +1,225 @@
+{
+ "id": "burn_them_out",
+ "title": "Fire instead of axes",
+ "note": "26 September to 6 October 1805. Five big pines, and axes too small for them, and most of the men too sick to lift one. Gass wrote that to save them from hard labour they adopted the Indian method, of burning out the canoes: a fire along the top of the trunk, and then the charcoal scraped away, and again.",
+ "errand": {
+  "at": "canoe_yard",
+  "label": "See how the canoes are to be made",
+  "offset": [
+   -3,
+   -12
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-26",
+   7
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/26-sep-1805/",
+  "https://lewis-clark.org/day-by-day/27-sep-1805/",
+  "https://lewis-clark.org/day-by-day/1-oct-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "logs",
+ "nodes": {
+  "logs": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Five of them down. Now hollow them, with these. I've seen better axes sold as toys."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "And there's six of us standing."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Burn them out, as the Nez Perce do",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        5
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        4
+       ]
+      },
+      {
+       "flag": "canoes_ready"
+      },
+      {
+       "standing": [
+        "nez_perce",
+        5
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": [
+       {
+        "when": {
+         "flag": "knows_burning"
+        },
+        "add": 0.1,
+        "why": "Twisted Hair has told you how"
+       }
+      ]
+     },
+     "pass": "burned",
+     "fail": "split"
+    },
+    {
+     "label": "Burn them, and guess at how",
+     "when": {
+      "standing_below": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        10
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        8
+       ]
+      },
+      {
+       "flag": "canoes_ready"
+      }
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": []
+     },
+     "pass": "burned",
+     "fail": "split"
+    },
+    {
+     "label": "Axes, and every man who can stand",
+     "note": "It is how the last ones were made.",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        24
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        22
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        22
+       ]
+      },
+      {
+       "flag": "canoes_ready"
+      },
+      {
+       "hearten": -5
+      }
+     ],
+     "next": "cut"
+    },
+    {
+     "label": "Wait till they are well",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "wait"
+    }
+   ]
+  },
+  "burned": {
+   "effects": [
+    {
+     "hearten": 6
+    },
+    {
+     "discovery": [
+      "burning_canoes",
+      "Learned: to hollow a canoe with fire, as the Nez Perce do, and sit down to it."
+     ]
+    },
+    {
+     "journal": "To save the men from hard labour we have adopted the Indian method of burning out the canoes."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "You light it, and you sit down, and you scrape it. Sitting down! Thirty years a carpenter, and nobody told me."
+    }
+   ],
+   "end": true
+  },
+  "split": {
+   "effects": [
+    {
+     "flag": "a_leaky_canoe"
+    },
+    {
+     "journal": "The canoes are finished. One of them a little leaky."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "One of them's burned through. I've pitched it. It'll leak, but it'll leak slowly."
+    }
+   ],
+   "end": true
+  },
+  "cut": {
+   "effects": [
+    {
+     "journal": "All the men able to work employed at the canoes, and several who were not."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Done. Don't ask them to cheer."
+    }
+   ],
+   "end": true
+  },
+  "wait": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Then it'll be snowing, sir. But as you like."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -5,7 +5,7 @@ rules in `godot/scripts/rules/council.gd`, played as the Scenario
 `godot/data/scenarios/council_bluff_1804.json` (see [scenarios.md](scenarios.md)). The
 panel it began as is gone.
 Built on [ADR-0005](../adr/0005-scenarios-as-json-graphs.md) (Scenarios are data)
-and [ADR-0004](../adr/0004-no-combat-against-people.md) (no combat against people).
+and [ADR-0004](../adr/0004-no-combat-against-people.md) (amended by ADR-0019: controlled combat).
 
 ## The shape of it
 
@@ -58,7 +58,7 @@ pattern:
   **staged in the world** at Bad River, not in a panel — the Corps at the bank, the
   Teton on it, Black Buffalo and the Partisan present, the swivel gun manned or not —
   and it can end the Slice badly (turned back, or a crippling toll) without ever
-  becoming combat (ADR-0004).
+  having to become combat; if it does, it is a Skirmish (ADR-0019).
 - Speech quality should depend on who is present (Drouillard interpreting, York,
   the captains' own Corps Skills), not only on whether an interpreter is there.
 - ~~The chiefs should be in the world~~ — done: the men who came in on the evening of

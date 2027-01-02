@@ -1,0 +1,13 @@
+{
+ "_note": "Skirmishes: the only fights with people in the game, each started by a Scenario and nothing else (ADR-0019, docs/design/skirmishes.md). 'theirs' men face the Leader and the named party. Either side breaks off long before it is destroyed. 'hit' is the chance of one shot telling, 'every' the seconds between a man's shots.",
+ "rules": {"reload": 7.0, "leader_falls_at": 3, "ceasing": 5.0, "breaking": 14.0, "too_far": 75.0, "ours_hit": 0.09, "ours_every": [9, 15], "theirs_hit": 0.055, "theirs_every": [6, 11], "at_leader": 0.3, "killed_share": 0.5, "our_killed_share": 0.2, "powder": 0.5},
+ "skirmishes": {
+  "oto_fire": {"nation": "oto_missouria", "at": "oto_meeting", "theirs": 10, "break_at": 3, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
+  "yankton_council": {"nation": "yankton", "at": "yankton_meeting", "theirs": 12, "break_at": 4, "ours_break_at": 5, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse"]},
+  "teton_cable": {"nation": "teton", "at": "council_ground", "theirs": 15, "break_at": 6, "ours_break_at": 4, "party": ["windsor", "werner", "hall", "potts", "thompson", "newman", "willard", "whitehouse", "shields", "colter"]},
+  "sled_horses": {"nation": "teton", "at": "wood_edge", "theirs": 14, "break_at": 5, "ours_break_at": 4, "party": ["ordway", "gass", "shields", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "hall"]},
+  "lemhi_forks": {"nation": "shoshone", "at": "forks_meeting", "theirs": 14, "break_at": 4, "ours_break_at": 4, "party": ["shields", "mcneal", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor"]},
+  "camas_ground": {"nation": "nez_perce", "at": "village_edge", "theirs": 9, "break_at": 3, "ours_break_at": 4, "party": ["pryor", "colter", "j_field", "r_field", "willard", "whitehouse", "windsor", "shields"]},
+  "clatsop_beach": {"nation": "clatsop_chinook", "at": "village_edge", "theirs": 12, "break_at": 4, "ours_break_at": 4, "party": ["pryor", "ordway", "colter", "j_field", "r_field", "shields", "windsor", "whitehouse"]}
+ }
+}

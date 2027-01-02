@@ -1,0 +1,164 @@
+{
+ "id": "caving_bank",
+ "title": "The bank goes in",
+ "note": "21 September 1804, at the Big Bend. At half past one in the morning the sandbar the Corps was asleep on began to slide into the river. The sergeant of the guard gave the alarm, Clark got everyone aboard by moonlight, and the bank went in where the boats had been.",
+ "errand": {
+  "things": ["crack"],
+  "at": "landing_edge",
+  "label": "Look at the crack in the bank",
+  "offset": [
+   18,
+   4
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "after_hour": 15
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-21"
+ ],
+ "start": "crack",
+ "nodes": {
+  "crack": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "That wasn't there this morning, Captain. I can get my hand in it."
+    },
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "We've eleven men bedded down between it and the water."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Move them back now, while it's light",
+     "note": "An hour's grumbling.",
+     "effects": [
+      {
+       "fatigue": [
+        "pryor",
+        5
+       ]
+      },
+      {
+       "hearten": -1
+      },
+      {
+       "flag": "moved_back"
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "Set a man to watch it",
+     "effects": [
+      {
+       "flag": "bank_watched"
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "It has held this long",
+     "next": "night"
+    }
+   ]
+  },
+  "night": {
+   "wait": "hour:22.5",
+   "hint": "The guard is set. See what the night does",
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "It's going! Up! Everybody up! Get to the boats!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cut the boats loose, and count heads after",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "moved_back"
+        },
+        "add": 0.45,
+        "why": "nobody is sleeping on it"
+       },
+       {
+        "when": {
+         "flag": "bank_watched"
+        },
+        "add": 0.3,
+        "why": "the watch called it in time"
+       }
+      ]
+     },
+     "pass": "clear",
+     "fail": "wet"
+    }
+   ]
+  },
+  "clear": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "In the night the bank gave way. We had got every man off it, and the boats out, not many minutes before."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "There it goes. All of it. That's where my blanket was."
+    }
+   ],
+   "end": true
+  },
+  "wet": {
+   "effects": [
+    {
+     "take": [
+      "salt_pork",
+      1
+     ]
+    },
+    {
+     "take": [
+      "biscuit",
+      1
+     ]
+    },
+    {
+     "health": [
+      "whitehouse",
+      -15
+     ]
+    },
+    {
+     "health": [
+      "hall",
+      -10
+     ]
+    },
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "In the night the bank gave way under the camp. All hands were got out, two of them wet, and a keg of pork lost."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "All out, sir. Two of them swam. There's a keg gone, and the bedding."
+    }
+   ],
+   "end": true
+  }
+ }
+}

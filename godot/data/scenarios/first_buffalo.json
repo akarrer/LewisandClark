@@ -1,0 +1,189 @@
+{
+ "id": "first_buffalo",
+ "title": "The herd on the rise",
+ "note": "Joseph Field killed the first buffalo on 23 August 1804, and a party went to bring it in. This hunt is another like it.",
+ "errand": {
+  "at": "camp",
+  "label": "Hear Joseph Field about buffalo",
+  "offset": [
+   8,
+   7
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "after_hour": 6
+ },
+ "start": "word",
+ "nodes": {
+  "word": {
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Buffalo, Captain. West of the hill, over a swell in the ground. We could have one in the kettles tonight, if the wind holds."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go out after them",
+     "next": "stalk"
+    },
+    {
+     "label": "Later",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "later"
+    }
+   ]
+  },
+  "stalk": {
+   "wait": "at:herd_rise",
+   "hint": "Go west of the mound to the rise above the herd",
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "There. Keep low. The old cow on the near side is watching for the rest of them."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Wait for a clear shot at one",
+     "note": "One animal, and the use of all of it.",
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "present": "j_field"
+        },
+        "add": 0.1,
+        "why": "Joseph Field has done this before"
+       },
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard has the wind"
+       }
+      ]
+     },
+     "pass": "one",
+     "fail": "away"
+    },
+    {
+     "label": "Have every rifle fire at once",
+     "note": "More meat than can be carried.",
+     "cost": [
+      [
+       "powder",
+       0.5
+      ]
+     ],
+     "check": {
+      "base": 0.8,
+      "mods": []
+     },
+     "pass": "many",
+     "fail": "away"
+    }
+   ]
+  },
+  "one": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      420
+     ]
+    },
+    {
+     "hides": 3
+    },
+    {
+     "hearten": 5
+    },
+    {
+     "discovery": [
+      "bison",
+      "Discovery: the buffalo, killed and measured. Twelve men went out to bring it to the boat."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "The hump's the best of it, Captain. And the tongue. And the marrow."
+    }
+   ],
+   "end": true
+  },
+  "many": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      800
+     ]
+    },
+    {
+     "hides": 5
+    },
+    {
+     "hearten": 2
+    },
+    {
+     "standing": [
+      "yankton",
+      -6
+     ]
+    },
+    {
+     "discovery": [
+      "bison",
+      "Discovery: the buffalo. We killed six, and could use but two."
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Six down. We can carry two. The wolves will say grace for the rest."
+    }
+   ],
+   "end": true
+  },
+  "away": {
+   "effects": [
+    {
+     "fatigue": [
+      "captains",
+      5
+     ]
+    },
+    {
+     "journal": "Went out after the buffalo, which ran before we could come up with them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "Gone. You can feel it in the ground, can't you? All of them at once."
+    }
+   ],
+   "end": true
+  },
+  "later": {
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "They'll not go far, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

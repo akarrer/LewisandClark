@@ -1,0 +1,430 @@
+{
+  "id": "camp_fortunate",
+  "name": "Camp Fortunate",
+  "note": "11 to 30 August 1805. The forks of the Jefferson, the dividing ridge, and the Lemhi Shoshone village, which stood thirty miles off on the other side of it and is brought in to a walk (docs/research/shoshone-august-1805.md).",
+  "look": {
+    "stone": [1.75, 1.25, 0.80],
+    "note": "August at seven thousand feet: sage, bunchgrass, dust, bald brown hills and a hard blue sky.",
+    "gold": [0.8, 0.71, 0.5],
+    "green": [0.66, 0.63, 0.46],
+    "low": [0.42, 0.54, 0.27],
+    "species": 0.1,
+    "grass": 0.6,
+    "cover": 0.42,
+    "soil": [0.66, 0.54, 0.4, 0.85],
+    "snow_from": 0.95,
+    "bald_hills": true,
+    "air": {"zenith": [0.06, 0.22, 0.64], "horizon": [0.66, 0.77, 0.9], "sun": [1.0, 0.96, 0.88], "haze": 0.45}
+  },
+  "terrain": "res://data/terrain/camp_fortunate",
+  "facing": 20,
+  "arrive": "1805-08-11",
+  "rings": {"days_of_trading": [1.8, 8.3]},
+  "arrival": "The river has forked until there is hardly any of it left. If we do not find the Shoshone, and they have no horses, I do not know what we do.",
+  "leg": { "country": ["shoshone"],
+    "to": "weippe",
+    "arrive": "1805-09-20",
+    "days": 21,
+    "by": "mountain",
+    "says": "Over the mountains, September 1805, with snow on the ground and nothing in the kettle. They ate the colts."
+  },
+  "points": [
+    {
+      "name": "start",
+      "note": "The landing at the forks.",
+      "rule": "bank_stand",
+      "rect": [
+        505,
+        640,
+        40,
+        60
+      ],
+      "from_water": 72.0
+    },
+    {
+      "name": "camp",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -8.0,
+      "along_bank": -10.0
+    },
+    {
+      "name": "landing_edge",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 5.0
+    },
+    {
+      "name": "forks_meeting",
+      "note": "Where the village comes down to meet the boats.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -46.0,
+      "along_bank": 18.0
+    },
+    {
+      "name": "village",
+      "note": "Thirty-two huts of brush and one leather lodge.",
+      "rule": "flat_upland",
+      "rect": [
+        230,
+        660,
+        90,
+        60
+      ],
+      "above_flood": 2.0
+    },
+    {
+      "name": "village_edge",
+      "note": "Where a visitor is met.",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 58.0
+    },
+    {
+      "name": "village_approach",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 26.0,
+      "along_bank": 20.0
+    },
+    {
+      "name": "horse_herd",
+      "rule": "flat_upland",
+      "rect": [
+        180,
+        640,
+        70,
+        50
+      ],
+      "above_flood": 2.0
+    },
+    {
+      "name": "women_path",
+      "note": "A path worn by people going out for roots.",
+      "rule": "flat_upland",
+      "rect": [
+        300,
+        600,
+        80,
+        40
+      ],
+      "above_flood": 1.0
+    },
+    {
+      "name": "women_from",
+      "rule": "offset_from",
+      "of": "women_path",
+      "toward_water": -34.0,
+      "along_bank": 10.0
+    },
+    {
+      "name": "little_stream",
+      "note": "Where the Missouri can be stepped over.",
+      "rule": "flat_upland",
+      "rect": [
+        90,
+        680,
+        26,
+        24
+      ],
+      "above_flood": 2.0
+    },
+    {
+      "name": "antelope_ground",
+      "rule": "flat_upland",
+      "rect": [
+        150,
+        830,
+        90,
+        90
+      ],
+      "above_flood": 1.5
+    },
+    {
+      "name": "cache_ground",
+      "note": "Hidden in the willows, below the forks.",
+      "rule": "bank_stand",
+      "rect": [
+        475,
+        500,
+        40,
+        50
+      ],
+      "from_water": 75.0
+    },
+    {
+      "name": "drawn_earth",
+      "note": "Bare ground, smoothed with a hand.",
+      "rule": "offset_from",
+      "of": "village",
+      "toward_water": 36.0,
+      "along_bank": -26.0
+    },
+    {
+      "name": "pass_foot",
+      "note": "Where the road goes up.",
+      "rule": "flat_upland",
+      "rect": [
+        90,
+        640,
+        70,
+        36
+      ],
+      "above_flood": 3.0
+    },
+    {
+      "name": "mooring_0",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 0.0,
+      "clearance": 4.5,
+      "draught": 0.55
+    },
+    {
+      "name": "mooring_1",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 18.0,
+      "clearance": 4.0,
+      "draught": 0.55
+    },
+    {
+      "name": "mooring_2",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 32.0,
+      "clearance": 4.0,
+      "draught": 0.55
+    }
+  ],
+  "trails": [[[494, 668], [465, 706], [400, 700], [336, 692], [313, 717], [289, 688], [200, 690], [102, 680]]],
+  "features": {
+    "fleet": {
+      "canoes": true
+    },
+    "camp": true,
+    "lodges": {
+      "at": "village",
+      "count": 30,
+      "radius": 42.0,
+      "brush": true,
+      "note": "Thirty-two, and one of leather, on 25 August."
+    },
+    "landmark": {
+      "at": "little_stream",
+      "name": "The little stream",
+      "staff": false,
+      "journal": "The road took us to the most distant fountain of the waters of the mighty Missouri, in search of which we have spent so many toilsome days and restless nights. I drank, and sat down by it."
+    }
+  },
+  "wildlife": {
+    "note": "Pronghorn, a few deer, and seven hundred horses, of which these are some. No buffalo on this side: that is the Shoshone's trouble.",
+    "seed": 1804,
+    "herds": [
+      {
+        "kind": "horse",
+        "groups": 3,
+        "size": [
+          7,
+          10
+        ],
+        "at": "horse_herd"
+      },
+      {
+        "kind": "horse",
+        "groups": 2,
+        "size": [
+          5,
+          7
+        ]
+      },
+      {
+        "kind": "pronghorn",
+        "groups": 3,
+        "size": [
+          4,
+          7
+        ]
+      },
+      {
+        "kind": "deer",
+        "groups": 2,
+        "size": [
+          2,
+          3
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 3
+    },
+    "waders": {
+      "count": 4
+    },
+    "soarers": {
+      "over": "village",
+      "vultures": 1,
+      "hawks": 2
+    },
+    "river": {
+      "fish_rise_every": 1.8,
+      "drift_logs": 2
+    }
+  },
+  "foliage": {
+    "note": "No wood but willow and brush along the water. From one hill Clark could count three trees.",
+    "seed": 1804,
+    "stands": {
+      "scrub": {"tries": 15000, "note": "Big sagebrush over everything dry.", "variants": ["proc_sage_0", "proc_sage_1", "proc_sage_2"]},
+      "cottonwoods": {
+        "canopy": 0, "highest": 8.0,
+        "tries": 160,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "sandbar": {
+        "thickets": 9000,
+        "margin": 26000,
+        "tufts": [
+          "grass_wispy_1",
+          "grass_wispy_2",
+          "tall_grass_1"
+        ],
+        "stones": [
+          "pebble_round_1",
+          "pebble_round_2",
+          "pebble_round_3",
+          "pebble_round_4",
+          "rock_path_round_small_1",
+          "rock_path_round_small_2"
+        ]
+      },
+      "far_country": {
+        "tries": 3000
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 30000
+      },
+      "bushes": {
+        "tries": 420,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 2600,
+        "note": "Off the hills.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 30000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      },
+      "flowers": {
+        "tries": 1400,
+        "variants": [
+          "flower_group_1",
+          "flower_single_1",
+          "clover_1"
+        ]
+      }
+    },
+    "wildflowers_note": "Late September: the last sunflowers in the bottom and goldenrod in the draws.",
+    "wildflowers": [
+      {
+        "kind": "sunflower",
+        "variants": [
+          "flower_petal_3"
+        ],
+        "seed": 311,
+        "freq": 0.03333333333333333,
+        "threshold": 0.32,
+        "tries": 8666,
+        "smin": 0.45,
+        "smax": 0.8,
+        "stretch": [
+          1.0,
+          1.45,
+          1.0
+        ],
+        "low": true
+      },
+      {
+        "kind": "goldenrod",
+        "variants": [
+          "plant_1",
+          "plant_2"
+        ],
+        "seed": 733,
+        "freq": 0.029411764705882353,
+        "threshold": 0.34,
+        "tries": 6666,
+        "smin": 0.35,
+        "smax": 0.7,
+        "stretch": [
+          0.85,
+          1.7,
+          0.85
+        ],
+        "low": false
+      }
+    ]
+  },
+  "clear": [
+    {
+      "at": "camp",
+      "radius": 14.0
+    },
+    {
+      "at": "village",
+      "radius": 50.0
+    },
+    {
+      "at": "drawn_earth",
+      "radius": 7.0
+    }
+  ],
+  "stay": "among the Shoshone",
+  "mountains": 330.0
+}

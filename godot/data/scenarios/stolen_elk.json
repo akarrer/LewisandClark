@@ -1,0 +1,175 @@
+{
+ "id": "stolen_elk",
+ "title": "Three dogs for an elk",
+ "note": "6 to 12 February 1806. Some Clatsop had carried off the meat of elk that the hunters had killed and left lying in the woods. On the 12th a man of the near village came to the fort with three dogs, in payment. Nobody had been to ask him for it. The dogs saw what sort of place it was and ran off. A month later the same elk were given as the reason for taking a Clatsop canoe.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1806-02-12",
+  "after_hour": 9,
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Clatsop",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 2
+  }
+ ],
+ "stage": {
+  "from": "canoe_landing",
+  "to": "fort_gate",
+  "radius": 11.0,
+  "prompt": "Go out to the man with the dogs"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/6-feb-1806/",
+  "https://lewis-clark.org/day-by-day/12-feb-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "man",
+ "nodes": {
+  "man": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's a man at the gate with three dogs on a string. He says that they're for the elk."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Which elk? Go out to him",
+     "next": "which"
+    }
+   ]
+  },
+  "which": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "You shot seven, and lay them in my woods, and went home. Some of my people ate some. It was wrong, if they were yours. Here are dogs."
+    },
+    {
+     "speaker": "Clatsop",
+     "text": "Before that, you left elk for us, and came and told us where. So some of them thought that it was the same.",
+     "when": {
+      "flag": "shared_the_elk"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take one dog, and say that it is settled",
+     "note": "Say it in front of everyone.",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        10
+       ]
+      },
+      {
+       "flag": "elk_settled"
+      }
+     ],
+     "next": "one"
+    },
+    {
+     "label": "Say that the meat was going to waste, and give them back to him",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        14
+       ]
+      },
+      {
+       "flag": "elk_settled"
+      }
+     ],
+     "next": "none"
+    },
+    {
+     "label": "Three dogs are not seven elk",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        -8
+       ]
+      }
+     ],
+     "next": "short"
+    }
+   ]
+  },
+  "one": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "One of the Clatsop brought three dogs, in payment for the elk which they had stolen from us. We took one, and called it paid. The dogs took the alarm, and ran off."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "Good. Then it is finished."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "It's finished twice, sir. The dog's gone."
+    }
+   ],
+   "end": true
+  },
+  "none": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "A Clatsop came to pay for our elk, with dogs. I had not known that anything was owed. Sent him home with them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "You are strange people. You count everything, and then you do this."
+    }
+   ],
+   "end": true
+  },
+  "short": {
+   "effects": [
+    {
+     "flag": "elk_grudge"
+    },
+    {
+     "journal": "The natives brought three dogs in payment for stolen elk. I did not think it sufficient. The dogs ran off, and so I have neither."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clatsop",
+     "text": "No. They are three dogs."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They're no dogs, sir. They've bolted."
+    }
+   ],
+   "end": true
+  }
+ }
+}

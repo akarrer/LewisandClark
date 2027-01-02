@@ -1,0 +1,297 @@
+{
+ "id": "omaha_prisoners",
+ "title": "The women by the third lodge",
+ "note": "Clark saw the Omaha prisoners on 26 September 1804, women and boys taken in a raid earlier that month in which the journals count forty lodges burnt and seventy-five men killed. He wrote down forty-eight taken. Cruzatte, whose mother was Omaha, could speak with them, and the next night they told him that the Teton meant to stop the boats.",
+ "errand": {
+  "people": [
+   {
+    "outfit": "yankton_woman",
+    "name": "Omaha",
+    "count": 4
+   }
+  ],
+  "at": "village_edge",
+  "label": "Speak with the Omaha women",
+  "offset": [
+   10,
+   10
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "from_day": [
+   3,
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-26",
+  "https://lewis-clark.org/day-by-day/26-sep-1804/",
+  "https://lewis-clark.org/?p=3912"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md. The Omaha women's words need the same care.",
+ "start": "sitting",
+ "nodes": {
+  "sitting": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "That one is from my mother's town, Captain. She asked who my mother was. She knew her."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Let Cruzatte sit with them a while",
+     "when": {
+      "present": "cruzatte"
+     },
+     "effects": [
+      {
+       "flag": "cruzatte_sat"
+      }
+     ],
+     "next": "talk"
+    },
+    {
+     "label": "Give them awls, needles and thread",
+     "cost": [
+      [
+       "awls",
+       12
+      ],
+      [
+       "needles_thread",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 1
+      },
+      {
+       "flag": "omaha_given"
+      }
+     ],
+     "next": "talk"
+    },
+    {
+     "label": "Bring two of them out with you, now, under a robe",
+     "note": "Out of the middle of a town. If it is seen, it is a theft, and worse.",
+     "check": {
+      "base": 0.3,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard walks softly"
+       },
+       {
+        "when": {
+         "flag": "night_arms"
+        },
+        "add": -0.1,
+        "why": "everyone is watching the boats"
+       }
+      ]
+     },
+     "pass": "brought",
+     "fail": "seen"
+    }
+   ]
+  },
+  "talk": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They say forty lodges burnt. They say her husband, and two sons. And she says: be careful, the young men talk of stopping you."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Write down their names, to give to their people",
+     "cost": [
+      [
+       "paper_ink",
+       0.02
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "omaha_names"
+      },
+      {
+       "flag": "warned_by_omaha"
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "journal": "Cruzatte took down the names of the Omaha women, for their people."
+      }
+     ],
+     "next": "done"
+    },
+    {
+     "label": "Ask the chief again for them, and offer goods",
+     "cost": [
+      [
+       "scarlet_cloth",
+       4
+      ],
+      [
+       "gift_kettles",
+       2
+      ],
+      [
+       "tobacco",
+       6
+      ]
+     ],
+     "check": {
+      "base": 0.3,
+      "mods": [
+       {
+        "when": {
+         "flag": "omaha_promised"
+        },
+        "add": 0.3,
+        "why": "he said by the fire that he would"
+       },
+       {
+        "when": {
+         "standing_at_least": [
+          "teton",
+          15
+         ]
+        },
+        "add": 0.15,
+        "why": "he thinks well of you"
+       },
+       {
+        "when": {
+         "flag": "cruzatte_sat"
+        },
+        "add": 0.1,
+        "why": "Cruzatte has learned whose people they are"
+       }
+      ]
+     },
+     "effects": [
+      {
+       "flag": "warned_by_omaha"
+      }
+     ],
+     "pass": "some_go",
+     "fail": "refused"
+    }
+   ]
+  },
+  "some_go": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "omaha_freed"
+    },
+    {
+     "journal": "Four of the Omaha prisoners are to be sent home."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Four may go, with an old man to take them. Four, out of forty-eight. She is not one of them. She said to thank you."
+    }
+   ],
+   "end": true
+  },
+  "refused": {
+   "effects": [
+    {
+     "hearten": -1
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "He kept the cloth, and he says he will think. The women did not expect anything else."
+    }
+   ],
+   "end": true
+  },
+  "brought": {
+   "effects": [
+    {
+     "flag": "omaha_hidden"
+    },
+    {
+     "hearten": 3
+    },
+    {
+     "deed": [
+      "theft",
+      "teton"
+     ]
+    },
+    {
+     "journal": "Two of the Omaha women are aboard. It will be known by morning."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They are in the white pirogue, under the sail. Nobody has counted yet."
+    }
+   ],
+   "end": true
+  },
+  "seen": {
+   "effects": [
+    {
+     "deed": [
+      "insult",
+      "teton"
+     ]
+    },
+    {
+     "standing": [
+      "teton",
+      -8
+     ]
+    },
+    {
+     "journal": "Tried to bring away two of the prisoners, and was seen."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Let go of her arm, Captain. Let go. There are twenty men looking at you."
+    }
+   ],
+   "end": true
+  },
+  "done": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "She said one more thing. She said to say that she was well."
+    }
+   ],
+   "end": true
+  }
+ }
+}

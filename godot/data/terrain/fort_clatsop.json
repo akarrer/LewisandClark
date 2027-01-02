@@ -1,0 +1,60 @@
+{
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n47w124 (public domain). The river, the beach and the headland are drawn from the journals of the winter of 1805 to 1806.",
+ "drawn": false,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.23,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   1060,
+   1070
+  ],
+  [
+   1050,
+   850
+  ],
+  [
+   968,
+   654
+  ],
+  [
+   902,
+   515
+  ],
+  [
+   925,
+   335
+  ],
+  [
+   945,
+   210
+  ],
+  [
+   890,
+   112
+  ],
+  [
+   760,
+   70
+  ],
+  [
+   560,
+   62
+  ],
+  [
+   300,
+   70
+  ],
+  [
+   110,
+   70
+  ],
+  [
+   -40,
+   70
+  ]
+ ]
+}

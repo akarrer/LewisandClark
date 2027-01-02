@@ -1,0 +1,3 @@
+
+# Windows would give it line endings that sh cannot read.
+*.sh text eol=lf

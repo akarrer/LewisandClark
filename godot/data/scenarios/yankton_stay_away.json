@@ -1,0 +1,112 @@
+{
+ "id": "yankton_stay_away",
+ "title": "No fires across the river",
+ "note": "What becomes of the council if word of the Corps has gone badly enough ahead of it. Invented: the Yankton came.",
+ "when": {
+  "region": "spirit_mound",
+  "day": 6,
+  "after_hour": 16,
+  "requires": {
+   "standing_below": [
+    "yankton",
+    -39
+   ]
+  }
+ },
+ "nation": "yankton",
+ "mood": -0.2,
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "alone",
+ "nodes": {
+  "alone": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "I got as far as the edge of the village, Captain. They'd heard about us. Dorion's boy told me to turn around and keep my hands where they could be seen."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send Pryor back with presents, and no guns",
+     "cost": [
+      [
+       "tobacco",
+       8
+      ],
+      [
+       "gift_kettles",
+       2
+      ],
+      [
+       "calico_shirts",
+       6
+      ]
+     ],
+     "check": {
+      "base": 0.4,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.15,
+        "why": "nobody has been killed"
+       }
+      ]
+     },
+     "pass": "mended",
+     "fail": "refused"
+    },
+    {
+     "label": "Go on without them",
+     "effects": [
+      {
+       "journal": "The Yanktons will hold no council with us."
+      }
+     ],
+     "next": "refused"
+    }
+   ]
+  },
+  "mended": {
+   "effects": [
+    {
+     "deed": [
+      "gift",
+      "yankton"
+     ]
+    },
+    {
+     "standing": [
+      "yankton",
+      14
+     ]
+    },
+    {
+     "journal": "The Yanktons have taken our presents, but would not come in."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "They kept the kettles. An old man said to tell you they will be watching how you go on."
+    }
+   ],
+   "end": true
+  },
+  "refused": {
+   "effects": [
+    {
+     "hearten": -3
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "It is the Teton next, Captain. They will have heard it from these."
+    }
+   ],
+   "end": true
+  }
+ }
+}

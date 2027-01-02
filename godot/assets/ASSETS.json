@@ -518,6 +518,20 @@
      "bytes": 54784489
     }
    ]
+  },
+  {
+   "name": "EB Garamond",
+   "creator": "The EB Garamond Project Authors",
+   "licence": "SIL Open Font License 1.1 (text below, OFL-1.1)",
+   "source": "https://github.com/octaviopardo/EBGaramond12",
+   "files": []
+  },
+  {
+   "name": "Louisiana, map of 1804 (detail)",
+   "creator": "Samuel Lewis, in Arrowsmith and Lewis's atlas",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Louisiana1804a.jpg",
+   "files": []
   }
  ]
 }

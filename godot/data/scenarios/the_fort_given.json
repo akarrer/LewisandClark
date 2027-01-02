@@ -1,0 +1,194 @@
+{
+ "id": "the_fort_given",
+ "title": "The keys of the place",
+ "note": "22 March 1806. On the day before they left, the captains gave Coboway the fort, its houses and its furniture. Lewis wrote that he had been more kind and hospitable to them than any other Indian in the neighbourhood. His family used it for hunting for years.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1806-03-22",
+  "after_hour": 12,
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -9
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "cast": [
+  {
+   "id": "clatsop",
+   "name": "Coboway",
+   "outfit": "clatsop",
+   "hat": false,
+   "count": 3
+  }
+ ],
+ "stage": {
+  "from": "canoe_landing",
+  "to": "fort_gate",
+  "radius": 11.0,
+  "prompt": "Walk him round the fort"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-mar-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "comes",
+ "nodes": {
+  "comes": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "He has come to say goodbye. Or to see what we are leaving. I would, in his place."
+    },
+    {
+     "speaker": "Clark",
+     "text": "There's a man over those mountains who told us to think about him, when we were at the ocean. I have been.",
+     "when": {
+      "flag": "no_horses_kept"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Walk him round it",
+     "next": "round"
+    }
+   ]
+  },
+  "round": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "This is where you slept? There is a river coming in here."
+    },
+    {
+     "speaker": "York",
+     "text": "There always was."
+    },
+    {
+     "speaker": "Coboway",
+     "text": "Four of my people slept here. They told me that they had to mend it first.",
+     "when": {
+      "flag": "guests_slept"
+     }
+    },
+    {
+     "speaker": "Coboway",
+     "text": "I know this gate. I know the outside of it. At sunset, mostly.",
+     "when": {
+      "flag": "gates_shut"
+     }
+    },
+    {
+     "speaker": "Coboway",
+     "text": "You wrote down how many houses. Ten. I have told people that it is written.",
+     "when": {
+      "flag": "asked_about_the_dead"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "It is yours. All of it",
+     "when": {
+      "no_flags": [
+       "fort_for_canoe"
+      ]
+     },
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "clatsop_chinook"
+       ]
+      },
+      {
+       "flag": "fort_given"
+      }
+     ],
+     "next": "yours"
+    },
+    {
+     "label": "It is yours already. Show him how the gates come off",
+     "when": {
+      "flag": "fort_for_canoe"
+     },
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        6
+       ]
+      },
+      {
+       "flag": "fort_given"
+      }
+     ],
+     "next": "yours"
+    },
+    {
+     "label": "Tell him about the canoe",
+     "when": {
+      "flag": "canoe_stolen"
+     },
+     "effects": [
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "fort_given"
+      },
+      {
+       "flag": "told_coboway"
+      }
+     ],
+     "next": "told"
+    }
+   ]
+  },
+  "yours": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Gave Comowool, the chief, our houses and furniture. He has been much more kind and hospitable to us than any other Indian in this neighbourhood."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "I will use it when I hunt. Then I will let it fall down. It is what they want to do, in this rain."
+    }
+   ],
+   "end": true
+  },
+  "told": {
+   "effects": [
+    {
+     "standing": [
+      "clatsop_chinook",
+      12
+     ]
+    },
+    {
+     "journal": "Told the chief what had become of a canoe. He had known it for four days, and had been waiting. We left him the fort. It does not come out even."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "Yes. I know. Somebody saw your four men fall over it."
+    },
+    {
+     "speaker": "Coboway",
+     "text": "I wanted to see if you would say."
+    }
+   ],
+   "end": true
+  }
+ }
+}

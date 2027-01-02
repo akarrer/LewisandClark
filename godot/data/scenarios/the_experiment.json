@@ -1,0 +1,199 @@
+{
+ "id": "the_experiment",
+ "title": "The Experiment",
+ "note": "9 July 1805. The iron frame had been made at Harpers Ferry to Lewis's own design and carried for two years. Covered with skins it weighed so little that eight men could carry it, and it lay on the water like a perfect cork. There was no pitch for the seams. The charcoal, tallow and beeswax dried, cracked and came away, and by evening it leaked at every stitch. Lewis thought that buffalo hides with the hair singed short would have held, and there was no time to find out.",
+ "when": {
+  "region": "great_falls",
+  "date": "1805-07-09",
+  "after_hour": 9
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/9-jul-1805/",
+  "https://lewis-clark.org/day-by-day/10-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "stage",
+ "nodes": {
+  "stage": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Eight sections. Two years. Gently. Gently!"
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "She's in, Captain. And she's floating like a cork."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Like a perfect cork."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Load her, and see",
+     "check": {
+      "base": 0.12,
+      "mods": [
+       {
+        "when": {
+         "flag": "singed_hides"
+        },
+        "add": 0.45,
+        "why": "the hides were singed, not shaved"
+       },
+       {
+        "when": {
+         "flag": "seams_twice"
+        },
+        "add": 0.12,
+        "why": "the seams were done twice over"
+       }
+      ]
+     },
+     "pass": "holds",
+     "fail": "leaks"
+    },
+    {
+     "label": "Leave her empty till evening, and watch the seams",
+     "note": "There is a wind getting up.",
+     "check": {
+      "base": 0.15,
+      "mods": [
+       {
+        "when": {
+         "flag": "singed_hides"
+        },
+        "add": 0.45,
+        "why": "the hides were singed, not shaved"
+       },
+       {
+        "when": {
+         "flag": "seams_twice"
+        },
+        "add": 0.12,
+        "why": "the seams were done twice over"
+       }
+      ]
+     },
+     "pass": "holds",
+     "fail": "leaks"
+    }
+   ]
+  },
+  "holds": {
+   "effects": [
+    {
+     "hearten": 12
+    },
+    {
+     "flag": "iron_boat_floats"
+    },
+    {
+     "discovery": [
+      "iron_boat",
+      "Proved: a boat of iron and hides, that eight men can carry and eight thousand pounds can ride in."
+     ]
+    },
+    {
+     "journal": "The leather boat answers. I have not been so pleased with anything since I was a boy."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Dry as a bone, sir. I'd never have said so."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "No. You did not. I noticed."
+    }
+   ],
+   "end": true
+  },
+  "leaks": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "It's come off the skins, Captain. All of it. She's leaking at every stitch."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sink her, and bury the frame. Cut two canoes",
+     "effects": [
+      {
+       "hearten": 1
+      },
+      {
+       "flag": "need_canoes"
+      }
+     ],
+     "next": "buried"
+    },
+    {
+     "label": "Try once more, with what tallow we have",
+     "cost": [
+      [
+       "lard",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        15
+       ]
+      },
+      {
+       "fatigue": [
+        "lewis",
+        15
+       ]
+      },
+      {
+       "hearten": -6
+      },
+      {
+       "flag": "need_canoes"
+      }
+     ],
+     "next": "again"
+    }
+   ]
+  },
+  "buried": {
+   "effects": [
+    {
+     "journal": "The composition had separated from the skins and left the seams exposed to the water. I need not add that this circumstance mortified me not a little. I relinquished all further hope of my favourite boat."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Had I singed the elk skins, instead of shaving them. Well. Clark, you said there were trees upriver."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I did. I've had men looking at them since Sunday."
+    }
+   ],
+   "end": true
+  },
+  "again": {
+   "effects": [
+    {
+     "journal": "A second trial of the boat went as the first did. We have lost two days to my pride."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Meriwether. It's July."
+    }
+   ],
+   "end": true
+  }
+ }
+}

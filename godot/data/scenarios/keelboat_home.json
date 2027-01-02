@@ -1,0 +1,146 @@
+{
+ "id": "keelboat_home",
+ "title": "What goes home",
+ "note": "7 April 1805. The keelboat went down to St. Louis under Corporal Warfington with the first year's letters, maps and specimens: skins, horns and skeletons, an ear of Mandan corn, a painted robe, and, alive, a prairie dog, a prairie hen and four magpies. The prairie dog and one magpie reached Jefferson.",
+ "errand": {
+  "things": ["boxes"],
+  "at": "landing_edge",
+  "label": "See the keelboat loaded",
+  "offset": [
+   0,
+   9
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-04-01",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/3-apr-1805/",
+  "https://lewis-clark.org/day-by-day/7-apr-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "load",
+ "nodes": {
+  "load": {
+   "lines": [
+    {
+     "speaker": "Cpl. Warfington",
+     "text": "Nine boxes, a tin trunk and four cages, Captain. And the little fellow's been at the straw again."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Whatever else you lose, don't lose him."
+    },
+        {"speaker": "Cpl. Warfington", "text": "She's sound, sir. Not a plank sprung. I'd thought that the ice had her.", "when": {"flag": "boats_free"}}
+   ],
+   "choices": [
+    {
+     "label": "Put in the painted robe and the corn, and say whose they are",
+     "note": "A robe with a battle on it, and the names of the men who fought.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        5
+       ]
+      },
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "letters"
+    },
+    {
+     "label": "Put in the prairie dog, and a page on how to feed him",
+     "effects": [
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "letters"
+    },
+    {
+     "label": "Write out a second copy of everything first",
+     "cost": [
+      [
+       "paper_ink",
+       0.5
+      ]
+     ],
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        8
+       ]
+      },
+      {
+       "flag": "second_copy"
+      }
+     ],
+     "next": "letters"
+    }
+   ]
+  },
+  "letters": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Last chance for a letter until we're home again. Or somebody else is."
+    },
+        {"speaker": "Clark", "text": "I've put in about the sled horses, and that we went after them. It reads better than it was.", "when": {"flag": "went_after_horses"}}
+   ],
+   "choices": [
+    {
+     "label": "Give the men the morning to write",
+     "effects": [
+      {
+       "hearten": 6
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Write to your mother",
+     "effects": [
+      {
+       "hearten": 2
+      },
+      {
+       "flag": "wrote_to_mother"
+      }
+     ],
+     "next": "off"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "flag": "keelboat_ready"
+    },
+    {
+     "discovery": [
+      "shipment_1805",
+      "Sent to the President: the collections of the first year, with a living barking squirrel, by the keelboat from Fort Mandan."
+     ]
+    },
+    {
+     "journal": "The keelboat is loaded with our collections for the President, and has on board a living burrowing squirrel of the prairies."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cpl. Warfington",
+     "text": "I'll see it gets there, sir. All of it. Him, too."
+    }
+   ],
+   "end": true
+  }
+ }
+}

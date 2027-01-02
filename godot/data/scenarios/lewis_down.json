@@ -1,0 +1,159 @@
+{
+ "id": "lewis_down",
+ "title": "Captain Lewis lies down",
+ "note": "23 September to 4 October 1805. Lewis was among the sickest. He was scarcely able to ride on a gentle horse, and did not walk out until 4 October. Clark, who was not well, ran the camp.",
+ "errand": {
+  "at": "camp",
+  "label": "See how Lewis does",
+  "offset": [
+   -6,
+   7
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-25",
+   9
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/24-sep-1805/",
+  "https://lewis-clark.org/day-by-day/25-sep-1805/",
+  "https://lewis-clark.org/day-by-day/4-oct-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "tent",
+ "nodes": {
+  "tent": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "He won't drink it, Captain. He says he's the doctor."
+    },
+    {
+     "speaker": "York",
+     "text": "He gave her the spring water at the falls, when she was bad. I'd go back for some, if it was nearer.",
+     "when": {
+      "flag": "sulphur_water"
+     }
+    },
+    {
+     "speaker": "Lewis",
+     "text": "I am the doctor. Give me the pills."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give him the pills",
+     "cost": [
+      [
+       "rush_pills",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "health": [
+        "lewis",
+        -14
+       ]
+      }
+     ],
+     "next": "pills"
+    },
+    {
+     "label": "Hide the pills",
+     "effects": [
+      {
+       "health": [
+        "lewis",
+        12
+       ]
+      },
+      {
+       "flag": "hid_the_pills"
+      }
+     ],
+     "next": "hid"
+    },
+    {
+     "label": "Ask one of the women to look at him",
+     "when": {
+      "standing_at_least": [
+       "nez_perce",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "health": [
+        "lewis",
+        16
+       ]
+      },
+      {
+       "standing": [
+        "nez_perce",
+        5
+       ]
+      }
+     ],
+     "next": "woman"
+    }
+   ]
+  },
+  "pills": {
+   "effects": [
+    {
+     "journal": "Captain Lewis still very sick. Gave him salts. He asked for more."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "There. That's... Excuse me. Excuse me!"
+    }
+   ],
+   "end": true
+  },
+  "hid": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Captain Lewis is a little better, and very much annoyed. The pills have been mislaid."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "They were in this box."
+    },
+    {
+     "speaker": "York",
+     "text": "Were they, sir?"
+    }
+   ],
+   "end": true
+  },
+  "woman": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "Captain Lewis is able to sit up. The medicine chest was found in the rain."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "She looked at him, and she looked in the medicine box, and she shut it, and put it outside. Then she gave him soup."
+    }
+   ],
+   "end": true
+  }
+ }
+}

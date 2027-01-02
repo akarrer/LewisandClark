@@ -1,0 +1,213 @@
+{
+ "id": "buffalo_in_the_snow",
+ "title": "Horns in the drift",
+ "note": "8 December 1804, and after. In deep snow the buffalo stood with their backs to the wind, crusted white, and could be come near. Several men were frosted in the feet, and York in the toes.",
+ "errand": {
+  "things": ["snowed_herd"],
+  "at": "buffalo_ground",
+  "label": "Look at the shapes in the snow",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "after_hour": 8
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-dec-1804/",
+  "https://lewis-clark.org/day-by-day/8-dec-1804/",
+  "https://lewis-clark.org/day-by-day/9-dec-1804/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "seen",
+ "nodes": {
+  "seen": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Nine of them, in the lee. They have their heads down and the snow on them like a roof."
+    },
+    {
+     "speaker": "York",
+     "text": "I can't feel which foot I'm standing on."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Creep up on them through the drift",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        8
+       ]
+      },
+      {
+       "health": [
+        "york",
+        -6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.15,
+        "why": "Drouillard has the wind"
+       }
+      ]
+     },
+     "pass": "down",
+     "fail": "gone"
+    },
+    {
+     "label": "Shoot from here",
+     "cost": [
+      [
+       "powder",
+       0.3
+      ]
+     ],
+     "check": {
+      "base": 0.35,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard shoots too"
+       }
+      ]
+     },
+     "pass": "down",
+     "fail": "gone"
+    },
+    {
+     "label": "Get York to a fire first",
+     "effects": [
+      {
+       "flag": "york_warmed"
+      }
+     ],
+     "next": "fire"
+    }
+   ]
+  },
+  "down": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "One. A cow, and fat. We should eat the liver while it is hot, or it will be a stone."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sleep on the meat under the green hides",
+     "note": "Clark did it, and slept very cold.",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        900
+       ]
+      },
+      {
+       "hides": 2
+      },
+      {
+       "fatigue": [
+        "lewis",
+        10
+       ]
+      }
+     ],
+     "next": "kept"
+    },
+    {
+     "label": "Take what we can carry home",
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        350
+       ]
+      },
+      {
+       "hides": 1
+      }
+     ],
+     "next": "kept"
+    }
+   ]
+  },
+  "kept": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Killed a buffalo in the snow. The air is so cold that the breath freezes on the men's caps."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "I have been warmer. I have been warmer in the river."
+    }
+   ],
+   "end": true
+  },
+  "gone": {
+   "effects": [
+    {
+     "journal": "The buffalo took our wind and went off through the drifts."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Listen to them go. It is like a door shutting."
+    }
+   ],
+   "end": true
+  },
+  "fire": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "health": [
+      "york",
+      4
+     ]
+    },
+    {
+     "journal": "York's feet are frosted, but not badly. The buffalo will be there tomorrow."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "You didn't have to, Captain."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "You would have walked about on it until it came off, and then told me."
+    },
+    {
+     "speaker": "York",
+     "text": "Yes, sir. I expect so."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -36,3 +36,57 @@ func test_landmark_and_discovery_only_once() -> void:
 	t.check(not s.add_discovery("prairie_dog", "again"))
 	t.eq(s.journal.size(), 2)
 	t.check(s.journal[0].begins_with("[August 1, 1804] "))
+
+
+func test_the_way_home_is_told_by_what_was_done():
+	## Two Medicine is in every Epilogue (ADR-0011); the rest is what they earned.
+	var kind := _told([], false)
+	var hard := _told(["robbed_weippe", "canoe_stolen"], true)
+	for told in [kind, hard]:
+		t.check("Two Medicine River" in told and "stabbed him in the heart" in told, "the killing is never left out")
+		t.check("York asked for his freedom" in told, "nor is York")
+	t.check("had kept the horses" in kind and not "had robbed these people" in kind, "friends kept the horses")
+	t.check("had robbed these people" in hard and not "had kept the horses" in hard, "the robbed did not")
+	t.check("the only killing of the whole journey" in kind and not "the only killing" in hard, "and it was not the only killing")
+
+
+func _told(flags: Array, blood: bool) -> String:
+	var s := ExpeditionState.new()
+	s.flags["horses_kept"] = true
+	for f in flags:
+		s.flags[f] = true
+	if blood:
+		Reputation.deed(s, "blood", "nez_perce")
+	var all := ""
+	for page in Epilogue.pages({"state": s, "corps": Corps.load_corps(), "stores": Stores.load_manifest()}):
+		t.check(not page["told"].is_empty(), "%s has something on it" % page["title"])
+		all += "\n".join(page["told"])
+	return all
+
+
+func test_the_corps_comes_to_the_sea_and_winters_alive():
+	var s := ExpeditionState.new()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Leg.live_to(s, corps, stores, ExpeditionState.day_of("1806-03-23"))
+	print("  home: %d on the roll, %d fit" % [corps.present().size(), corps.fit_count()])
+	t.eq(s.date_key(), "1806-03-23", "they come to the day")
+	t.check(corps.fit_count() >= 10, "and can still row")
+
+
+func test_they_eat_on_the_way_down_to_the_sea():
+	## From Weippe as a player leaves it, its stores buried on the mountain: not
+	## as history's stores would have had them.
+	var s := ExpeditionState.new()
+	var corps := Corps.load_corps()
+	var stores := Stores.load_manifest()
+	Leg.live_to(s, corps, stores, ExpeditionState.day_of("1805-09-20"))
+	var weippe := Region.load_region("weippe").data
+	s.current_region = "weippe"
+	Leg.hard_road(s, corps, stores, weippe["road"])
+	Leg.live_until(s, corps, stores, ExpeditionState.day_of("1805-10-07"), true)
+	var before := corps.fit_count()
+	var leg: Dictionary = weippe["leg"]
+	Leg.live_until(s, corps, stores, Leg.arrival(s, leg), false, false, leg.get("table", {}))
+	print("  the sea: %d fit at Weippe, %d at Fort Clatsop, morale %d" % [before, corps.fit_count(), roundi(corps.mean_morale())])
+	t.check(corps.fit_count() >= 18, "most of them can stand, got %d" % corps.fit_count())

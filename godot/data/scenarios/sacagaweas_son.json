@@ -1,0 +1,147 @@
+{
+ "id": "sacagaweas_son",
+ "title": "Five in the evening",
+ "note": "11 February 1805. Sacagawea's first child, a boy, was born about five in the evening after a long and painful labour. Jusseaume said that a little of a rattlesnake's rattle never failed; Lewis had one and gave it, two rings crumbled in water, and the child came within ten minutes. Lewis wrote that he doubted it was the rattle. The journals do not record a word she said.",
+ "when": {
+  "region": "fort_mandan",
+  "date": "1805-02-11",
+  "after_hour": 12
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/11-feb-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "noon",
+ "nodes": {
+  "noon": {
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "Since before light, Captain. She does not cry out. I would rather she cried out."
+    },
+    {
+     "speaker": "Jusseaume",
+     "text": "I have seen this. The rattle of the snake, broken small, in water. It has never failed."
+    },
+    {
+     "speaker": "Jusseaume",
+     "text": "She asks if it is the captain who sat with the women at Christmas. I said that it was. She says, good.",
+     "when": {
+      "flag": "sat_with_sacagawea"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Find him the rattle",
+     "note": "There is one among the specimens.",
+     "next": "rattle"
+    },
+    {
+     "label": "Send over the ice for a woman of the town who knows",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        6
+       ]
+      },
+      {
+       "flag": "midwife"
+      }
+     ],
+     "next": "rattle"
+    },
+    {
+     "label": "Say there is nothing in the chest for this",
+     "note": "It is true.",
+     "next": "rattle"
+    }
+   ]
+  },
+  "rattle": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "They've shut the door on us, Captain. Best thing, I expect."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Wait",
+     "next": "born"
+    }
+   ]
+  },
+  "born": {
+   "wait": "hour:17",
+   "effects": [
+    {
+     "flag": "jean_baptiste"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Jusseaume",
+     "text": "A boy! Ten minutes, I tell you, ten minutes after!"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Or the ten hours before."
+    },
+    {
+     "speaker": "Charbonneau",
+     "text": "Jean Baptiste. He is called Jean Baptiste. Listen to him!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send her the best of the fresh meat, and keep the men quiet",
+     "effects": [
+      {
+       "flag": "kind_to_sacagawea"
+      },
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "after"
+    },
+    {
+     "label": "A dram for the father",
+     "cost": [
+      [
+       "whiskey",
+       0.2
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "after"
+    },
+    {
+     "label": "Go back to the accounts",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "effects": [
+    {
+     "journal": "About five o'clock this evening one of the wives of Charbonneau was delivered of a fine boy. Her labour was tedious and the pain violent."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Smallest man in the company. And the loudest."
+    }
+   ],
+   "end": true
+  }
+ }
+}

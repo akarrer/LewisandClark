@@ -1,0 +1,164 @@
+{
+ "id": "five_on_the_bank",
+ "title": "Five men on the bank",
+ "note": "24 September 1804. Colter came in on foot and said his horse had been taken. Five men of the Teton hailed the boats, and the captains would not speak until it was given back. Buffalo Medicine said he knew nothing of a horse. They slept peaceably beside the guard.",
+ "when": {
+  "region": "bad_river",
+  "day": 1,
+  "after_hour": 17,
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "cast": [
+  {
+   "id": "teton",
+   "name": "Teton",
+   "outfit": "teton",
+   "hat": false,
+   "count": 5
+  }
+ ],
+ "stage": {
+  "from": "teton_approach",
+  "to": "council_ground",
+  "radius": 14.0,
+  "prompt": "Go down to them"
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-24"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "come",
+ "nodes": {
+  "come": {
+   "lines": [
+    {
+     "speaker": "Colter",
+     "text": "They've had my horse, Captain. I had him tied, and I had an elk hung, and when I came back there was neither."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Those five have been walking level with us since noon. They're coming down to the point."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They've seen the two Yankton lads aboard, sir. They've stopped waving.",
+     "when": {
+      "flag": "yankton_hostages"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Keep the boats off, and ask for the horse before anything else",
+     "note": "What the captains did.",
+     "effects": [
+      {
+       "flag": "horse_asked"
+      }
+     ],
+     "next": "met"
+    },
+    {
+     "label": "Go down with tobacco, and ask after it",
+     "cost": [
+      [
+       "tobacco",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "teton"
+       ]
+      },
+      {
+       "flag": "horse_asked"
+      }
+     ],
+     "next": "met"
+    },
+    {
+     "label": "Meet them with the swivel gun trained on the point",
+     "note": "Five men, and a cannon.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "teton"
+       ]
+      },
+      {
+       "flag": "teton_gun"
+      }
+     ],
+     "next": "met"
+    }
+   ]
+  },
+  "met": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "He is called Buffalo Medicine, Captain. He is a chief, the third of them. I give him Omaha and he gives me back a little. He says he knows nothing of a horse."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "He says if one of the young men has it, it will be found. And the great chief comes tomorrow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Smoke with him",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        5
+       ]
+      },
+      {
+       "journal": "Smoked with a chief called Buffalo Medicine, who knew nothing of the horse. His people are to come in council tomorrow."
+      }
+     ],
+     "next": "night"
+    },
+    {
+     "label": "Tell him we are not afraid of any nation",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "teton"
+       ]
+      },
+      {
+       "journal": "Told the five that we were not afraid of any Indians, and wanted the horse."
+      }
+     ],
+     "next": "night"
+    }
+   ]
+  },
+  "night": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They mean to sleep by the guard fire, Captain. Quiet enough. I've put two extra men on all the same."
+    }
+   ],
+   "end": true
+  }
+ }
+}

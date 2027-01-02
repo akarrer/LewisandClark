@@ -1,0 +1,124 @@
+{
+ "id": "the_great_lodge",
+ "title": "A house for a great many people",
+ "note": "13 July 1805. On the way to the canoe camp Lewis passed the frame of a very large lodge, with nobody near it and nothing to say whose it was. He guessed that it was built for a council or a feast, and had seen nothing like it. It is now taken to have been a Sun Dance lodge, of the Blackfeet. What was done there is theirs to tell and is not shown.",
+ "errand": {
+  "at": "great_lodge",
+  "label": "Look at the great lodge",
+  "offset": [
+   13,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-20",
+   8
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "poles",
+ "nodes": {
+  "poles": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Nobody's been here this year, Captain. But they'll be back. You don't build that to use once."
+    },
+    {
+     "speaker": "Pvt. Hall",
+     "text": "It's good straight timber, sir. First I've seen in a week. It'd make axles."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Touch nothing, and leave tobacco at the door",
+     "cost": [
+      [
+       "tobacco",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "respected_the_lodge"
+      }
+     ],
+     "next": "left"
+    },
+    {
+     "label": "Measure it, and go on",
+     "effects": [
+      {
+       "flag": "respected_the_lodge"
+      },
+      {
+       "discovery": [
+        "great_lodge",
+        "Seen: the frame of a great lodge, built for more people than we have met in a month. No one was there to tell us what it was for."
+       ]
+      }
+     ],
+     "next": "left"
+    },
+    {
+     "label": "Take two of the poles for axles",
+     "note": "They will know, when they come back.",
+     "effects": [
+      {
+       "flag": "robbed_the_lodge"
+      },
+      {
+       "flag": "good_wheels"
+      },
+      {
+       "fatigue": [
+        "pryor",
+        4
+       ]
+      },
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "took"
+    }
+   ]
+  },
+  "left": {
+   "effects": [
+    {
+     "journal": "Passed a very extraordinary Indian lodge, or at least the frame of one. I have not seen its like, and do not know who made it. They know by now that somebody has been by."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "Thirty-odd of us would rattle about in it like peas."
+    }
+   ],
+   "end": true
+  },
+  "took": {
+   "effects": [
+    {
+     "journal": "Took timber from a great empty lodge, for the wagons. It was not ours. The ground was too hard for us to hide that we had been there."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "It's holding up without them, sir. I'd sooner it had fallen on me."
+    }
+   ],
+   "end": true
+  }
+ }
+}

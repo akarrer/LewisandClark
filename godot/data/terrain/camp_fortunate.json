@@ -1,0 +1,52 @@
+{
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n45w113, USGS_1_n46w113 (public domain). The forks are under Clark Canyon reservoir now; the valley floor and the two rivers are drawn from the journals of August 1805.",
+ "drawn": false,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.17,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   620,
+   1070
+  ],
+  [
+   606,
+   900
+  ],
+  [
+   598,
+   780
+  ],
+  [
+   580,
+   640
+  ],
+  [
+   566,
+   520
+  ],
+  [
+   612,
+   400
+  ],
+  [
+   700,
+   285
+  ],
+  [
+   695,
+   160
+  ],
+  [
+   685,
+   60
+  ],
+  [
+   740,
+   -40
+  ]
+ ]
+}

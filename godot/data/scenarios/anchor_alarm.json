@@ -1,0 +1,211 @@
+{
+ "id": "anchor_alarm",
+ "title": "The cable in the dark",
+ "note": "27 September 1804, late. A pirogue was steered across the keelboat's bow and broke her cable. Clark shouted for all hands. Black Buffalo took it for an attack by the Omaha, and some two hundred armed men ran down to the water. Most went home when they heard the cause. The anchor was never found. Cruzatte had it from the Omaha prisoners that the Teton meant to stop the boats.",
+ "when": {
+  "region": "bad_river",
+  "day": 4,
+  "after_hour": 21.5,
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-27",
+  "https://lewis-clark.org/day-by-day/27-sep-1804/",
+  "https://lewis-clark.org/?p=3912"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "snap",
+ "nodes": {
+  "snap": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Cable's gone! All hands! All hands up, and to your oars!"
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The pirogue came down across her bow, sir. She's parted the cable. And now there's two hundred men on that bank, with everything they own."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bring her in under the bank, and stand to arms",
+     "note": "What was done.",
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        8
+       ]
+      },
+      {
+       "flag": "night_arms"
+      }
+     ],
+     "next": "word"
+    },
+    {
+     "label": "Send Cruzatte up the bank to ask what they want",
+     "note": "In the dark, with a lantern, and bad Omaha.",
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "flag": "chief_aboard"
+        },
+        "add": 0.15,
+        "why": "Black Buffalo has slept aboard"
+       },
+       {
+        "when": {
+         "standing_below": [
+          "teton",
+          -14
+         ]
+        },
+        "add": -0.2,
+        "why": "they do not trust you"
+       }
+      ]
+     },
+     "pass": "omaha",
+     "fail": "word"
+    },
+    {
+     "label": "Fire the swivel over their heads",
+     "cost": [
+      [
+       "powder",
+       0.5
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "teton"
+       ]
+      },
+      {
+       "flag": "night_arms"
+      }
+     ],
+     "next": "word"
+    }
+   ]
+  },
+  "omaha": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "They heard you shout, Captain. They thought it was the Omaha come for their women. They ran down here to fight them. Beside us."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Thank them for it",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        8
+       ]
+      },
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "teton_came_to_help"
+      },
+      {
+       "journal": "Our shout was taken for an attack of the Omahas, and the whole town came down to defend us. I sent them our thanks."
+      }
+     ],
+     "next": "anchor"
+    },
+    {
+     "label": "Ask that they go home to bed",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        1
+       ]
+      }
+     ],
+     "next": "anchor"
+    }
+   ]
+  },
+  "word": {
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "Most of them are gone up again. Sixty or so are staying on the bank. Captain, the prisoners spoke to me. They say we are to be stopped."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Keep every man awake",
+     "effects": [
+      {
+       "fatigue": [
+        "ordway",
+        6
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        6
+       ]
+      },
+      {
+       "flag": "warned_by_omaha"
+      },
+      {
+       "journal": "The Omaha prisoners told Cruzatte we were to be stopped. We kept a strong guard. No sleep."
+      }
+     ],
+     "next": "anchor"
+    },
+    {
+     "label": "Sleep, and see what the morning says",
+     "effects": [
+      {
+       "flag": "warned_by_omaha"
+      }
+     ],
+     "next": "anchor"
+    }
+   ]
+  },
+  "anchor": {
+   "effects": [
+    {
+     "flag": "anchor_lost"
+    },
+    {
+     "journal": "Our anchor is lost in the sand. We shall make do with stones."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "We've dragged for the anchor and there's no finding it. It'll have to be stones."
+    }
+   ],
+   "end": true
+  }
+ }
+}

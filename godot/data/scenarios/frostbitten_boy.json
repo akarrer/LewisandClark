@@ -1,0 +1,173 @@
+{
+ "id": "frostbitten_boy",
+ "title": "The boy on the prairie",
+ "note": "10 January 1805, forty below zero. A Mandan boy of about thirteen had lain out all night in antelope leggings and a buffalo robe, without a fire. His father had come to the fort in tears to ask if he was there. He walked in with his feet frozen, and Lewis kept him at the fort; later in the month he had to take off the toes of one foot.",
+ "errand": {
+  "people": [{"outfit": "mandan", "name": "Boy", "size": 0.72}, {"outfit": "mandan", "name": "Father"}],
+  "at": "sentry_rise",
+  "label": "See who the sentry has found",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-01-10",
+   9
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/10-jan-1805/",
+  "https://lewis-clark.org/day-by-day/27-jan-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "came",
+ "nodes": {
+  "came": {
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "His father's been, asking for him. He'd given him up. And then he walks in out of that, on those feet."
+    },
+    {
+     "speaker": "York",
+     "text": "Put them in the cold water first, not by the fire. Slow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cold water, and sit with him",
+     "note": "What was done in those days.",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "item": [
+          "laudanum",
+          1
+         ]
+        },
+        "add": 0.1,
+        "why": "there is laudanum for the pain"
+       }
+      ]
+     },
+     "pass": "saved",
+     "fail": "toes"
+    },
+    {
+     "label": "Send for the people who know these winters",
+     "note": "They will have seen more of it than Dr. Rush.",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": []
+     },
+     "pass": "saved",
+     "fail": "toes"
+    },
+    {
+     "label": "Send him home on a sled",
+     "effects": [
+      {
+       "standing": [
+        "mandan_hidatsa",
+        -4
+       ]
+      }
+     ],
+     "next": "home"
+    }
+   ]
+  },
+  "saved": {
+   "effects": [
+    {
+     "standing": [
+      "mandan_hidatsa",
+      10
+     ]
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "The boy's feet are recovering. His father has been every day."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "He can move them. He's been showing everybody that he can move them."
+    }
+   ],
+   "end": true
+  },
+  "toes": {
+   "effects": [
+    {
+     "standing": [
+      "mandan_hidatsa",
+      7
+     ]
+    },
+    {
+     "take": [
+      "laudanum",
+      1
+     ]
+    },
+    {
+     "hearten": -1
+    },
+    {
+     "journal": "Was obliged to take off the toes of one foot of the boy who was frosted. He bore it better than I did."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Hold the light steady."
+    },
+    {
+     "speaker": "York",
+     "text": "Look at me, son. No, at me."
+    }
+   ],
+   "end": true
+  },
+  "home": {
+   "effects": [
+    {
+     "hearten": -2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "His father carried him the last of it. He didn't say anything to us."
+    }
+   ],
+   "end": true
+  }
+ }
+}

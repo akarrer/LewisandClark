@@ -1,0 +1,236 @@
+{
+ "id": "set_out_camp_fortunate",
+ "title": "Over",
+ "note": "30 August 1805. Twenty-nine horses, most of them poor, and an old man to show the way. The Shoshone went down to the buffalo and the Corps went up to the snow. Sacagawea went with the Corps. The journals do not say why. The way out of this Region.",
+ "errand": {
+  "at": "pass_foot",
+  "label": "Give the word to start over the mountains",
+  "offset": [
+   -4,
+   -3
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-26",
+   10
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/29-aug-1805/",
+  "https://lewis-clark.org/day-by-day/30-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Count the horses again."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "I've counted them, sir. It's the number that it was."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Nobody'll find that cache, sir. I put the sods back myself, and I've lost it.",
+     "when": {
+      "flag": "good_cache"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "I have his drawing. He put in a mountain, and then he looked at me, and he put in some more.",
+     "when": {
+      "flag": "toby_drew"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "No guide, then. Well, west can't be hard to find. It's where the mountains are.",
+     "when": {
+      "flag": "no_guide"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "They were hungry, and they stayed for us. I hope that goes in the book, Captain.",
+     "when": {
+      "flag": "word_kept"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "The one man who has walked that road told them that he was hungry on it all the way. He's the one I believe.",
+     "when": {
+      "flag": "asked_the_road"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "There's nobody come out to watch us go. I looked.",
+     "when": {
+      "flag": "fought_the_shoshone"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go, with every pack on a horse",
+     "note": "Anything left undone here stays undone.",
+     "when": {
+      "horses_at_least": 20
+     },
+     "effects": [
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Go, with the packs on horses, and the men under the rest",
+     "note": "Heavier going. Anything left undone here stays undone.",
+     "when": {
+      "horses_at_least": 8,
+      "horses_below": 20
+     },
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        12
+       ]
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Go on foot, and bury what cannot be carried",
+     "note": "No one should have to do this. Anything left undone here stays undone.",
+     "when": {
+      "horses_below": 8
+     },
+     "effects": [
+      {
+       "take": [
+        "flour",
+        15
+       ]
+      },
+      {
+       "take": [
+        "salt_pork",
+        30
+       ]
+      },
+      {
+       "take": [
+        "sheet_lead",
+        150
+       ]
+      },
+      {
+       "take": [
+        "tobacco",
+        50
+       ]
+      },
+      {
+       "take": [
+        "corn_hominy",
+        20
+       ]
+      },
+      {
+       "hearten": -10
+      },
+      {
+       "flag": "over_on_foot"
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "journal": "Set out over the mountains. Both parties set out nearly at the same time, they for the buffalo and we for the ocean."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Sacagawea's coming, Captain. I thought she might stop here."
+    },
+    {
+     "speaker": "Clark",
+     "text": "So did I."
+    },
+    {
+     "speaker": "York",
+     "text": "She's in front."
+    },
+    {
+     "speaker": "Clark",
+     "text": "McNeal has told every man here how he stood with a foot on each side of the Missouri. It was narrower this morning than it was last night.",
+     "when": {
+      "flag": "drank_missouri"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "You've never said what you saw, from the top of that pass. I can count them for myself now.",
+     "when": {
+      "flag": "saw_the_rest"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That old man from the huts came out to see us go. He said that he hadn't expected to be this old.",
+     "when": {
+      "flag": "old_man_came"
+     }
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Every day's a dollar more on a horse, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

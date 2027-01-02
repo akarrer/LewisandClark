@@ -18,6 +18,8 @@ var look_enabled := true
 ## In hand: the rifle off the back (1), and the spyglass to the eye (2). Only one
 ## at a time -- a man cannot hold both, and the game should not pretend he can.
 var rifle_ready := false
+## Degrees the rifle, or a blow, has thrown his sight up or down; it settles.
+var kick := 0.0
 var glassing := false
 const FOV := 62.0
 const FOV_GLASS := 13.0     # about six power, which is what a pocket glass gave
@@ -44,6 +46,8 @@ func _ready() -> void:
 	spring.shape = SphereShape3D.new()
 	(spring.shape as SphereShape3D).radius = 0.25
 	spring.add_excluded_object(get_rid())
+	spring.collision_mask |= Foliage.TRUNKS
+	collision_mask |= Foliage.TRUNKS
 	pitch_node.add_child(spring)
 	camera = Camera3D.new()
 	camera.fov = 62.0
@@ -91,6 +95,9 @@ func _physics_process(delta: float) -> void:
 		speed = WALK / 0.55  # analog half-tilt walks
 	var target := dir * speed if move.length() > 0.05 else Vector3.ZERO
 	apply_locomotion(target, delta)
+	# Standing with the rifle up, he squares to what he is aiming at.
+	if rifle_ready and input_enabled and ground_speed() < 0.3:
+		turn_toward(camera_forward(), delta, 8.0)
 	# The map is 1 km; beyond it is scenery only.
 	var inset := 6.0
 	global_position.x = clampf(global_position.x, inset, Terrain.SIZE - inset)
@@ -118,8 +125,24 @@ func _physics_process(delta: float) -> void:
 
 	camera_rig.global_position = camera_rig.global_position.lerp(global_position + Vector3(0, 1.65, 0), clampf(delta * 12.0, 0.0, 1.0))
 	camera_rig.rotation_degrees.y = _yaw
-	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch
+	kick = lerpf(kick, 0.0, clampf(delta * 6.0, 0.0, 1.0))
+	camera_rig.get_node("Pitch").rotation_degrees.x = _pitch + kick
+	if in_water > 0.1:   # he may look up from it, but not from under it
+		camera.global_position.y = maxf(camera.global_position.y, global_position.y + in_water + 0.3)
+
+
+func look_toward(p: Vector3) -> void:
+	_yaw = rad_to_deg(atan2(global_position.x - p.x, global_position.z - p.z))
+	camera_rig.global_position = global_position + Vector3(0, 1.65, 0)
 
 
 func camera_forward() -> Vector3:
 	return -Basis(Vector3.UP, deg_to_rad(_yaw)).z
+
+
+func _look_toward(_delta: float) -> float:
+	## The Leader looks where the player is looking, as far as a neck will go;
+	## at the camera behind him he does not crane round, he looks ahead.
+	var view := camera_forward()
+	var off := angle_difference(atan2(_face_dir.x, _face_dir.z), atan2(view.x, view.z))
+	return clampf(off, -1.0, 1.0) * (1.0 - smoothstep(1.7, 2.4, absf(off)))

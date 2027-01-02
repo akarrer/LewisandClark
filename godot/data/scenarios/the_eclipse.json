@@ -1,0 +1,179 @@
+{
+ "id": "the_eclipse",
+ "title": "The moon goes out",
+ "note": "The night of 14 to 15 January 1805. Lewis watched an eclipse of the moon between clouds, and took the times of the beginning of total darkness and its end, to work out how far west he was. He had only the small refracting telescope of the sextant.",
+ "errand": {
+  "at": "fort_gate",
+  "label": "Set up the telescope",
+  "offset": [
+   -10,
+   2
+  ]
+ },
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1805-01-14",
+   16
+  ],
+  "requires": {
+   "before_date": "1805-01-15"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/14-jan-1805/",
+  "https://lewis-clark.org/day-by-day/15-jan-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "plan",
+ "nodes": {
+  "plan": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "If the almanac is right, tonight the earth will put the moon out. The same moment in Greenwich, and here. The difference is where we are."
+    },
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "Can't we just ask the Mandan where we are, sir?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stay up for it",
+     "next": "dark"
+    },
+    {
+     "label": "It is twenty below. Leave it",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "bed"
+    }
+   ]
+  },
+  "dark": {
+   "wait": "hour:23.7",
+   "hint": "Wait for the moon",
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "There. The edge of it. Mark the time. Mark it!"
+    },
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "It's gone red, Captain."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hold the glass steady, and count",
+     "cost": [
+      [
+       "candles",
+       0.1
+      ]
+     ],
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        8
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "item": [
+          "telescope",
+          1
+         ]
+        },
+        "add": 0.15,
+        "why": "the good telescope"
+       }
+      ]
+     },
+     "pass": "got",
+     "fail": "cloud"
+    },
+    {
+     "label": "Put the glass down, and look at it",
+     "effects": [
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "looked"
+    }
+   ]
+  },
+  "got": {
+   "effects": [
+    {
+     "discovery": [
+      "eclipse_1805",
+      "Observed: a total eclipse of the moon, 14 to 15 January 1805. From its times, the longitude of Fort Mandan."
+     ]
+    },
+    {
+     "journal": "Observed an eclipse of the moon, and had the end of total darkness and the end of the eclipse between clouds."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Beginning of total darkness, and the end of it. That's us, then. That's where we are."
+    }
+   ],
+   "end": true
+  },
+  "cloud": {
+   "effects": [
+    {
+     "journal": "The eclipse was obscured by clouds at the moment I most wanted it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Cloud. Six minutes of it, and it had to be these six."
+    }
+   ],
+   "end": true
+  },
+  "looked": {
+   "effects": [
+    {
+     "journal": "There was an eclipse of the moon last night. I ought to have taken its times, and did not."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "Is it meant to be that colour?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "I don't think it's meant at all. Hush."
+    }
+   ],
+   "end": true
+  },
+  "bed": {
+   "lines": [
+    {
+     "speaker": "Pvt. Whitehouse",
+     "text": "It'll do it without us, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

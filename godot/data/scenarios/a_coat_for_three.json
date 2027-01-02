@@ -1,0 +1,232 @@
+{
+ "id": "a_coat_for_three",
+ "title": "The price of a horse",
+ "note": "18 to 30 August 1805. The first three cost a coat, leggings, some handkerchiefs and three knives. The price went up every day, as it does when a buyer cannot leave without. At the last Clark gave a pistol, a hundred balls and powder for one. They got twenty-nine, a good many with sore backs.",
+ "errand": {
+  "at": "horse_herd",
+  "label": "Trade for horses",
+  "beasts": {"horses": 4},
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-18",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-aug-1805/",
+  "https://lewis-clark.org/day-by-day/22-aug-1805/",
+  "https://lewis-clark.org/day-by-day/24-aug-1805/",
+  "https://lewis-clark.org/day-by-day/29-aug-1805/",
+  "https://lewis-clark.org/day-by-day/30-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "rope",
+ "nodes": {
+  "rope": {
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "This one is sound. That one is pretty. My people would like you to buy that one."
+    }
+   ],
+   "choices": [
+    {
+     "label": "A coat, leggings, and three knives, for three",
+     "when": {
+      "before_date": "1805-08-24"
+     },
+     "cost": [
+      [
+       "calico_shirts",
+       3
+      ],
+      [
+       "scarlet_cloth",
+       2
+      ],
+      [
+       "knives",
+       6
+      ]
+     ],
+     "effects": [
+      {
+       "horses": 3
+      },
+      {
+       "standing": [
+        "shoshone",
+        2
+       ]
+      },
+      {
+       "again": true
+      }
+     ],
+     "next": "three"
+    },
+    {
+     "label": "Two, for knives, beads and a battle axe",
+     "cost": [
+      [
+       "knives",
+       10
+      ],
+      [
+       "blue_beads",
+       1
+      ],
+      [
+       "tomahawks",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "horses": 2
+      },
+      {
+       "again": true
+      }
+     ],
+     "next": "two"
+    },
+    {
+     "label": "Two, for a rifle, powder and ball",
+     "note": "They have three guns. Their enemies have hundreds. The captains have said that none can be spared.",
+     "cost": [
+      [
+       "rifles",
+       1
+      ],
+      [
+       "powder",
+       1
+      ],
+      [
+       "sheet_lead",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "horses": 4
+      },
+      {
+       "deed": [
+        "kept_word",
+        "shoshone"
+       ]
+      },
+      {
+       "flag": "sold_a_rifle"
+      },
+      {
+       "again": true
+      }
+     ],
+     "next": "gun"
+    },
+    {
+     "label": "Have Drouillard look at their backs first",
+     "when": {
+      "not_flag": "looked_at_backs"
+     },
+     "effects": [
+      {
+       "flag": "looked_at_backs"
+      },
+      {
+       "again": true
+      }
+     ],
+     "next": "backs"
+    },
+    {
+     "label": "Nothing today",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "none"
+    }
+   ]
+  },
+  "three": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Three horses, for what you'd pay for a good supper in Philadelphia."
+    },
+    {
+     "speaker": "York",
+     "text": "You'd not get that coat in Philadelphia for a supper, Sergeant."
+    }
+   ],
+   "end": true
+  },
+  "two": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "That one bites. I like him."
+    }
+   ],
+   "end": true
+  },
+  "gun": {
+   "effects": [
+    {
+     "journal": "Sold the Shoshone a rifle. I know what was agreed about it. I saw them pass it from hand to hand."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "Now there are four."
+    }
+   ],
+   "end": true
+  },
+  "backs": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      2
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Sore. Sore. Sore. They ride them hard, and they have been running from somebody. That one is good. He says that one is not for sale, so now we know."
+    }
+   ],
+   "end": true
+  },
+  "none": {
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "Tomorrow they will cost more. I am only telling you."
+    }
+   ],
+   "end": true
+  }
+ }
+}

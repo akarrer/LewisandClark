@@ -1,0 +1,198 @@
+{
+ "id": "the_bear_and_the_river",
+ "title": "An empty rifle",
+ "note": "14 June 1805. Lewis had walked on alone to see the other falls. He shot a buffalo, and was watching it die when he saw a grizzly twenty steps off and his rifle empty. He ran eighty yards to the river, went in to his waist and turned with the point of his espontoon, and the bear wheeled about and ran. He gave up guessing why. He never again let his rifle stand unloaded.",
+ "errand": {
+  "things": ["cow"],
+  "at": "buffalo_plain",
+  "label": "Go out after meat with Drouillard",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-16",
+   10
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/14-jun-1805/",
+  "https://lewis-clark.org/day-by-day/15-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fat",
+ "nodes": {
+  "fat": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Good cow, Captain. One ball. And now your rifle is empty, and so is mine."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Do not turn round quickly."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Walk to the water, and do not run",
+     "check": {
+      "base": 0.65,
+      "mods": [
+       {
+        "when": {
+         "item": [
+          "espontoon",
+          1
+         ]
+        },
+        "add": 0.15,
+        "why": "the espontoon is in your hand"
+       }
+      ]
+     },
+     "pass": "turned",
+     "fail": "charged"
+    },
+    {
+     "label": "Stand, and load",
+     "note": "Half a minute, if the hands are steady.",
+     "check": {
+      "base": 0.4,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.15,
+        "why": "Drouillard loads faster than most men talk"
+       }
+      ]
+     },
+     "pass": "shot",
+     "fail": "charged"
+    },
+    {
+     "label": "Leave him the buffalo, and back away",
+     "effects": [
+      {
+       "flag": "left_the_bear_his_dinner"
+      }
+     ],
+     "check": {
+      "base": 0.85,
+      "mods": []
+     },
+     "pass": "ate",
+     "fail": "charged"
+    }
+   ]
+  },
+  "turned": {
+   "effects": [
+    {
+     "hearten": 3
+    },
+    {
+     "journal": "I ran into the water about waist deep and faced him with my espontoon, and he declined the combat. I feel myself not a little gratified that he had done so. I shall not again suffer my piece to be longer empty than the time it takes to charge it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "To the waist, and he looked at you, and he went. He ran, Captain. As if something had told him."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "I should like to know what."
+    }
+   ],
+   "end": true
+  },
+  "shot": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      350
+     ]
+    },
+    {
+     "hides": 1
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "give": [
+      "lard",
+      8
+     ]
+    },
+    {
+     "journal": "Killed a white bear. Eight gallons of oil. These bears being so hard to die rather intimidates us all."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Through the lungs. He will walk as far as those willows, and then he will be sorry."
+    }
+   ],
+   "end": true
+  },
+  "ate": {
+   "effects": [
+    {
+     "hearten": 1
+    },
+    {
+     "journal": "Gave up a fat buffalo to a white bear, who had the better claim."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "That was my dinner."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "It is his river."
+    }
+   ],
+   "end": true
+  },
+  "charged": {
+   "effects": [
+    {
+     "health": [
+      "lewis",
+      -18
+     ]
+    },
+    {
+     "fatigue": [
+      "lewis",
+      12
+     ]
+    },
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "Was chased into the river by a white bear, and tore my leg on a rock. I find the curiosity of our party is pretty well satisfied with respect to this animal."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "In the river! Under the bank, Captain, under the bank!"
+    }
+   ],
+   "end": true
+  }
+ }
+}

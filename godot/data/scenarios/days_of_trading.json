@@ -1,0 +1,136 @@
+{
+ "id": "days_of_trading",
+ "title": "The days go by",
+ "note": "The Corps was among the Shoshone from 13 to 30 August 1805, while Clark looked at the river and Lewis bought horses. This passes some of it: each day is lived, eaten and hunted behind the curtain, up to the next thing that happened.",
+ "errand": {
+  "at": "camp",
+  "label": "Let some days go by",
+  "offset": [
+   8,
+   2
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "after_hour": 6,
+  "requires": {
+   "day_clear": true,
+   "before_date": "1805-08-30"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/30-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "What's tomorrow, Captain?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until we come on somebody",
+     "when": {
+      "before_date": "1805-08-13"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-13"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until we go down to the forks",
+     "when": {
+      "from_date": "1805-08-13",
+      "before_date": "1805-08-16"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-16"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the boats come up",
+     "when": {
+      "from_date": "1805-08-16",
+      "before_date": "1805-08-17"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-17"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until Clark has seen the river",
+     "when": {
+      "from_date": "1805-08-17",
+      "before_date": "1805-08-22"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-22"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until the packs are made",
+     "when": {
+      "from_date": "1805-08-22",
+      "before_date": "1805-08-25"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-25"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Until there is frost on the blankets every morning",
+     "when": {
+      "from_date": "1805-08-25"
+     },
+     "effects": [
+      {
+       "pass_to": "1805-08-30"
+      }
+     ],
+     "next": "on"
+    },
+    {
+     "label": "Not yet",
+     "next": "stay"
+    }
+   ]
+  },
+  "on": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  },
+  "stay": {
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": [],
+   "end": true
+  }
+ }
+}

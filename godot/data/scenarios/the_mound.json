@@ -1,0 +1,220 @@
+{
+ "id": "the_mound",
+ "title": "The mountain of little people",
+ "note": "25 August 1804. The captains walked to the mound with ten men and York in great heat. The dog, Seaman, was sent back to the creek exhausted. The Omaha, Oto and Yankton held that spirits lived there. They found birds in the lee and a view of buffalo in every direction.",
+ "when": {
+  "region": "spirit_mound",
+  "day": 2,
+  "after_hour": 7.5
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-25"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "morning",
+ "nodes": {
+  "morning": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "There is the hill. Nobody hereabouts will go near it."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "They say it has people in it. Small ones, with sharp arrows. They don't say it to frighten you. They say it so you'll mind your manners."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Take ten men and go at a steady pace",
+     "note": "History's way: it is a long hot walk.",
+     "next": "rest"
+    },
+    {
+     "label": "Go at once, and fast, before the heat",
+     "note": "The men will feel it.",
+     "effects": [
+      {
+       "fatigue": [
+        "captains",
+        12
+       ]
+      },
+      {
+       "flag": "mound_forced"
+      }
+     ],
+     "next": "rest"
+    },
+    {
+     "label": "Leave the hill to those it belongs to",
+     "note": "No discovery, and no walk.",
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        2
+       ]
+      },
+      {
+       "journal": "We did not go to the mound the Indians speak of, they being unwilling that it should be approached."
+      }
+     ],
+     "next": "left"
+    }
+   ]
+  },
+  "rest": {
+   "wait": "at:creek_rest",
+   "hint": "Walk north across the prairie toward the mound",
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Seaman's done, Captain. Look at his sides going."
+    },
+    {
+     "speaker": "Clark",
+     "text": "So are some of the men, and the sun not half up."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Send the dog back to the creek with a man, and rest an hour",
+     "effects": [
+      {
+       "hearten": 1
+      },
+      {
+       "journal": "Our dog was so heated and fatigued we were obliged to send him back to the creek."
+      }
+     ],
+     "next": "foot"
+    },
+    {
+     "label": "Press on",
+     "effects": [
+      {
+       "fatigue": [
+        "captains",
+        10
+       ]
+      },
+      {
+       "hearten": -2
+      },
+      {
+       "flag": "mound_forced"
+      }
+     ],
+     "next": "foot"
+    }
+   ]
+  },
+  "foot": {
+   "wait": "at:mound_foot",
+   "hint": "Go on to the foot of the mound",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Here is where they stop."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave the rifles at the foot, and go up quietly",
+     "note": "As one would go into someone's house.",
+     "effects": [
+      {
+       "flag": "mound_respect"
+      },
+      {
+       "hearten": 1
+      }
+     ],
+     "next": "top"
+    },
+    {
+     "label": "Go up as we are",
+     "next": "top"
+    }
+   ]
+  },
+  "top": {
+   "wait": "at:spirit_mound",
+   "hint": "Climb to the top",
+   "effects": [
+    {
+     "discovery": [
+      "spirit_mound_view",
+      "Discovery: the great plain seen whole from the mound, and the buffalo on it past counting."
+     ]
+    },
+    {
+     "hearten": 3
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Eight hundred buffalo, if there is one. And not a tree but along the water."
+    },
+    {
+     "speaker": "York",
+     "text": "And no little people."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "You think they'd show themselves to you?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Write down what the Nations say of it, as they say it",
+     "note": "The story goes in the book as theirs.",
+     "when": {
+      "flag": "mound_respect"
+     },
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        4
+       ]
+      },
+      {
+       "journal": "The reason the Nations give for this hill's reputation is set down here as it was told to us, and we do not find it our place to correct it."
+      }
+     ],
+     "next": "end"
+    },
+    {
+     "label": "Write down that it is the wind and the birds",
+     "effects": [
+      {
+       "journal": "The wind, and the great assemblage of birds sheltering at the hill, we take to be what gave rise to the tradition."
+      }
+     ],
+     "next": "end"
+    }
+   ]
+  },
+  "left": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Good."
+    }
+   ],
+   "end": true
+  },
+  "end": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "It's a long way back, and I have drunk my water."
+    }
+   ],
+   "end": true
+  }
+ }
+}

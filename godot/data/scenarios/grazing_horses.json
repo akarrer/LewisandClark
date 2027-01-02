@@ -1,0 +1,136 @@
+{
+ "id": "grazing_horses",
+ "title": "Somebody's horses",
+ "note": "Invented: nothing of the kind is in the journals. It puts the Corps' want of horses against a neighbour's property.",
+ "errand": {
+  "beasts": {"horses": 4},
+  "at": "horse_ground",
+  "label": "Look at the horses",
+  "offset": [
+   14,
+   10
+  ]
+ },
+ "when": {
+  "region": "spirit_mound",
+  "from_day": [
+   2,
+   7
+  ]
+ },
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "seen",
+ "nodes": {
+  "seen": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Four horses, hobbled. Somebody means to come back for them. Yankton, by the way the tails are tied."
+    },
+    {
+     "speaker": "Sgt. Pryor",
+     "text": "We've two nags left for the hunters, Captain. Just saying what I see."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Water them, and leave them",
+     "effects": [
+      {
+       "standing": [
+        "yankton",
+        4
+       ]
+      },
+      {
+       "journal": "Saw some horses of the Yanktons at grass, and left them so."
+      }
+     ],
+     "next": "left"
+    },
+    {
+     "label": "Take two, and leave a flag and goods as a bill of sale",
+     "note": "It is a sale only if they say so.",
+     "cost": [
+      [
+       "scarlet_cloth",
+       3
+      ],
+      [
+       "knives",
+       6
+      ],
+      [
+       "flags",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "horses": 2
+      },
+      {
+       "standing": [
+        "yankton",
+        -3
+       ]
+      },
+      {
+       "journal": "Took two horses on the prairie, and left goods to the value."
+      }
+     ],
+     "next": "bought"
+    },
+    {
+     "label": "Take all four",
+     "note": "The hunters will range twice as far.",
+     "effects": [
+      {
+       "horses": 4
+      },
+      {
+       "deed": [
+        "theft",
+        "yankton"
+       ]
+      },
+      {
+       "flag": "yankton_horses"
+      },
+      {
+       "journal": "Brought in four horses, found hobbled."
+      }
+     ],
+     "next": "stolen"
+    }
+   ]
+  },
+  "left": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Someone is lying in that grass, Captain. Has been since we came. Wave to him."
+    }
+   ],
+   "end": true
+  },
+  "bought": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I hope he likes red."
+    }
+   ],
+   "end": true
+  },
+  "stolen": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The one lying in the grass has gone to tell them."
+    }
+   ],
+   "end": true
+  }
+ }
+}

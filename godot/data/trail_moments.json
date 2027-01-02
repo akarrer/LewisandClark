@@ -62,7 +62,7 @@
       "scenario_hook": {"point": "smoke_ridge", "radius": 18,
         "prompt": "Meet the messengers",
         "placeholder": true,
-        "text": "Otoe and Missouria messengers point the way to the bluff where the council will meet. (Placeholder — Scenario and cultural review pending.)"}
+        "text": "Otoe and Missouria messengers point the way to the bluff where the council will meet."}
     },
     {
       "id": "floyd_pain",

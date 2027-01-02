@@ -7,6 +7,7 @@ extends GPUParticles3D
 const SPAN := 34.0  # cube of air around the camera, in metres
 
 var follow: Node3D
+var weather: Node   # the sky
 
 
 func build(terrain: Terrain) -> void:
@@ -39,6 +40,8 @@ func build(terrain: Terrain) -> void:
 
 
 func _process(_delta: float) -> void:
+	if weather:
+		visible = weather.storm < 0.25   # under a leaf, until it is over
 	if follow:
 		var p := follow.global_position
 		global_position = Vector3(snappedf(p.x, 2.0), snappedf(p.y, 2.0), snappedf(p.z, 2.0))

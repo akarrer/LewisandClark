@@ -12,6 +12,8 @@ var meet := Vector3.ZERO
 var from := Vector3.ZERO
 var radius := 14.0
 
+const FARTHEST := 120.0   # metres of road a cast is seen to walk
+
 
 static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> ScenarioStage:
 	var s := ScenarioStage.new()
@@ -24,14 +26,26 @@ static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> S
 	s.radius = float(spec.get("radius", 14.0))
 	var camp: Vector3 = p_terrain.points.get("camp", s.meet)
 	var route := p_terrain.find_route(s.from, s.meet)
+	# However far off they live, they are already on their way: a minute's walk
+	# is as long as anyone should stand and wait.
+	var left := 0.0
+	for i in range(route.size() - 1, -1, -1):
+		var before: Vector3 = route[i - 1] if i > 0 else s.from
+		var step := before.distance_to(route[i])
+		if left + step > FARTHEST:
+			s.from = route[i].lerp(before, (FARTHEST - left) / step)
+			route = route.slice(i)
+			break
+		left += step
 	var n := 0
 	for part in scenario.def.get("cast", []):
 		for i in int(part.get("count", 1)):
 			var w := Walker.new()
 			var key := str(part["outfit"])
-			if key == "messenger":
-				key = "messenger_%d" % n
+			if key.get_slice("_", 0) in CorpsFigure.NATIONS:
+				key = "%s_%d" % [key, n]
 			w.setup(key, str(part["name"]), Color(0.45, 0.36, 0.25), bool(part.get("hat", false)))
+			w.scale = Vector3.ONE * float(part.get("size", 1.0))   # a boy
 			# A loose file coming in, then a loose knot standing, not a column.
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(scenario.id) + n
@@ -93,8 +107,18 @@ func play_cues(cues: Array[String]) -> void:
 
 
 func _shot(at: Vector3, after: float, size := 1.0) -> void:
+	gunshot(self, at, after, size)
+
+
+static func gunshot(on: Node3D, at: Vector3, after: float, size := 1.0) -> void:
 	## A flash and a round puff of white powder smoke that swells and drifts.
 	# A soft billboard, not a ball: a sphere read as a white orb against dusk.
+	if after <= 0.0:
+		Sounds.at(on, at, "shot", 2.0)
+	else:
+		on.get_tree().create_timer(after, false).timeout.connect(func():
+			if is_instance_valid(on) and on.is_inside_tree():
+				Sounds.at(on, at, "shot", 2.0))
 	var puff := Sprite3D.new()
 	puff.texture = Props.puff_texture()
 	puff.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -105,14 +129,14 @@ func _shot(at: Vector3, after: float, size := 1.0) -> void:
 	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	puff.position = at
 	puff.scale = Vector3.ONE * 0.3 * size
-	add_child(puff)
+	on.add_child(puff)
 	var flash := OmniLight3D.new()
 	flash.light_color = Color(1.0, 0.8, 0.5)
 	flash.light_energy = 0.0
 	flash.omni_range = 6.0 * size
 	flash.position = at
-	add_child(flash)
-	var tw := create_tween()
+	on.add_child(flash)
+	var tw := on.create_tween()
 	tw.tween_interval(after)
 	tw.tween_callback(func():
 		puff.modulate.a = 0.8

@@ -1,0 +1,193 @@
+{
+ "id": "three_women",
+ "title": "Three on the path",
+ "note": "13 August 1805. Coming over a rise Lewis was thirty paces from three of them before either saw the other. A young woman ran. An old woman and a girl of twelve sat down on the ground and bowed their heads, as if to be killed. He put down his gun, took the old woman's hand and raised her, and pulled up his sleeve to show that he was not one of their enemies. He gave them what he had and asked Drouillard to have them call the other back before she raised the village.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-13",
+  "after_hour": 8,
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "nation": "shoshone",
+ "cast": [
+  {
+   "id": "shoshone",
+   "name": "Woman",
+   "outfit": "shoshone_woman",
+   "hat": false,
+   "count": 3
+  }
+ ],
+ "stage": {
+  "from": "women_from",
+  "to": "women_path",
+  "radius": 9.0,
+  "prompt": "Go over the rise"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/13-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "rise",
+ "nodes": {
+  "rise": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Women, Captain. Digging roots, over that rise. They have not seen us."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go over, slowly",
+     "next": "met"
+    }
+   ]
+  },
+  "met": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The old one has sat down. She thinks you will kill her. She is making it easy for you."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put down your rifle, take her hand, and help her up",
+     "note": "Show her your arm, above the tan.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      }
+     ],
+     "next": "up"
+    },
+    {
+     "label": "Stand off, and have Drouillard talk to them in signs",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        3
+       ]
+      }
+     ],
+     "next": "up"
+    },
+    {
+     "label": "Catch the one who is running, before she gives the alarm",
+     "effects": [
+      {
+       "deed": [
+        "insult",
+        "shoshone"
+       ]
+      },
+      {
+       "flag": "chased_her"
+      }
+     ],
+     "next": "caught"
+    }
+   ]
+  },
+  "up": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I have asked her to call the girl back. She is calling."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "What do I give them?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Beads, awls, a looking-glass each, and paint their cheeks",
+     "note": "Vermilion on the cheeks is peace, here. Sacagawea said so.",
+     "cost": [
+      [
+       "blue_beads",
+       0.5
+      ],
+      [
+       "awls",
+       6
+      ],
+      [
+       "looking_glasses",
+       3
+      ],
+      [
+       "vermilion",
+       0.1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        10
+       ]
+      },
+      {
+       "flag": "painted_their_cheeks"
+      }
+     ],
+     "next": "lead"
+    },
+    {
+     "label": "Ask the way, and give them nothing yet",
+     "next": "lead"
+    }
+   ]
+  },
+  "caught": {
+   "effects": [
+    {
+     "hearten": -2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "I have her, Captain. She has bitten me. I think now everybody has heard."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Let her go, and go on to meet them",
+     "next": "lead"
+    }
+   ]
+  },
+  "lead": {
+   "effects": [
+    {
+     "flag": "led_by_the_women"
+    },
+    {
+     "journal": "Met with two women and a girl of the Snake nation. I took the elderly woman by the hand and raised her up. I now painted their tawny cheeks with some vermilion, which with this nation is emblematic of peace."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They will take us in. And there is dust ahead. That is a great many horses, and they are not walking."
+    }
+   ],
+   "end": true
+  }
+ }
+}

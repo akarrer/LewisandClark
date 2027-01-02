@@ -1,0 +1,76 @@
+{
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n48w112 (public domain). The river's course follows the survey; its bed, the fall's height and the level ground above it are drawn from the journals of June and July 1805.",
+ "drawn": false,
+ "grid": 257,
+ "row0": "north",
+ "game_size_m": 1024.0,
+ "vertical_scale": 0.33,
+ "floodplain_y": 1.2,
+ "river_half_width_m": 40.0,
+ "river_1804": [
+  [
+   -40,
+   560
+  ],
+  [
+   40,
+   500
+  ],
+  [
+   110,
+   425
+  ],
+  [
+   180,
+   352
+  ],
+  [
+   258,
+   320
+  ],
+  [
+   370,
+   358
+  ],
+  [
+   490,
+   398
+  ],
+  [
+   610,
+   364
+  ],
+  [
+   700,
+   358
+  ],
+  [
+   752,
+   310
+  ],
+  [
+   772,
+   240
+  ],
+  [
+   812,
+   180
+  ],
+  [
+   885,
+   152
+  ],
+  [
+   970,
+   152
+  ],
+  [
+   1080,
+   140
+  ]
+ ],
+ "falls": {
+  "x": 250.0,
+  "drop": 23.0
+ }
+}

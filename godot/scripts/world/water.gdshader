@@ -24,6 +24,7 @@ uniform float flow_speed = 0.9;       // m/s the silt patterns travel downriver
 uniform sampler2D river_tex : filter_linear, repeat_disable;  // river_half + distance from the waterline (m)
 uniform sampler2D flow_tex : filter_linear, repeat_disable;   // distance to the channel centreline (m)
 uniform float map_size = 1024.0;
+uniform float lip = -1.0;             // a fall: nothing of this water east of it (Falls.lip)
 uniform float river_half = 55.0;      // metres from the channel centre to the bank
 uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
 global uniform vec4 sky_horizon;
@@ -378,6 +379,7 @@ void vertex() {
 
 
 void fragment() {
+	if (lip > 0.0 && v_base.x > lip + 7.0 * sin(v_base.z * 0.055) + 3.0 * sin(v_base.z * 0.19) - 1.2) discard;
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 w = v_base.xz;              // the waves are evaluated where they started
 	float dist = length(VERTEX);

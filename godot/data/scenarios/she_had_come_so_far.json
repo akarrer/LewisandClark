@@ -1,0 +1,176 @@
+{
+ "id": "she_had_come_so_far",
+ "title": "She had come a long way",
+ "note": "6 January 1806. Word came of a monstrous fish thrown up on the beach to the south, and Clark got ready twelve men and two canoes to go for the blubber. Sacagawea had been at the fort a month and not been taken to the sea. Lewis wrote that she was very importunate to be permitted to go: she had travelled a long way with us to see the great waters, and now that monstrous fish was also to be seen, she thought it very hard that she could not see either. She went.",
+ "when": {
+  "region": "fort_clatsop",
+  "date": "1806-01-06",
+  "after_hour": 7
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/6-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "asks",
+ "nodes": {
+  "asks": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Two canoes and twelve men, for the blubber. Charbonneau wants to come. So that is that."
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "And I am to stay here, and look at the wall."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hear her",
+     "next": "hear"
+    }
+   ]
+  },
+  "hear": {
+   "lines": [
+    {
+     "speaker": "Sacagawea",
+     "text": "I have walked as far as you. I carried more. All that way you talked about this water. Now there is a fish there as big as a house, too, and I am not to see the one or the other. I think that is hard."
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "At the fort you asked about me, and not only about him. So ask now.",
+     "when": {
+      "flag": "asked_sacagawea"
+     }
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "You took me up a hill once to look at a spring, because it was blue. This is bigger.",
+     "when": {
+      "flag": "showed_her_the_spring"
+     }
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "At the falls you bled me until I could not stand. Then I stood up, and I walked here.",
+     "when": {
+      "flag": "bled_her"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "She goes",
+     "note": "What was done.",
+     "effects": [
+      {
+       "hearten": 6
+      },
+      {
+       "flag": "she_saw_the_sea"
+      }
+     ],
+     "next": "goes"
+    },
+    {
+     "label": "She goes, and she goes in front",
+     "effects": [
+      {
+       "hearten": 9
+      },
+      {
+       "flag": "she_saw_the_sea"
+      },
+      {
+       "flag": "she_went_first"
+      }
+     ],
+     "next": "front"
+    },
+    {
+     "label": "It is a bad road, with a child. No",
+     "effects": [
+      {
+       "hearten": -9
+      }
+     ],
+     "next": "no"
+    }
+   ]
+  },
+  "goes": {
+   "effects": [
+    {
+     "discovery": [
+      "great_waters",
+      "Saw: the great waters, in the company of someone who had asked to."
+     ]
+    },
+    {
+     "journal": "The Indian woman was very importunate to be permitted to go, and was therefore indulged. She observed that she had travelled a long way with us to see the great waters."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sacagawea",
+     "text": "Good."
+    },
+    {
+     "speaker": "York",
+     "text": "She had her things packed already, Captain. She had his packed."
+    },
+    {
+     "speaker": "York",
+     "text": "She's got that cloth on, too. The bit you found her at Christmas.",
+     "when": {
+      "flag": "gave_sacagawea_cloth"
+     }
+    }
+   ],
+   "end": true
+  },
+  "front": {
+   "effects": [
+    {
+     "discovery": [
+      "great_waters",
+      "Saw: the great waters, a little after she did."
+     ]
+    },
+    {
+     "journal": "She walked down to the edge of it with the boy on her back, and stood for so long that the tide came round her. No one liked to call her in."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sacagawea",
+     "text": "It does not stop."
+    },
+    {
+     "speaker": "Clark",
+     "text": "No."
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "You said that it did not. I thought that you were just talking."
+    }
+   ],
+   "end": true
+  },
+  "no": {
+   "effects": [
+    {
+     "journal": "The Indian woman asked to go to the sea and was refused. I have had no conversation from anyone this evening."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "You asked her where to spend the winter, and wrote it down."
+    }
+   ],
+   "end": true
+  }
+ }
+}

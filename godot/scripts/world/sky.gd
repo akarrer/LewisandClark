@@ -50,6 +50,13 @@ const KEYS := [
 ]
 
 
+var air := {}   # the Region's "look"."air"
+
+
+static func _c(a: Array) -> Color:
+	return Color(float(a[0]), float(a[1]), float(a[2]))
+
+
 func build() -> void:
 	sun.name = "Sun"
 	sun.shadow_enabled = true
@@ -219,6 +226,41 @@ func _build_rain() -> void:
 	rain.draw_pass_1 = streak
 	rain.emitting = false
 	add_child(rain)
+	if winter:
+		_build_snowfall()
+
+
+## Set before build() in a Region with snow on the ground: what falls is snow.
+var winter := false
+var snowfall: GPUParticles3D
+
+
+func _build_snowfall() -> void:
+	snowfall = GPUParticles3D.new()
+	snowfall.name = "Snowfall"
+	snowfall.amount = 9000
+	snowfall.lifetime = 9.0
+	snowfall.preprocess = 9.0
+	snowfall.visibility_aabb = AABB(Vector3(-34, -24, -34), Vector3(68, 40, 68))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(26, 7, 26)
+	pm.direction = Vector3(0.45, -1, 0.15)
+	pm.spread = 14.0
+	pm.initial_velocity_min = 1.1
+	pm.initial_velocity_max = 1.9
+	pm.gravity = Vector3.ZERO
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.35
+	pm.turbulence_noise_scale = 3.0
+	snowfall.process_material = pm
+	var flake := QuadMesh.new()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/world/snowfall.gdshader")
+	flake.material = m
+	snowfall.draw_pass_1 = flake
+	snowfall.emitting = false
+	add_child(snowfall)
 
 
 ## Where the Corps stood: Council Bluff, on the Missouri.
@@ -264,6 +306,23 @@ static func moon_direction(position: Vector2) -> Vector3:
 	## A unit vector toward the moon, built the way the sun's light is aimed so
 	## the two agree.
 	return Basis.from_euler(Vector3(deg_to_rad(-position.x), deg_to_rad(180.0 - position.y), 0.0)).z
+
+
+static func light_hour(month: int, day: int, hour: float) -> float:
+	## The hour of the sky's own day (sun up at 5.75, down at 19.5, which its
+	## colours are tuned to) that this hour of this date looks like.
+	const UP := 5.75
+	const DOWN := 19.5
+	var half := day_length(month, day) * 0.5
+	var b := deg_to_rad(360.0 / 365.0 * (day_of_year(month, day) - 81.0))
+	var noon := 12.0 - (4.0 * (LONGITUDE + 90.0) + 9.87 * sin(2.0 * b) - 7.53 * cos(b) - 1.5 * sin(b)) / 60.0
+	var rise := noon - half
+	var fall := noon + half
+	if hour < rise:
+		return hour / rise * UP
+	if hour > fall:
+		return DOWN + (hour - fall) / (24.0 - fall) * (24.0 - DOWN)
+	return UP + (hour - rise) / (fall - rise) * (DOWN - UP)
 
 
 static func day_length(month: int, day: int) -> float:
@@ -332,18 +391,29 @@ func update(hour: float, delta: float) -> void:
 		if _storm_hold <= 0.0:
 			_storm_target = 0.0
 	storm = move_toward(storm, _storm_target, delta / (10.0 if _storm_target > storm else 18.0))
-	rain.emitting = storm > 0.25
+	rain.emitting = storm > 0.25 and not winter
+	if snowfall != null:
+		# On a heavy grey day it snows a little the whole day through.
+		var falling := maxf(storm, clampf((cloud_cover - 0.58) * 2.2, 0.0, 0.5))
+		snowfall.emitting = falling > 0.05
+		snowfall.amount_ratio = clampf(falling, 0.05, 1.0)
+		if follow:
+			snowfall.global_position = follow.global_position + Vector3(0, 7, 0)
 	rain.amount_ratio = clampf(storm * 1.3, 0.0, 1.0)
 	if follow:
 		rain.global_position = follow.global_position + Vector3(0, 18, 0)
 	_flash = max(0.0, _flash - delta * 3.0)
-	if storm > 0.7 and _rng.randf() < delta * 0.18:
+	if storm > 0.7 and not winter and Weather.own.is_empty() and _rng.randf() < delta * 0.18:
 		_flash = 1.0
 		_strike()
 	_bolt_left = maxf(_bolt_left - delta, 0.0)
 	if _bolt:
 		_bolt.visible = _bolt_left > 0.0
 
+	# The light is tuned to one day's clock, and the day is as long as the date
+	# makes it: fifteen hours in June, nine at Fort Mandan and Fort Clatsop.
+	var by_the_clock := hour
+	hour = light_hour(month_now, day_now, hour)
 	# The sun's bearing is the almanac's: it rises north of east in August and
 	# south of east in December, so shadows fall differently by season. Its height
 	# keeps to the Day Clock's own arc, which the palette below is tuned to.
@@ -351,12 +421,12 @@ func update(hour: float, delta: float) -> void:
 	var elevation := sin(day_t * PI)
 	var is_day := elevation > 0.02
 	var pitch := -rad_to_deg(asin(clampf(elevation, -1.0, 1.0))) * 0.95
-	var bearing := solar_position(month_now, day_now, hour).y
+	var bearing := solar_position(month_now, day_now, by_the_clock).y
 	# The moon runs the sun's own path, lagging it by its phase: with the sun at
 	# new, opposite it at full, so a full moon rises as the sun goes down. It
 	# used to be pinned in one place all night, which was the plainest thing
 	# wrong with the night sky.
-	var moon := moon_position(month_now, day_now, hour, moon_phase)
+	var moon := moon_position(month_now, day_now, by_the_clock, moon_phase)
 	if is_day:
 		sun.rotation_degrees = Vector3(min(pitch, -1.5), 180.0 - bearing, 0.0)
 	elif moon.x > 2.0:
@@ -372,6 +442,14 @@ func update(hour: float, delta: float) -> void:
 	var horizon: Color = p[1]
 	var glow: Color = p[2]
 	var light_col: Color = p[3]
+	# The air of the place: a dry blue in the mountains, white haze on the prairie.
+	var by_day := smoothstep(0.36, 0.8, p[5])
+	if air.has("zenith"):
+		zenith = zenith.lerp(_c(air["zenith"]), by_day * 0.75)
+	if air.has("horizon"):
+		horizon = horizon.lerp(_c(air["horizon"]), by_day * 0.75)
+	if air.has("sun"):
+		light_col = light_col * Color.WHITE.lerp(_c(air["sun"]), by_day)
 	var grey := Color(0.36, 0.38, 0.42)
 	zenith = zenith.lerp(grey * 0.8 * (0.3 + 0.7 * p[5]), storm * 0.85)
 	horizon = horizon.lerp(grey * (0.3 + 0.7 * p[5]), storm * 0.85)
@@ -381,7 +459,7 @@ func update(hour: float, delta: float) -> void:
 	cloud_cover = lerpf(lerpf(cover_today, cover_today * 0.7, night), 1.0, storm)
 
 	sun.light_color = light_col.lerp(Color(0.6, 0.65, 0.75), storm * 0.6)
-	sun.light_energy = p[4] * (1.0 - storm * 0.7) + _flash * 1.8
+	sun.light_energy = p[4] * (1.0 - storm * 0.55) + _flash * 1.8
 	sun.shadow_opacity = 1.0 - storm * 0.6
 	# The highlight the night light lays on the river is the moon's road, and it
 	# should be as bright as the moon: a sliver of a crescent laid a white slab
@@ -394,7 +472,7 @@ func update(hour: float, delta: float) -> void:
 	# the sky behind it is not fogged, so at full strength the moonlit air in
 	# front of the far bank glowed brighter than the sky, and the cottonwoods
 	# stood against it white as if in snow.
-	sun.light_volumetric_fog_energy = lerpf(1.0, moon_spec * 0.35, night)
+	sun.light_volumetric_fog_energy = lerpf(1.0, moon_spec * 0.35, night) * (1.0 - 0.85 * storm)   # and no sun lights a storm from inside
 
 	sky_mat.set_shader_parameter("zenith_color", zenith)
 	sky_mat.set_shader_parameter("horizon_color", horizon.lerp(Color.WHITE, _flash * 0.5))
@@ -438,10 +516,18 @@ func update(hour: float, delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("sky_horizon", horizon.lerp(zenith, 0.3))
 	RenderingServer.global_shader_parameter_set("sky_zenith", zenith)  # the river's reflections, looking up
 	# A storm drains the colour out of the land and flattens it.
-	env.tonemap_exposure = 1.05 - storm * 0.18
+	# It is gloom, not night: faces can still be read across a council.
+	env.tonemap_exposure = 1.05 + storm * 0.95 * (1.0 - night)
 	# Moonlight drains colour (scotopic vision), so warm grass doesn't glow olive at night.
-	env.adjustment_saturation = lerpf(lerpf(1.08, 0.72, storm), 0.5, night)
-	env.ambient_light_energy = p[5] * (1.0 - storm * 0.35)
+	env.adjustment_saturation = lerpf(lerpf(1.08 * float(air.get("colour", 1.0)), 0.72, storm), 0.5, night)
+	# With the sun on the horizon nothing falls on the ground but the sky, and a
+	# pink sky over black ground is not what anybody sees at that hour.
+	var low := smoothstep(3.9, 4.8, hour) * (1.0 - smoothstep(6.0, 7.2, hour)) + smoothstep(18.9, 19.6, hour) * (1.0 - smoothstep(20.1, 21.0, hour))
+	env.ambient_light_energy = (p[5] + 1.5 * low + 0.2 * night) * (1.0 - storm * 0.1)
+	# A night sky lights nothing, so some of the light then is a plain blue of its
+	# own: enough to tell who is speaking.
+	env.ambient_light_color = Color(0.36, 0.43, 0.62)
+	env.ambient_light_sky_contribution = 1.0 - 0.45 * night
 	# Haze by day is grey with a little warmth from the dust, not the sky's blue:
 	# blue laid over a cured, straw-gold prairie mixes to mint, and every hill
 	# past the near field went a cool green. Low suns keep the horizon's colour,
@@ -451,7 +537,7 @@ func update(hour: float, delta: float) -> void:
 	# Air you can see across the plains: hills two kilometres off sit half in the
 	# sky's colour. Thinner, and the far country stood as sharp and green as the
 	# near, flattening every vista into one plane.
-	env.fog_density = 0.0010 + storm * 0.006
+	env.fog_density = 0.0010 * float(air.get("haze", 1.0)) + storm * 0.006
 	# Morning haze pooling in the bottomland.
 	haze = clampf(1.0 - absf(hour - 6.8) / 2.2, 0.0, 1.0)
 	# Mist on the river itself: the water is warmer than the air over it at first

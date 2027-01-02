@@ -1,0 +1,159 @@
+{
+ "id": "the_list_on_the_wall",
+ "title": "The list on the wall",
+ "note": "18 March 1806. The captains wrote out lists of everyone's name, with a sketch of the road they had come by, gave them to the Clatsop, and pinned one up in the fort, so that some civilised person might make known to the world that they had been sent to explore the interior of North America, had got to the ocean, and had started home. One did reach a trader, and came to Boston by way of Canton.",
+ "errand": {
+  "at": "fort_gate",
+  "label": "See to the list of names",
+  "offset": [
+   -7,
+   3
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-03-18",
+   9
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-mar-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "list",
+ "nodes": {
+  "list": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "If we drown in the Columbia, somebody ought to know that we got here."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "I've done the names, sir. Do I put in York?"
+    },
+    {
+     "speaker": "York",
+     "text": "She's never asked about the belt, Captain. I'd feel better if she did.",
+     "when": {
+      "flag": "took_the_belt"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That robe weighs nothing. I keep thinking that you've lost it.",
+     "when": {
+      "flag": "has_otter_robe"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "You put in everyone who came",
+     "effects": [
+      {
+       "hearten": 8
+      },
+      {
+       "flag": "everyone_on_the_list"
+      }
+     ],
+     "next": "all"
+    },
+    {
+     "label": "The men of the United States Army",
+     "note": "What history's list had on it is not known for certain.",
+     "effects": [
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "some"
+    }
+   ]
+  },
+  "all": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Jean Baptiste, one year old. What do I put for occupation?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Give copies to Coboway, for the next ship",
+     "when": {
+      "standing_at_least": [
+       "clatsop_chinook",
+       -39
+      ]
+     },
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        4
+       ]
+      },
+      {
+       "flag": "list_sent"
+      }
+     ],
+     "next": "given"
+    },
+    {
+     "label": "Pin it up in the officers' room",
+     "next": "pinned"
+    }
+   ]
+  },
+  "some": {
+   "effects": [
+    {
+     "journal": "Posted up a list of our names in the fort."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "I'll put it up, sir. I can reach."
+    }
+   ],
+   "end": true
+  },
+  "given": {
+   "effects": [
+    {
+     "journal": "Gave lists of our names to several of the natives, and posted one in the fort. The object is that, through the medium of some civilised person who may see it, it may be made known that we reached this ocean."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Coboway",
+     "text": "I give this to the next one with a ship, and he tells somebody, and he tells somebody. And then your people know that you were here. We could tell them."
+    }
+   ],
+   "end": true
+  },
+  "pinned": {
+   "effects": [
+    {
+     "journal": "Our names are on the wall, out of the wet, as near as it can be managed."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The roof leaks on that wall, sir."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "The roof leaks on every wall."
+    }
+   ],
+   "end": true
+  }
+ }
+}

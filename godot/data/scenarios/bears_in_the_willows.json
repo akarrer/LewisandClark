@@ -1,0 +1,189 @@
+{
+ "id": "bears_in_the_willows",
+ "title": "White Bear Islands",
+ "note": "18 to 28 June 1805. Grizzlies lived in the willows by the upper camp and came among the tents at night. Seaman barked until morning. One chased Willard nearly into camp on the 18th, and another put Joseph Field into the river on the 25th. Lewis meant to go over with the whole party and drive them out.",
+ "errand": {
+  "at": "bear_thicket",
+  "label": "Listen with Seaman",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-18",
+   17
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-jun-1805/",
+  "https://lewis-clark.org/day-by-day/25-jun-1805/",
+  "https://lewis-clark.org/day-by-day/27-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "bark",
+ "nodes": {
+  "bark": {
+   "lines": [
+    {
+     "speaker": "Pvt. Willard",
+     "text": "He won't stop, Captain. Seaman. He's been at it since dark, at those willows. There's something in there that weighs more than the tent."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sleep with the rifles loaded, and let the dog do his work",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        6
+       ]
+      },
+      {
+       "hearten": -1
+      }
+     ],
+     "next": "morning"
+    },
+    {
+     "label": "Hang the meat over on the island, away from the tents",
+     "note": "Somebody has to take it there.",
+     "effects": [
+      {
+       "take": [
+        "fresh_meat",
+        80
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.7,
+      "mods": [
+       {
+        "when": {
+         "present": "j_field"
+        },
+        "add": 0.1,
+        "why": "Joseph Field is quick"
+       }
+      ]
+     },
+     "pass": "island",
+     "fail": "chased"
+    },
+    {
+     "label": "Take six men in, and have it out",
+     "cost": [
+      [
+       "powder",
+       0.3
+      ]
+     ],
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.15,
+        "why": "Drouillard goes first"
+       }
+      ]
+     },
+     "pass": "killed",
+     "fail": "chased"
+    }
+   ]
+  },
+  "morning": {
+   "effects": [
+    {
+     "journal": "The white bear have become so troublesome that I do not think it prudent to send one man alone on an errand of any kind. Our dog gives us timely notice of their visits. He keeps constantly padrolling all night."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Willard",
+     "text": "Ate thirty pounds of buffalo suet off the pole, ten steps from my head. Never said a word."
+    }
+   ],
+   "end": true
+  },
+  "island": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Moved the meat to the island, and slept."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. Willard",
+     "text": "Quiet as church, Captain. He's over there, eating Tuesday."
+    }
+   ],
+   "end": true
+  },
+  "killed": {
+   "effects": [
+    {
+     "hides": 1
+    },
+    {
+     "give": [
+      "fresh_meat",
+      300
+     ]
+    },
+    {
+     "give": [
+      "lard",
+      6
+     ]
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "journal": "Drouillard shot the largest bear I have seen, from a leaning tree, twenty feet up."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Look at the foot. Nine inches, without the claws. I was up the tree, Captain. I thought so well of the tree."
+    }
+   ],
+   "end": true
+  },
+  "chased": {
+   "effects": [
+    {
+     "health": [
+      "j_field",
+      -12
+     ]
+    },
+    {
+     "hearten": -2
+    },
+    {
+     "journal": "Joseph Field was hard run by a bear, and cut his hand and knee, and bent his gun."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. J. Field",
+     "text": "I went in the river, Captain. He went along the bank. We both thought about it for a while."
+    }
+   ],
+   "end": true
+  }
+ }
+}

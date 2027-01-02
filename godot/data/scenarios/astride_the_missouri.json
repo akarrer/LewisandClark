@@ -1,0 +1,141 @@
+{
+ "id": "astride_the_missouri",
+ "title": "A foot on each side",
+ "note": "12 August 1805. Hugh McNeal stood with a foot on each side of a little rivulet, and thanked his God that he had lived to bestride the mighty and heretofore deemed endless Missouri. Lewis drank from it, and then walked over the ridge, and drank from the Columbia.",
+ "errand": {
+  "things": ["rill"],
+  "at": "little_stream",
+  "label": "Look at the stream with McNeal",
+  "offset": [
+   9,
+   3
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-11",
+   10
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/12-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "step",
+ "nodes": {
+  "step": {
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "Captain. Look at this. That's him. That's the Missouri."
+    },
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "I've one foot on each side of the... I've hauled a boat up this. I've been up to my neck in this!"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Drink from it",
+     "effects": [
+      {
+       "hearten": 5
+      },
+      {
+       "flag": "drank_missouri"
+      }
+     ],
+     "next": "drank"
+    },
+    {
+     "label": "Stand astride it too",
+     "effects": [
+      {
+       "hearten": 7
+      }
+     ],
+     "next": "stood"
+    },
+    {
+     "label": "Climb to the top, and look west",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        8
+       ]
+      },
+      {
+       "flag": "saw_the_rest"
+      }
+     ],
+     "next": "west"
+    }
+   ]
+  },
+  "drank": {
+   "effects": [
+    {
+     "journal": "Thus far I had accomplished one of those great objects on which my mind has been unalterably fixed for many years."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "What's it taste of?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Cold."
+    }
+   ],
+   "end": true
+  },
+  "stood": {
+   "effects": [
+    {
+     "journal": "McNeal stood with a foot on each side of this little rivulet and thanked his God that he had lived to bestride the mighty and heretofore deemed endless Missouri."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "Should we say something, sir?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "You have."
+    }
+   ],
+   "end": true
+  },
+  "west": {
+   "effects": [
+    {
+     "hearten": -3
+    },
+    {
+     "discovery": [
+      "the_divide",
+      "Found: from the top of the dividing ridge, not the easy river to the west that everyone had drawn, but ranges of high mountains, partly covered with snow."
+     ]
+    },
+    {
+     "journal": "Discovered immense ranges of high mountains still to the west of us, with their tops partially covered with snow."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I thought there'd be a river. Going down. I thought you would be able to see it from here."
+    },
+    {
+     "speaker": "Pvt. McNeal",
+     "text": "That's a lot more mountains, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

@@ -47,10 +47,24 @@ func load_data() -> void:
 	_flow = FileAccess.get_file_as_bytes(data_path + ".flow").to_float32_array() \
 			if FileAccess.file_exists(data_path + ".flow") else _river
 	assert(_heights.size() == (RES + 1) * (RES + 1), "heightmap size mismatch")
+	if frozen():
+		# Ice, level with the water it was, and thick enough to drive sleds over.
+		for i in _heights.size():
+			if _river[i] < river_half_width() + 1.0:
+				_heights[i] = maxf(_heights[i], ICE_Y)
+
+
+const ICE_Y := -0.28
+
+
+func frozen() -> bool:
+	## A winter Region's river can be walked across ("frozen": true in its file).
+	return region != null and bool(region.data.get("frozen", false))
 
 
 func build() -> void:
 	define_points()
+	wear()
 	var mesh := _build_mesh()
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
@@ -61,14 +75,21 @@ func build() -> void:
 	mat.set_shader_parameter("ground_normal_tex", ground_normal_tex)
 	mat.set_shader_parameter("ground_lie_tex", ground_lie_tex)
 	mat.set_shader_parameter("map_size", SIZE)
+	mat.set_shader_parameter("wet_coast", damp())
 	mat.set_shader_parameter("map_res", float(RES))
+	mat.set_shader_parameter("trail_tex", trail_texture())
 	var camp: Vector3 = points.get("camp", Vector3(-1000, 0, -1000))
 	mat.set_shader_parameter("camp", Vector2(camp.x, camp.z))
+	if region != null and not region.data.get("clear", []).is_empty():
+		mat.set_shader_parameter("camp_radius", float(region.data["clear"][0]["radius"]) * 0.5)
 	var edge: Vector3 = points.get("landing_edge", camp)
 	mat.set_shader_parameter("trace_a", Vector2(camp.x, camp.z))
 	mat.set_shader_parameter("trace_b", Vector2(edge.x, edge.z))
 	var bluff: Vector3 = points.get("council_bluff", edge)
 	mat.set_shader_parameter("trace_c", Vector2(bluff.x, bluff.z))
+	mat.set_shader_parameter("frozen", 1.0 if frozen() else 0.0)
+	mat.set_shader_parameter("ice_edge", river_half_width())
+	mat.set_shader_parameter("ice_tex", ImageTexture.create_from_image(Image.create_from_data(RES + 1, RES + 1, false, Image.FORMAT_RF, _river.to_byte_array())))
 	mi.material_override = mat
 	add_child(mi)
 	add_child(_build_distant_hills(mat))
@@ -80,7 +101,11 @@ func build() -> void:
 	body.add_child(shape)
 	add_child(body)
 
-	add_child(_build_water())
+	if not frozen():
+		add_child(_build_water())
+		if meta.has("falls"):
+			add_child(Water.build(self, true))
+			add_child(Falls.build(self))
 
 
 # ------------------------------------------------------------------ sampling
@@ -137,7 +162,7 @@ func normal_at(x: float, z: float, e := 2.0) -> Vector3:
 
 
 func is_dry(x: float, z: float) -> bool:
-	return river_distance(x, z) > river_half_width() + 4.0
+	return frozen() or river_distance(x, z) > river_half_width() + 4.0
 
 
 func downriver(x: float, z: float) -> Vector3:
@@ -168,6 +193,80 @@ func toward_river(x: float, z: float) -> Vector3:
 
 
 const MAX_WALK_SLOPE_DEG := 40.0
+
+
+# ------------------------------------------------------------------ trails
+
+const TRAIL_RES := 1024
+const TRAIL_FAR := 12.0
+var _trail := PackedFloat32Array()
+
+
+func _tread() -> void:
+	## The ways a Region has worn into it ("trails": lists of x, z), kept as metres
+	## from the nearest, so the ground, the grass and the trees all agree on them.
+	var ways: Array = region.data.get("trails", []) if region != null else []
+	if ways.is_empty() or not _trail.is_empty():
+		return
+	_trail.resize(TRAIL_RES * TRAIL_RES)
+	_trail.fill(TRAIL_FAR)
+	var cell := SIZE / TRAIL_RES
+	for way: Array in ways:
+		var line := PackedVector2Array()
+		for i in way.size() - 1:
+			var p := func(k: int) -> Vector2:
+				var q: Array = way[clampi(k, 0, way.size() - 1)]
+				return Vector2(float(q[0]), float(q[1]))
+			var steps := maxi(2, int((p.call(i) as Vector2).distance_to(p.call(i + 1)) / 3.0))
+			for s in steps:
+				var at: Vector2 = (p.call(i) as Vector2).cubic_interpolate(p.call(i + 1), p.call(i - 1), p.call(i + 2), float(s) / steps)
+				# Nobody walks a ruled line.
+				line.append(at + Vector2(_tint.get_noise_2d(at.y * 3.0, 7.0), _tint.get_noise_2d(at.x * 3.0, 90.0)) * 3.0)
+		line.append(Vector2(float(way[-1][0]), float(way[-1][1])))
+		for i in line.size() - 1:
+			var a := line[i]
+			var b := line[i + 1]
+			var low := ((a.min(b) - Vector2.ONE * TRAIL_FAR) / cell).floor()
+			var high := ((a.max(b) + Vector2.ONE * TRAIL_FAR) / cell).ceil()
+			for z in range(maxi(0, int(low.y)), mini(TRAIL_RES, int(high.y))):
+				for x in range(maxi(0, int(low.x)), mini(TRAIL_RES, int(high.x))):
+					var c := Vector2((x + 0.5) * cell, (z + 0.5) * cell)
+					var k := z * TRAIL_RES + x
+					_trail[k] = minf(_trail[k], c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)))
+
+
+func trail_distance(x: float, z: float) -> float:
+	_tread()
+	if _trail.is_empty() or x < 0.0 or z < 0.0 or x >= SIZE or z >= SIZE:
+		return TRAIL_FAR
+	return _trail[int(z / SIZE * TRAIL_RES) * TRAIL_RES + int(x / SIZE * TRAIL_RES)]
+
+
+var _trail_tex: ImageTexture
+
+
+func trail_texture() -> ImageTexture:
+	_tread()
+	if _trail_tex == null:
+		if _trail.is_empty():
+			var none := Image.create(1, 1, false, Image.FORMAT_RF)
+			none.fill(Color(TRAIL_FAR, 0, 0))
+			_trail_tex = ImageTexture.create_from_image(none)
+		else:
+			_trail_tex = ImageTexture.create_from_image(Image.create_from_data(TRAIL_RES, TRAIL_RES, false, Image.FORMAT_RF, _trail.to_byte_array()))
+	return _trail_tex
+
+
+func depth_at(x: float, z: float) -> float:
+	## Metres of water standing over the ground here; nothing where it is dry or frozen.
+	if frozen():
+		return 0.0
+	var level := WATER_Y
+	if meta.has("falls") and x < float(meta["falls"]["x"]) and height_at(x, z) > 6.0:
+		if river_distance(x, z) > river_half_width():
+			return 0.0
+		level = float(meta["falls"]["drop"])
+	return maxf(0.0, level - height_at(x, z))
 
 
 func walkable(x: float, z: float) -> bool:
@@ -215,7 +314,7 @@ func afloat(from: Vector3, to_water: Vector3, inset: float, draught: float) -> V
 	## leaves a boat sitting up on a dry bar.
 	var p := from
 	for i in 400:
-		var deep := height_at(p.x, p.z) < WATER_Y - 0.35 - draught
+		var deep := frozen() or height_at(p.x, p.z) < WATER_Y - 0.35 - draught
 		if deep and river_distance(p.x, p.z) < river_half_width() - inset:
 			break
 		p += to_water
@@ -300,6 +399,46 @@ func reach(from: Vector3, radius: float) -> Dictionary:
 	return seen
 
 
+func clear_run(from: Vector3, to: Vector3) -> float:
+	## How far a man can go straight from one place towards another before a
+	## bluff face or the water stops him. If he starts on a face, he may come
+	## down off it.
+	var way := (to - from) * Vector3(1, 0, 1)
+	var far := way.length()
+	way = way.normalized()
+	var gone := 0.0
+	var on_face := not walkable(from.x, from.z)
+	var last := height_at(from.x, from.z)
+	while gone < far:
+		var next := minf(gone + 2.0, far)
+		var p := from + way * next
+		if p.x < 10.0 or p.z < 10.0 or p.x > SIZE - 10.0 or p.z > SIZE - 10.0:
+			return gone
+		if walkable(p.x, p.z):
+			on_face = false
+		elif not (on_face and is_dry(p.x, p.z) and height_at(p.x, p.z) <= last + 0.4):
+			return gone
+		last = height_at(p.x, p.z)
+		gone = next
+	return far
+
+
+func way_out(from: Vector3, away: Vector3) -> Vector3:
+	## Where a man runs to: as near straight away as gives him a clear run, and
+	## along the foot of a bluff sooner than at it.
+	var best := from
+	var best_run := 0.0
+	for turn in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0, 1.2, -1.2, 1.4, -1.4, 1.6, -1.6, 1.8, -1.8, 2.0, -2.0]:
+		var dir := away.rotated(Vector3.UP, turn)
+		var run := clear_run(from, from + dir * 120.0)
+		if run > best_run + 8.0:
+			best_run = run
+			best = from + dir * run
+		if best_run > 90.0:
+			break
+	return on_ground(best.x, best.z)
+
+
 static func reaches(reached: Dictionary, x: float, z: float) -> bool:
 	var cell := Terrain.SIZE / Terrain.RES
 	return reached.has(Vector2i(roundi(x / cell), roundi(z / cell)))
@@ -316,6 +455,7 @@ func _color_at(x: float, z: float, h: float, n: Vector3) -> Color:
 	var grass := Color(0.62, 0.58, 0.30).lerp(Color(0.42, 0.50, 0.24), t * 0.7)
 	if is_bottomland(x, z):
 		grass = grass.lerp(Color(0.34, 0.46, 0.22), 0.5)
+	grass = grass.lerp(Color(0.21, 0.28, 0.15), damp())
 	# Alpha marks prairie, which the ground shader dresses as grass.
 	var c := grass
 	if d < 0.0:
@@ -345,6 +485,9 @@ func _color_at(x: float, z: float, h: float, n: Vector3) -> Color:
 	# faces kept the grass colour with hardly a blade on them, a bald olive slab.
 	if slope > 0.17:
 		var loess := Color(0.66, 0.52, 0.34, 0.0)
+		if meta.has("falls"):
+			# Canyon walls of brown sandstone, laid down in courses.
+			loess = Color(0.50, 0.39, 0.29, 0.0).lerp(Color(0.33, 0.25, 0.20, 0.0), 0.5 + 0.5 * sin(h * 1.9 + 1.5 * t))
 		c = c.lerp(loess, clampf((slope - 0.17) / 0.13, 0.0, 1.0))
 	return c
 
@@ -414,6 +557,18 @@ func skirt_height(x: float, z: float) -> float:
 	var out := Vector2(x - cx, z - cz).length()
 	var h := height_at(cx, cz)
 	h = lerpf(h, 12.0 + _skirt_noise.get_noise_2d(x, z) * 45.0 + out * 0.012, smoothstep(0.0, 900.0, out))
+	var tall := float(region.data.get("mountains", 0.0)) if region != null else 0.0
+	if tall > 0.0:
+		# Ranges standing one behind another, ridged, with gaps between them.
+		var ridge := 1.0 - absf(_skirt_noise.get_noise_2d(x * 0.9 + 900.0, z * 0.9))
+		var spur := 1.0 - absf(_skirt_noise.get_noise_2d(x * 3.1, z * 3.1 + 300.0))
+		h += tall * (pow(ridge, 3.0) * 0.72 + pow(spur, 2.0) * 0.28) * smoothstep(250.0, 1500.0, out)
+	if region != null and region.data.has("ocean") and out > 0.0:
+		# The sea goes on being the sea.
+		var sea := smoothstep(300.0, 120.0, x)
+		h = lerpf(h, minf(h, -7.0), sea * smoothstep(0.0, 50.0, out + maxf(0.0, -x)))
+		if sea >= 1.0 and out > 60.0:
+			h = -7.0
 	if out > 0.0 and out < 1.0:
 		h -= 0.4  # meet the playable edge just below it
 	return h
@@ -427,7 +582,7 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 	_skirt_noise = noise
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var step := 64.0
+	var step := 64.0 if region == null or not region.data.has("mountains") else 32.0
 	var lo := -2048.0
 	var n := int((SIZE - 2.0 * lo) / step) + 1
 	var verts: Array[Vector3] = []
@@ -447,6 +602,15 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 			var slope := 1.0 - nor.y
 			var c := Color(0.60, 0.56, 0.32).lerp(Color(0.42, 0.48, 0.26), noise.get_noise_2d(v.x * 3.0, v.z * 3.0) * 0.5 + 0.5)
 			c = c.lerp(Color(0.62, 0.50, 0.33, 0.0), clampf(slope * 3.0, 0.0, 1.0))
+			var tall := float(region.data.get("mountains", 0.0)) if region != null else 0.0
+			if tall > 0.0:
+				var snow_from := float(look().get("snow_from", 0.66))
+				# Pines up the flanks, then rock, then last winter's snow.
+				var up := v.y / tall + noise.get_noise_2d(v.x * 6.0, v.z * 6.0) * 0.12
+				if not look().has("bald_hills"):
+					c = c.lerp(Color(0.17, 0.23, 0.17, 0.0), smoothstep(0.20, 0.38, up))
+				c = c.lerp(Color(0.43, 0.40, 0.38, 0.0), smoothstep(snow_from - 0.16, snow_from - 0.04, up))
+				c = c.lerp(Color(0.90, 0.92, 0.95, 0.0), smoothstep(snow_from, snow_from + 0.12, up))
 			st.set_color(c)
 			st.set_normal(nor)
 			st.add_vertex(v)
@@ -469,3 +633,34 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 func _build_water() -> MeshInstance3D:
 	## See water.gd: a ring grid centred on the camera, not a plane over the map.
 	return Water.build(self)
+
+
+func look() -> Dictionary:
+	## What makes this country look like itself and no other (the Region's "look").
+	return region.data.get("look", {}) if region != null else {}
+
+
+const LOOK := {"gold": [0.72, 0.62, 0.30], "green": [0.40, 0.52, 0.22], "low": [0.30, 0.46, 0.20], "species": 1.0, "cover": 1.0,
+	"soil": [0.0, 0.0, 0.0, 0.0], "leaves": [0.0, 0.0, 0.0, 0.0]}
+
+
+func wear() -> void:
+	## Dress the grass, the bare ground and the leaves as the Region's look says.
+	var l := LOOK.merged(look(), true)
+	for k in ["gold", "green", "low"]:
+		RenderingServer.global_shader_parameter_set("grass_" + k, _linear(l[k]))
+	RenderingServer.global_shader_parameter_set("grass_species", float(l["species"]))
+	RenderingServer.global_shader_parameter_set("grass_cover", float(l["cover"]))
+	for k in ["soil", "leaves"]:
+		var c := _linear(l[k])
+		RenderingServer.global_shader_parameter_set("soil" if k == "soil" else "leaf_turn", Vector4(c.x, c.y, c.z, float(l[k][3])))
+
+
+static func _linear(c: Array) -> Vector3:
+	var lin := Color(float(c[0]), float(c[1]), float(c[2])).srgb_to_linear()
+	return Vector3(lin.r, lin.g, lin.b)
+
+
+func damp() -> float:
+	## How far the Region's grass is green and wet and not cured to straw ("damp").
+	return float(region.data.get("damp", 0.0)) if region != null else 0.0

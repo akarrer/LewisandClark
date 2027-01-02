@@ -1,0 +1,210 @@
+{
+ "id": "otter_robe",
+ "title": "Blue beads, and nothing else",
+ "note": "The captains wanted a sea otter robe more than anything they saw, and the people who owned them would take nothing but blue beads. On 20 November 1805 they had got one at last, of two skins, for the belt of blue beads that Sacagawea wore. She was given a coat of blue cloth for it the next day. On 17 January a man would not part with his for less than six fathoms of them.",
+ "errand": {
+  "people": [{"outfit": "clatsop", "name": "Clatsop", "count": 2}],
+  "behind": "village",
+  "at": "village",
+  "label": "Look at the robe",
+  "offset": [
+   -20,
+   8
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1805-12-13",
+   9
+  ],
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-nov-1805/",
+  "https://lewis-clark.org/day-by-day/17-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "robe",
+ "nodes": {
+  "robe": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I never saw such fur. It is black, and you blow on it, and it's silver."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "He says, blue beads. I have said, a knife, a coat, a looking glass. He says, blue beads."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pay what he asks",
+     "cost": [
+      [
+       "blue_beads",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        5
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "flag": "has_otter_robe"
+      }
+     ],
+     "next": "paid"
+    },
+    {
+     "label": "Ask Sacagawea for her belt",
+     "note": "What they did.",
+     "effects": [
+      {
+       "flag": "has_otter_robe"
+      },
+      {
+       "flag": "took_the_belt"
+      },
+      {
+       "hearten": -4
+      }
+     ],
+     "next": "belt"
+    },
+    {
+     "label": "Ask him how they are hunted, and leave the robe on him",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        6
+       ]
+      }
+     ],
+     "next": "told"
+    }
+   ]
+  },
+  "paid": {
+   "effects": [
+    {
+     "discovery": [
+      "sea_otter",
+      "Described: the sea otter, its fur the richest and most delicate in the world."
+     ]
+    },
+    {
+     "journal": "Obtained a robe of sea otter. It is the richest fur that I ever beheld. He would take nothing but the blue beads, which they call chief beads."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Now he is the richest man here. And you have a coat."
+    }
+   ],
+   "end": true
+  },
+  "belt": {
+   "lines": [
+    {
+     "speaker": "Sacagawea",
+     "text": "My belt."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "We would give you a coat for it. Of blue cloth."
+    },
+    {
+     "speaker": "Sacagawea",
+     "text": "It is raining. All right."
+    }
+   ],
+   "choices": [
+    {
+     "label": "A coat, today, and scarlet with it",
+     "cost": [
+      [
+       "scarlet_cloth",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "coat"
+    },
+    {
+     "label": "A coat, when there is one",
+     "effects": [
+      {
+       "hearten": -3
+      }
+     ],
+     "next": "coat"
+    }
+   ]
+  },
+  "coat": {
+   "effects": [
+    {
+     "discovery": [
+      "sea_otter",
+      "Described: the sea otter, its fur the richest and most delicate in the world."
+     ]
+    },
+    {
+     "journal": "Procured a robe of two sea otter skins for a belt of blue beads which the squaw wore round her waist. In return, she has a coat of blue cloth."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's the prettiest thing she had."
+    },
+    {
+     "speaker": "York",
+     "text": "It's a good coat, though."
+    }
+   ],
+   "end": true
+  },
+  "told": {
+   "effects": [
+    {
+     "discovery": [
+      "sea_otter",
+      "Described: the sea otter, and how it is hunted from a canoe beyond the breakers."
+     ]
+    },
+    {
+     "journal": "Learned how the sea otter is taken. I do not think that any of us could do it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "From a canoe, out there, in that. Two men. You have to be very quiet, he says. In that!"
+    }
+   ],
+   "end": true
+  }
+ }
+}

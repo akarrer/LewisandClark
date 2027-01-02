@@ -4,4 +4,4 @@ York was enslaved by Clark, and Clark refused him his freedom for years after th
 
 ## Consequences
 
-The paid cultural and sensitivity review that ADR-0004 makes a release requirement is extended to cover York's and Sacagawea's portrayal, with Shoshone and Hidatsa sources included alongside the journals.
+York's and Sacagawea's portrayal draws on Shoshone and Hidatsa sources alongside the journals. The paid review once required here is dropped (ADR-0018).

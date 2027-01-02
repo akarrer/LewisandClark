@@ -1,0 +1,156 @@
+{
+ "id": "wheels_from_a_tree",
+ "title": "One tree",
+ "note": "17 June 1805. There was one cottonwood near the lower camp thick enough to cut wheels from, about twenty-two inches through, and Lewis doubted there was another within twenty miles. The mast of the white pirogue made the axles, and broke.",
+ "errand": {
+  "at": "wheel_tree",
+  "label": "Look at the tree with Gass",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-06-16",
+   10
+  ],
+  "requires": {
+   "not_flag": "stakes_out"
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/16-jun-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "tree",
+ "nodes": {
+  "tree": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "That's the only stick in this country would make a wheel, Captain. I've walked the length of it twice. If I spoil it there's no other."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Saw it into rounds, and pin them",
+     "note": "Quick, and the grain will split.",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.55,
+      "mods": [
+       {
+        "when": {
+         "present": "shields"
+        },
+        "add": 0.15,
+        "why": "Shields has made wheels"
+       }
+      ]
+     },
+     "pass": "sound",
+     "fail": "split"
+    },
+    {
+     "label": "Take two days, and band them with hide",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        14
+       ]
+      },
+      {
+       "fatigue": [
+        "shields",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.8,
+      "mods": [
+       {
+        "when": {
+         "present": "shields"
+        },
+        "add": 0.1,
+        "why": "Shields has made wheels"
+       }
+      ]
+     },
+     "pass": "sound",
+     "fail": "split"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "later"
+    }
+   ]
+  },
+  "sound": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "good_wheels"
+    },
+    {
+     "journal": "Had wheels cut from a cottonwood twenty-two inches through. I do not believe there is another of the same size within twenty miles."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Eight wheels. Not one of them round, but they all know which way to go."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "And the mast will do for the axles, sir. She'll not want it up there."
+    }
+   ],
+   "end": true
+  },
+  "split": {
+   "effects": [
+    {
+     "hearten": -3
+    },
+    {
+     "journal": "The wheels split as they dried. They must serve."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Split. Three of the eight. I can peg them, but I'd not stand under one."
+    }
+   ],
+   "end": true
+  },
+  "later": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "It'll keep, sir. It's down now, and going nowhere."
+    }
+   ],
+   "end": true
+  }
+ }
+}

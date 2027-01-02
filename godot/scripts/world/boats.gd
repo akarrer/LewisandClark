@@ -10,17 +10,26 @@ const TAR := Color(0.13, 0.11, 0.09)
 const CANVAS := Color(0.82, 0.78, 0.68)
 
 var _hulls: Array[Node3D] = []
+## Locked in the ice, where nothing rocks.
+var _fast := false
 
 
-static func fleet(terrain: Terrain) -> Boats:
+static func fleet(terrain: Terrain, canoes := false) -> Boats:
 	var b := Boats.new()
 	b.name = "Fleet"
+	b._fast = terrain.frozen()
 	var start: Vector3 = terrain.points["start"]
 	var to_water := terrain.toward_river(start.x, start.z)
 	var along := Vector3(-to_water.z, 0.0, to_water.x)
 	# Where each one lies is a named place in the Region file, so the scatters
 	# can be told to leave that water clear (see region.gd).
-	var hulls := [keelboat(), pirogue(Color(0.58, 0.16, 0.11)), pirogue(Color(0.86, 0.83, 0.75))]
+	# Build only the ones wanted: a hull made and not put in the scene outlives
+	# the renderer, and the shipped game crashed on the way out.
+	var hulls: Array[Node3D] = []
+	if canoes:   # past Fort Mandan: the white pirogue, and dugouts
+		hulls.assign([pirogue(Color(0.86, 0.83, 0.75)), dugout(), dugout()])
+	else:
+		hulls.assign([keelboat(), pirogue(Color(0.58, 0.16, 0.11)), pirogue(Color(0.86, 0.83, 0.75))])
 	for i in hulls.size():
 		var p: Vector3 = terrain.points["mooring_%d" % i]
 		var hull: Node3D = hulls[i]
@@ -45,6 +54,8 @@ var _clock := 0.0
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _fast:
+		return
 	var t := _clock
 	for i in _hulls.size():
 		var h := _hulls[i]
@@ -110,6 +121,20 @@ static func pirogue(paint: Color) -> Node3D:
 		oar.rotation_degrees.y = side * 62.0
 		oar.rotation_degrees.z = -6.0
 		boat.add_child(oar)
+	return boat
+
+
+static func dugout() -> Node3D:
+	## A canoe burned and cut out of one cottonwood.
+	var boat := Node3D.new()
+	boat.name = "Canoe"
+	boat.add_child(hull_mesh(8.8, 1.05, 0.55, WOOD.darkened(0.25), WOOD.darkened(0.45), WOOD))
+	for i in 3:
+		boat.add_child(Props.box(Vector3(0.9, 0.34, 0.66), CANVAS.darkened(0.15 + 0.1 * i), Vector3(-2.2 + i * 1.7, 0.36, 0)))
+	for side in [-1.0, 1.0]:
+		var paddle := Props.box(Vector3(1.7, 0.04, 0.05), WOOD.lightened(0.15), Vector3(1.9 * side, 0.5, 0.2 * side))
+		paddle.rotation_degrees.y = 9.0 * side
+		boat.add_child(paddle)
 	return boat
 
 

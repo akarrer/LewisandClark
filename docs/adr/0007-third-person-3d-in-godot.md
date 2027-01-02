@@ -15,4 +15,4 @@ The move starts with a 1–2 week spike in `godot/` on `feat/godot-spike`: Lewis
 - The Pygame build is frozen as a playable reference; the Python rules (`state`, `corps`, `legs`, `region`, `input`) and their tests are the specification for the GDScript port, then retire. JSON content carries over unchanged.
 - Target hardware is mid-range PCs: 1080p/60 on a GTX 1660 Super / RTX 2060 class (held to ~3× headroom on the dev machine as a proxy). Steam Deck is a stretch goal for Early Access.
 - Region terrain comes from USGS elevation data, compressed to walkable scale and hand-touched at Landmarks.
-- World art comes from CC0/paid asset packs customized for one look; the Companions and historical Native figures are commissioned later and go through the cultural review (ADR-0004).
+- World art comes from CC0/paid asset packs customized for one look; the Companions and historical Native figures are commissioned later.

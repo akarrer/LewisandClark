@@ -1,0 +1,230 @@
+{
+ "id": "set_out_weippe",
+ "title": "Down",
+ "note": "7 October 1805. Five canoes, a current going the right way for the first time since St. Louis, and Twisted Hair to follow after. On the 8th the canoe that Gass steered split on a rock and sank in water to the waist. The way out of this Region.",
+ "errand": {
+  "at": "river_edge",
+  "label": "Give the word to start down the river",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-27",
+   10
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/7-oct-1805/",
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1805-10-08",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They float. I'd like that written down."
+    },
+    {
+     "speaker": "Clark",
+     "text": "It's going the right way, York. Look at it. It's going our way."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "There's men who still can't look at a root, sir. It'd have been all of them, but for the one cup.",
+     "when": {
+      "flag": "rationed_the_roots"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I've still got Captain Clark's pills. Nobody's asked. I'd like it if nobody asked.",
+     "when": {
+      "flag": "hid_the_pills"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "Nobody has come down to see us off. I wouldn't have.",
+     "when": {
+      "flag": "fought_the_nez_perce"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "We've eaten the horses, one way and another. So I hope that the river goes all the way.",
+     "when": {
+      "flag": "sold_the_horses"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "We've no horses now. So I hope that the river goes all the way.",
+     "when": {
+      "flag": "horses_loose"
+     }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "We burned them out, the way he showed us. I never did so little with an axe, and had so much boat.",
+     "when": {
+      "flag": "asked_for_trees"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That woman let me have a bag of the roots. She went through it first, and took one out, and looked at me.",
+     "when": {
+      "flag": "learned_camas"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Put them in, and go",
+     "note": "Anything left undone here stays undone.",
+     "when": {
+      "flag": "canoes_ready",
+      "not_flag": "a_leaky_canoe"
+     },
+     "effects": [
+      {
+       "hearten": 8
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Put them in, and keep the leaky one near the bank",
+     "note": "Anything left undone here stays undone.",
+     "when": {
+      "all_flags": [
+       "canoes_ready",
+       "a_leaky_canoe"
+      ]
+     },
+     "effects": [
+      {
+       "hearten": 4
+      },
+      {
+       "take": [
+        "powder",
+        4
+       ]
+      },
+      {
+       "take": [
+        "tobacco",
+        5
+       ]
+      }
+     ],
+     "next": "rock"
+    },
+    {
+     "label": "Go without canoes of our own, and buy what floats",
+     "note": "It will cost nearly everything. Anything left undone here stays undone.",
+     "when": {
+      "not_flag": "canoes_ready"
+     },
+     "effects": [
+      {
+       "take": [
+        "blue_beads",
+        12
+       ]
+      },
+      {
+       "take": [
+        "knives",
+        40
+       ]
+      },
+      {
+       "take": [
+        "gift_kettles",
+        4
+       ]
+      },
+      {
+       "hearten": -6
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "journal": "All the canoes in the water, we loaded and set out. For the first time in seventeen months the river is taking us where we wish to go."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Nobody's rowing. Captain, nobody's rowing!"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Twisted Hair has brought his fish spear. He says that he can do both.",
+     "when": {
+      "flag": "twisted_hair_comes"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "Pryor is still looking at the place where he put those saddles. Don't look back at it, Sergeant. Somebody will see you.",
+     "when": {
+      "flag": "saddles_wet"
+     }
+    }
+   ],
+   "end": true
+  },
+  "rock": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "journal": "Set out. One canoe struck a rock and sprung a hole in her side, and filled. The men who could not swim hung on to her. The water was waist deep."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Rock! There's a rock! There's another one!"
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Then I'll put another coat of pitch on, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

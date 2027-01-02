@@ -1,0 +1,418 @@
+{
+  "id": "bad_river",
+  "name": "Bad River",
+  "note": "24 to 28 September 1804, at the mouth of the Bad, which the Corps called the Teton. The council ground is a bar at its mouth, the camp is just above it, and Black Buffalo's lodges, some miles further up in history, are within a walk. His bank is the south-west one, so the river is to the east of him here.",
+  "look": {
+    "stone": [1.15, 1.05, 0.95],
+    "note": "Late September on the shale: short curly grass, grey gumbo banks, sage, and the cottonwoods gone yellow.",
+    "gold": [0.7, 0.64, 0.46],
+    "green": [0.57, 0.56, 0.4],
+    "low": [0.55, 0.54, 0.34],
+    "species": 0.15,
+    "grass": 0.5,
+    "cover": 0.72,
+    "soil": [0.42, 0.405, 0.4, 0.9],
+    "leaves": [0.84, 0.74, 0.14, 0.9],
+    "air": {"zenith": [0.16, 0.36, 0.72], "horizon": [0.74, 0.8, 0.86], "sun": [1.0, 0.93, 0.8], "haze": 0.7}
+  },
+  "terrain": "res://data/terrain/bad_river",
+  "facing": 70,
+  "arrive": "1804-09-24",
+  "arrival": "Came to above the mouth of a river about seventy yards wide, which we called Teton, for the people whose lodges stand two miles above it. Five of them have been walking level with the boats.",
+  "leg": { "country": ["teton", "mandan_hidatsa"],
+    "to": "fort_mandan",
+    "arrive": "1804-12-07",
+    "days": 62,
+    "quarters": 36,
+    "note": "Five weeks on the river to the Mandan towns, and then the fort was to build.",
+    "says": "Up the Missouri, October 1804, to the Mandan towns; and a fort to build before the river closes."
+  },
+  "points": [
+    {
+      "name": "start",
+      "note": "The landing.",
+      "rule": "bank_stand",
+      "rect": [
+        455,
+        425,
+        50,
+        45
+      ],
+      "from_water": 75.0
+    },
+    {
+      "name": "camp",
+      "note": "Back from the landing.",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": -6.0,
+      "along_bank": -10.0
+    },
+    {
+      "name": "landing_edge",
+      "rule": "offset_from",
+      "of": "start",
+      "toward_water": 5.0
+    },
+    {
+      "name": "council_ground",
+      "note": "By the mouth of the Bad, where the sail was stretched and the flag put up.",
+      "rule": "bank_stand",
+      "rect": [
+        535,
+        505,
+        40,
+        35
+      ],
+      "from_water": 78.0
+    },
+    {
+      "name": "teton_approach",
+      "note": "Down off the prairie, past the camp.",
+      "rule": "bank_stand",
+      "rect": [
+        444,
+        462,
+        24,
+        20
+      ],
+      "from_water": 125.0
+    },
+    {
+      "name": "teton_village",
+      "note": "Black Buffalo's lodges, in a ring open to the east.",
+      "rule": "bank_stand",
+      "rect": [
+        270,
+        70,
+        90,
+        100
+      ],
+      "from_water": 185.0
+    },
+    {
+      "name": "village_edge",
+      "note": "Where a visitor is met.",
+      "rule": "offset_from",
+      "of": "teton_village",
+      "toward_water": 0.0,
+      "along_bank": 52.0
+    },
+    {
+      "name": "prairie_dog_town",
+      "note": "Short grass, and a hole every few steps.",
+      "rule": "flat_upland",
+      "rect": [
+        310,
+        230,
+        80,
+        70
+      ],
+      "above_flood": 4.0
+    },
+    {
+      "name": "goat_ground",
+      "note": "Open prairie, with nothing to hide behind.",
+      "rule": "flat_upland",
+      "rect": [
+        120,
+        440,
+        110,
+        90
+      ],
+      "above_flood": 4.0
+    },
+    {
+      "name": "clay_hill",
+      "note": "The tallest of the broken hills. From here he can see the lodges, the boats and both rivers.",
+      "rule": "highest",
+      "rect": [
+        320,
+        470,
+        110,
+        90
+      ]
+    },
+    {
+      "name": "creek_bend",
+      "note": "On the Bad, out of sight of the camp.",
+      "rule": "bank_stand",
+      "rect": [
+        420,
+        545,
+        50,
+        40
+      ],
+      "from_water": 68.0
+    },
+    {
+      "name": "mooring_0",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 0.0,
+      "clearance": 7.0,
+      "draught": 0.95
+    },
+    {
+      "name": "mooring_1",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 26.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    },
+    {
+      "name": "mooring_2",
+      "rule": "afloat",
+      "of": "start",
+      "along_bank": 42.0,
+      "clearance": 4.5,
+      "draught": 0.6
+    }
+  ],
+  "trails": [[[477, 441], [500, 470], [520, 505], [535, 533]], [[535, 533], [444, 478], [400, 420], [360, 350], [315, 280], [286, 219], [270, 170]]],
+  "features": {
+    "landmark": {
+      "at": "clay_hill",
+      "name": "The clay hills",
+      "staff": false,
+      "note": "No flag: this is the Teton's country, and they have said so.",
+      "journal": "From the hills behind the camp the two rivers lie like a fork. I counted the lodges above us and made it near a hundred."
+    },
+    "council": {
+      "at": "council_ground",
+      "nation": "teton",
+      "scenario": "teton_council"
+    },
+    "lodges": {
+      "at": "teton_village",
+      "count": 26,
+      "radius": 46.0,
+      "note": "About a hundred in the journals. These are those nearest the council lodge."
+    },
+    "prairie_dog_town": {
+      "at": "prairie_dog_town"
+    },
+    "fleet": true,
+    "camp": true
+  },
+  "wildlife": {
+    "note": "Late September on the Big Bend and above: buffalo in great herds, pronghorn (Clark's goat, the first shot on 14 September), deer and elk, and brant going over.",
+    "seed": 1804,
+    "herds": [
+      {
+        "kind": "bison",
+        "groups": 5,
+        "size": [
+          6,
+          12
+        ]
+      },
+      {
+        "kind": "elk",
+        "groups": 1,
+        "size": [
+          4,
+          6
+        ]
+      },
+      {
+        "kind": "deer",
+        "groups": 2,
+        "size": [
+          2,
+          3
+        ]
+      },
+      {
+        "kind": "pronghorn",
+        "groups": 5,
+        "size": [
+          4,
+          8
+        ]
+      }
+    ],
+    "flocks": {
+      "count": 7
+    },
+    "waders": {
+      "count": 4
+    },
+    "swallows": {
+      "at": "creek_bend",
+      "count": 4
+    },
+    "soarers": {
+      "over": "clay_hill",
+      "vultures": 1,
+      "hawks": 3
+    },
+    "river": {
+      "fish_rise_every": 2.2,
+      "drift_logs": 5
+    }
+  },
+  "foliage": {
+    "note": "Short-grass country with cottonwoods only along the water, and plum thickets. Drawn from the Spirit Mound stands, thinner again and without the oaks.",
+    "seed": 1804,
+    "stands": {
+      "scrub": {"tries": 2600, "note": "Sage on the shale.", "variants": ["proc_sage_0", "proc_sage_1", "proc_sage_2"]},
+      "cottonwoods": {
+        "furthest": 130.0,
+        "canopy": 3000,
+        "tries": 1100,
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "beneath": [
+          "proc_dogwood_0",
+          "proc_dogwood_1",
+          "proc_dogwood_2",
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "plant_1",
+          "proc_sapling_0",
+          "proc_sapling_1"
+        ]
+      },
+      "groves": {
+        "tries": 45,
+        "note": "Green ash and box elder in the draws.",
+        "variants": [
+          "twisted_tree_1",
+          "twisted_tree_2",
+          "twisted_tree_3",
+          "twisted_tree_4",
+          "twisted_tree_5"
+        ],
+        "young": [
+          "tree_3",
+          "tree_4",
+          "tree_5"
+        ],
+        "young_share": 0.3,
+        "snags": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ],
+        "snag_share": 0.08
+      },
+      "driftwood": {
+        "tries": 3000,
+        "variants": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "sandbar": {
+        "thickets": 9000,
+        "margin": 26000,
+        "tufts": [
+          "grass_wispy_1",
+          "grass_wispy_2",
+          "tall_grass_1"
+        ],
+        "stones": [
+          "pebble_round_1",
+          "pebble_round_2",
+          "pebble_round_3",
+          "pebble_round_4",
+          "rock_path_round_small_1",
+          "rock_path_round_small_2"
+        ]
+      },
+      "far_country": {
+        "tries": 70000
+      },
+      "beaver_sign": {
+        "tries": 1500,
+        "felled": [
+          "dead_tree_3",
+          "dead_tree_4"
+        ]
+      },
+      "understory": {
+        "tries": 18000
+      },
+      "bushes": {
+        "tries": 420,
+        "variants": [
+          "proc_buckbrush_0",
+          "proc_buckbrush_1",
+          "proc_buckbrush_2",
+          "proc_dogwood_0"
+        ]
+      },
+      "rocks": {
+        "tries": 420,
+        "note": "Broken clay and shale hills.",
+        "variants": [
+          "rock_medium_1",
+          "rock_medium_2",
+          "rock_medium_3"
+        ]
+      },
+      "grass_clumps": {
+        "tries": 30000,
+        "variants": [
+          "tall_grass_1",
+          "grass_wispy_1",
+          "grass_wispy_2"
+        ]
+      },
+      "flowers": {
+        "tries": 1400,
+        "variants": [
+          "flower_group_1",
+          "flower_single_1",
+          "clover_1"
+        ]
+      }
+    },
+    "wildflowers_note": "Late September: the last sunflowers in the bottom and goldenrod in the draws.",
+    "wildflowers": [
+      {
+        "kind": "sunflower",
+        "variants": [
+          "flower_petal_3"
+        ],
+        "seed": 311,
+        "freq": 0.03333333333333333,
+        "threshold": 0.32,
+        "tries": 8666,
+        "smin": 0.45,
+        "smax": 0.8,
+        "stretch": [
+          1.0,
+          1.45,
+          1.0
+        ],
+        "low": true
+      },
+      {
+        "kind": "goldenrod",
+        "variants": [
+          "plant_1",
+          "plant_2"
+        ],
+        "seed": 733,
+        "freq": 0.029411764705882353,
+        "threshold": 0.34,
+        "tries": 6666,
+        "smin": 0.35,
+        "smax": 0.7,
+        "stretch": [
+          0.85,
+          1.7,
+          0.85
+        ],
+        "low": false
+      }
+    ]
+  }
+}

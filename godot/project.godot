@@ -15,11 +15,15 @@ GameInput="*res://scripts/input_setup.gd"
 
 [display]
 
-window/size/viewport_width=1920
-window/size/viewport_height=1080
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1920
+window/size/window_height_override=1080
 window/size/mode=0
 window/size/resizable=true
 window/vsync/vsync_mode=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 
@@ -39,6 +43,34 @@ environment/defaults/default_clear_color=Color(0.55, 0.68, 0.82, 1)
 
 [shader_globals]
 
+grass_gold={
+"type": "vec3",
+"value": Vector3(0.485, 0.349, 0.071)
+}
+grass_green={
+"type": "vec3",
+"value": Vector3(0.133, 0.237, 0.036)
+}
+grass_low={
+"type": "vec3",
+"value": Vector3(0.071, 0.181, 0.029)
+}
+grass_species={
+"type": "float",
+"value": 1.0
+}
+grass_cover={
+"type": "float",
+"value": 1.0
+}
+soil={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+leaf_turn={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 sky_horizon={
 "type": "color",
 "value": Color(0.68, 0.79, 0.9, 1)
@@ -62,6 +94,10 @@ sun_dir={
 wind_strength={
 "type": "float",
 "value": 1.0
+}
+snow={
+"type": "float",
+"value": 0.0
 }
 wetness={
 "type": "float",

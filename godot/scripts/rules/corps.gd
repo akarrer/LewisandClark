@@ -254,6 +254,9 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 	##   travel  true on a Leg day (the Corps works the boats upriver)
 	##   storm   0..1, how much rain fell on the stores
 	##   hot_f   the day's high, Fahrenheit
+	##   by_land true when a Leg day is marched and the boats are left behind
+	##   spirits what their own conduct does to the men's hearts (Reputation.spirits)
+	##   kept_in true where it is not safe to send a hunter out
 	## Returns the lines for the Journal.
 	var lines: Array[String] = []
 	yesterday = {"kills": {"deer": 0, "elk": 0}, "snag": "", "died": [], "fell_sick": [], "wet_new": {}, "spoiled": {}}
@@ -262,9 +265,11 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 	var work := {}
 	for m in present():
 		work[m["id"]] = duty_of(m, travel)
+		if work[m["id"]] == "hunt" and bool(ctx.get("kept_in", false)):
+			work[m["id"]] = "rest"   # nobody goes out of sight of the boats
 
 	_hunt(work, stores)
-	_boats(work, travel, lines)
+	_boats(work, travel and not bool(ctx.get("by_land", false)), lines)
 	_weather_the_stores(work, float(ctx.get("storm", 0.0)), stores, lines)
 
 	# The day's ration and the gill. Fresh meat keeps a day, two at the most.
@@ -282,7 +287,7 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 		_live_the_day(m, str(work[m["id"]]), hot, short, lines)
 	_history(str(ctx.get("ended", "")), lines)
 	for m in present():
-		_morale(m, str(work.get(m["id"], "rest")), short, gill, fiddle)
+		_morale(m, str(work.get(m["id"], "rest")), short, gill, fiddle, float(ctx.get("spirits", 0.0)))
 	for m in men:
 		if m["status"] == "away" and str(m.get("due", "")) == str(ctx.get("ended", "")):
 			m["overdue"] = true
@@ -308,14 +313,16 @@ func _hunt(work: Dictionary, stores: Stores) -> void:
 
 
 func _boats(work: Dictionary, travel: bool, lines: Array[String]) -> void:
-	if travel:
+	if travel and not boats.is_empty():
 		for b in boats:
 			boats[b] = maxf(0.0, float(boats[b]) - float(rules["hull_wear_per_day"]))
 		if rng.randf() < float(rules["snag_chance"]):
 			var dmg: Array = rules["snag_damage"]
-			boats["keelboat"] = maxf(0.0, float(boats["keelboat"]) - rng.randf_range(float(dmg[0]), float(dmg[1])))
-			yesterday["snag"] = "keelboat"
-			lines.append("The boat ran on a snag and was near turning over; she is making water.")
+			var struck := "keelboat" if boats.has("keelboat") else str(boats.keys()[0])
+			boats[struck] = maxf(0.0, float(boats[struck]) - rng.randf_range(float(dmg[0]), float(dmg[1])))
+			yesterday["snag"] = struck
+			lines.append("One of the canoes struck a snag and filled. They got her ashore." if struck == "canoes"
+					else "The boat ran on a snag and was near turning over; she is making water.")
 	var mend := 0.0
 	for m in present():
 		if work[m["id"]] == "repair":
@@ -365,7 +372,7 @@ func _weather_the_stores(work: Dictionary, storm: float, stores: Stores, lines: 
 		if float(wet[id]) < 0.01:
 			wet.erase(id)
 	if not yesterday["wet_new"].is_empty() and storm >= float(rules["wet_journal_storm"]):
-		lines.append("Rain got into the stores in the pirogues.")
+		lines.append("Rain got into the stores in the %s." % ("pirogues" if boats.keys().any(func(b): return str(b).ends_with("pirogue")) else "canoes"))
 
 
 func _live_the_day(m: Dictionary, duty: String, hot: bool, short: bool, lines: Array[String]) -> void:
@@ -454,6 +461,14 @@ func _pick_sickness(hot: bool, ashore: bool) -> String:
 	return ""
 
 
+func killed(m: Dictionary) -> void:
+	## Shot dead, in a Skirmish.
+	if not yesterday.has("died"):
+		yesterday["died"] = []
+	var unsaid: Array[String] = []
+	_dies(m, unsaid, "")
+
+
 func _dies(m: Dictionary, lines: Array[String], journal: String) -> void:
 	if m["status"] == "dead":
 		return
@@ -472,6 +487,9 @@ func _history(date: String, lines: Array[String]) -> void:
 	for h in history:
 		if str(h["date"]) != date:
 			continue
+		if h.has("goes_home"):
+			_part(h, lines)
+			continue
 		var m := man(str(h["man"]))
 		if m.is_empty() or m["status"] == "dead":
 			continue
@@ -483,8 +501,25 @@ func _history(date: String, lines: Array[String]) -> void:
 			_dies(m, lines, str(h.get("journal", "")))
 
 
-func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool) -> void:
-	var target := float(rules["morale_base"])
+func _part(h: Dictionary, lines: Array[String]) -> void:
+	## The boat that goes home, and who goes in it (7 April 1805); and the boats
+	## left hidden, or built, after that.
+	for id in h["goes_home"]:
+		var m := man(str(id))
+		if not m.is_empty() and m["status"] != "dead":
+			m["status"] = "home"
+	for id in h.get("joins", {}):
+		man(str(id))["mess"] = str(h["joins"][id])
+	for b in h.get("boats", []):
+		boats.erase(str(b))
+	for b in h.get("builds", []):
+		boats[str(b)] = 100.0
+	if str(h.get("journal", "")) != "":
+		lines.append(str(h["journal"]))
+
+
+func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool, spirits: float) -> void:
+	var target := float(rules["morale_base"]) + spirits
 	if not gill:
 		target += float(rules["morale_no_gill"])
 	if short:
@@ -534,6 +569,8 @@ func morning_report(stores: Stores) -> Dictionary:
 		for m in mess_men(ids):
 			if m["status"] == "present":
 				count += 1
+		if count == 0:
+			continue   # gone home
 		if lines.is_empty():
 			lines.append("All fit for duty.")
 		else:
@@ -556,9 +593,9 @@ func morning_report(stores: Stores) -> Dictionary:
 			s.append("Some of the %s is spoiled." % str(stores.find(id).get("name", id)).to_lower())
 	for b in boats:
 		if float(boats[b]) < float(rules["leak_below_hull"]):
-			s.append("The %s is making water." % str(b).replace("_", " ").replace("keelboat", "boat"))
+			s.append(("The %s are making water." if b == "canoes" else "The %s is making water.") % str(b).replace("_", " ").replace("keelboat", "boat"))
 		elif float(boats[b]) < 80.0:
-			s.append("The %s wants caulking." % str(b).replace("_", " ").replace("keelboat", "boat"))
+			s.append(("The %s want mending." if b == "canoes" else "The %s wants caulking.") % str(b).replace("_", " ").replace("keelboat", "boat"))
 	s.append("%d hides in hand for moccasins." % int(hides))
 	out["stores"] = s
 	return out
@@ -605,11 +642,11 @@ func save_state() -> Dictionary:
 	for m in men:
 		roll[m["id"]] = {"status": m["status"], "health": m["health"], "fatigue": m["fatigue"], "footwear": m["footwear"],
 				"clothes": m["clothes"], "morale": m["morale"], "conditions": m["conditions"].duplicate(true),
-				"overdue": m.get("overdue", false)}
+				"overdue": m.get("overdue", false), "mess": m["mess"]}
 	var leaders := {}
 	for ms in messes:
 		leaders[ms["id"]] = ms["leader"]
-	return {"men": roll, "leaders": leaders, "boats": boats.duplicate(), "hides": hides, "wet": wet.duplicate(),
+	return {"men": roll, "leaders": leaders, "boats": boats.duplicate(), "hides": hides, "horses": horses, "wet": wet.duplicate(),
 			"duties": duties.duplicate(), "low_morale_days": low_morale_days, "rng": rng.state}
 
 
@@ -623,6 +660,7 @@ func load_state(saved: Dictionary) -> void:
 		ms["leader"] = saved.get("leaders", {}).get(ms["id"], ms["leader"])
 	boats = saved.get("boats", boats)
 	hides = float(saved.get("hides", hides))
+	horses = int(saved.get("horses", horses))
 	wet = saved.get("wet", {})
 	duties = saved.get("duties", duties)
 	low_morale_days = int(saved.get("low_morale_days", 0))

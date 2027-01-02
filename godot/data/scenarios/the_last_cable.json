@@ -1,0 +1,426 @@
+{
+ "id": "the_last_cable",
+ "title": "A carrot of tobacco",
+ "note": "28 September 1804. As the keelboat made ready, several of the Partisan's men sat down on her cable and asked for tobacco and a flag. Clark threw a carrot of tobacco on the bank and took up the swivel's port fire, and told the chief to show that he was one. Lewis threw more to the men who held it, and Black Buffalo jerked the cable from them and gave it up.",
+ "when": {
+  "region": "bad_river",
+  "day": 5,
+  "after_hour": 9.5,
+  "requires": {
+   "standing_at_least": [
+    "teton",
+    -39
+   ],
+   "no_flags": [
+    "teton_fought"
+   ]
+  }
+ },
+ "nation": "teton",
+ "cast": [
+  {
+   "id": "teton",
+   "name": "Teton",
+   "outfit": "teton",
+   "hat": false,
+   "count": 13
+  }
+ ],
+ "stage": {
+  "from": "teton_approach",
+  "to": "council_ground",
+  "radius": 14.0,
+  "prompt": "Go down to the boats"
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-09-28",
+  "https://lewis-clark.org/day-by-day/28-sep-1804/",
+  "https://lewis-clark.org/?p=3912"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Oars out and the sail half up, Captain. They've sat down on the cable."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "And it's the only one we have to tie up with, now the anchor's gone.",
+     "when": {
+      "flag": "anchor_lost"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go down to them",
+     "next": "held"
+    },
+    {
+     "label": "Have the port fire lit first",
+     "effects": [
+      {
+       "flag": "port_fire"
+      }
+     ],
+     "next": "held"
+    }
+   ]
+  },
+  "held": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "It is as the Omaha women told me, Captain. This is where they stop us.",
+     "when": {
+      "flag": "warned_by_omaha"
+     }
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "They want tobacco. The second chief wants a flag. Black Buffalo says it is a small thing, and then the men will let it go."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "We have given them tobacco."
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "They say you paid for a cable before. They say it is what you do.",
+     "when": {
+      "flag": "paid_for_cable"
+     }
+    },
+    {
+     "speaker": "Cruzatte",
+     "text": "Black Buffalo says: you told him that the river is open. He says yes. It is open to people who stop and talk.",
+     "when": {
+      "flag": "river_open"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Throw them a carrot of tobacco",
+     "note": "What ended it, in the end.",
+     "cost": [
+      [
+       "tobacco",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        4
+       ]
+      },
+      {
+       "flag": "toll_paid"
+      }
+     ],
+     "next": "loosed"
+    },
+    {
+     "label": "Tell Black Buffalo to show that he is a chief",
+     "note": "Clark said it, and then threw the tobacco.",
+     "check": {
+      "base": 0.5,
+      "mods": [
+       {
+        "when": {
+         "flag": "chief_aboard"
+        },
+        "add": 0.1,
+        "why": "he has slept aboard"
+       },
+       {
+        "when": {
+         "flag": "teton_came_to_help"
+        },
+        "add": 0.15,
+        "why": "they came down in the night to help"
+       },
+       {
+        "when": {
+         "flag": "promised_teton_trade"
+        },
+        "add": 0.1,
+        "why": "you will speak for their trade"
+       },
+       {
+        "when": {
+         "flag": "dorion_kept"
+        },
+        "add": 0.2,
+        "why": "Dorion speaks their tongue"
+       },
+       {
+        "when": {
+         "flag": "dorion_left"
+        },
+        "add": -0.1,
+        "why": "nobody here speaks it well"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.3,
+        "why": "they have heard that the Corps has killed"
+       },
+       {
+        "when": {
+         "deed": "threat"
+        },
+        "add": -0.1,
+        "why": "they have heard the Corps levels its guns"
+       },
+       {
+        "when": {
+         "flag": "yankton_hostages"
+        },
+        "add": -0.15,
+        "why": "they know whose sons are aboard"
+       }
+      ]
+     },
+     "pass": "loosed",
+     "fail": "bows"
+    },
+    {
+     "label": "Give the second chief his flag, and both of them tobacco",
+     "cost": [
+      [
+       "flags",
+       1
+      ],
+      [
+       "tobacco",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "teton"
+       ]
+      },
+      {
+       "flag": "toll_paid"
+      }
+     ],
+     "next": "loosed"
+    },
+    {
+     "label": "Hold the port fire over the swivel, and count",
+     "note": "They can count too.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "teton"
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.45,
+      "mods": [
+       {
+        "when": {
+         "flag": "port_fire"
+        },
+        "add": 0.15,
+        "why": "it is already lit"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.2,
+        "why": "they believe you would"
+       },
+       {
+        "when": {
+         "flag": "warned_by_omaha"
+        },
+        "add": 0.1,
+        "why": "you were warned, and the swivel is loaded"
+       }
+      ]
+     },
+     "pass": "loosed",
+     "fail": "bows"
+    }
+   ]
+  },
+  "bows": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They've strung their bows."
+    },
+    {
+     "speaker": "York",
+     "text": "It's tobacco, Captain. It's only tobacco."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Throw the tobacco",
+     "cost": [
+      [
+       "tobacco",
+       4
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "toll_paid"
+      }
+     ],
+     "next": "loosed"
+    },
+    {
+     "label": "Cut the cable",
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        -6
+       ]
+      },
+      {
+       "flag": "cable_cut"
+      }
+     ],
+     "next": "loosed_cut"
+    },
+    {
+     "label": "Give the order to fire",
+     "note": "Over a carrot of tobacco.",
+     "effects": [
+      {
+       "flag": "fired_first"
+      },
+      {
+       "hearten": -8
+      }
+     ],
+     "next": "fight"
+    }
+   ]
+  },
+  "loosed": {
+   "effects": [
+    {
+     "flag": "passed_the_teton"
+    },
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "The chief took the cable from his men and gave it to the bowsman. We set out under a breeze from the south-east."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cruzatte",
+     "text": "He has pulled it out of their hands himself. Go, Captain. Go now, he says."
+    }
+   ],
+   "end": true
+  },
+  "loosed_cut": {
+   "effects": [
+    {
+     "flag": "passed_the_teton"
+    },
+    {
+     "journal": "Cut the cable and set out."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "That's two cables and an anchor. Stones and string, from here."
+    }
+   ],
+   "end": true
+  },
+  "fight": {
+   "wait": "skirmish:teton_cable",
+   "hint": "Shots! Take cover, or call the men off",
+   "effects": [
+    {
+     "flag": "teton_fought"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Who's hurt? Sing out!"
+    },
+    {
+     "speaker": "York",
+     "text": "All week we didn't. All week."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bury their dead with their own things, and leave cloth over them",
+     "note": "It mends nothing. It is done anyway.",
+     "when": {
+      "flag": "fight_blood"
+     },
+     "cost": [
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "teton",
+        5
+       ]
+      },
+      {
+       "hearten": 2
+      },
+      {
+       "fatigue": [
+        "ordway",
+        10
+       ]
+      },
+      {
+       "journal": "We buried their dead as decently as we knew how, and left what was theirs beside them."
+      }
+     ],
+     "next": "after"
+    },
+    {
+     "label": "Get the hurt men to the boats, and go",
+     "next": "after"
+    }
+   ]
+  },
+  "after": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "We could have had it for a carrot of tobacco."
+    }
+   ],
+   "end": true
+  }
+ }
+}

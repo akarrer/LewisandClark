@@ -1,0 +1,156 @@
+{
+ "id": "no_one_on_the_ice",
+ "title": "No one on the ice",
+ "note": "What the winter is if the Mandan and Hidatsa have heard badly enough of the Corps. Invented: they came nearly every day.",
+ "when": {
+  "region": "fort_mandan",
+  "from": [
+   "1804-12-07",
+   8
+  ],
+  "requires": {
+   "standing_below": [
+    "mandan_hidatsa",
+    -39
+   ]
+  }
+ },
+ "nation": "mandan_hidatsa",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/18-nov-1804/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "quiet",
+ "nodes": {
+  "quiet": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Not a soul has come over the ice since we hung the gate, Captain. There's smoke from all five towns. They know we're here."
+    },
+    {
+     "speaker": "Clark",
+     "text": "They know about us. That's the trouble. Word came up the river before we did."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Walk over with presents, and no guns",
+     "cost": [
+      [
+       "tobacco",
+       10
+      ],
+      [
+       "gift_kettles",
+       2
+      ],
+      [
+       "scarlet_cloth",
+       2
+      ]
+     ],
+     "check": {
+      "base": 0.45,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.15,
+        "why": "nobody has been killed"
+       },
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard can speak by signs"
+       }
+      ]
+     },
+     "pass": "heard",
+     "fail": "turned"
+    },
+    {
+     "label": "Open the gate, mend their hoes for nothing, and wait",
+     "note": "It will take half the winter.",
+     "effects": [
+      {
+       "fatigue": [
+        "shields",
+        10
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.1,
+        "why": "nobody has been killed"
+       }
+      ]
+     },
+     "pass": "heard",
+     "fail": "turned"
+    },
+    {
+     "label": "Keep the gate shut, and live on what we can shoot",
+     "next": "turned"
+    }
+   ]
+  },
+  "heard": {
+   "effects": [
+    {
+     "deed": [
+      "gift",
+      "mandan_hidatsa"
+     ]
+    },
+    {
+     "standing": [
+      "mandan_hidatsa",
+      26
+     ]
+    },
+    {
+     "journal": "The Black Cat has been to see us at last, and ate with us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Black Cat",
+     "text": "We heard you were coming to help the Sioux against us. Then we heard you had quarrelled with everyone. Which is it?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "Neither, if I can help it."
+    }
+   ],
+   "end": true
+  },
+  "turned": {
+   "effects": [
+    {
+     "hearten": -6
+    },
+    {
+     "journal": "The Mandans will have nothing to do with us. It will be a hungry winter."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "They took their corn in off the stages where we could see it. That's an answer."
+    }
+   ],
+   "end": true
+  }
+ }
+}

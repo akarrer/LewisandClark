@@ -1,0 +1,138 @@
+{
+ "id": "the_woman_by_the_trail",
+ "title": "An hour behind",
+ "note": "26 August 1805. One of the women carrying the baggage stopped by a spring, and sent her two horses on with a friend. Lewis asked what had become of her. Cameahwait said she had stopped to bring forth a child, and would soon come up. In about an hour she passed them with it in her arms, on her way to the camp, apparently quite well.",
+ "errand": {
+  "at": "pass_foot",
+  "label": "Walk up with the baggage",
+  "offset": [
+   10,
+   2
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-26",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/26-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "asks",
+ "nodes": {
+  "asks": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "There was a woman leading those two horses. Where is she?"
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "She has stopped to have her child. She will catch us up."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stop the whole line, and wait for her",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        4
+       ]
+      }
+     ],
+     "next": "wait"
+    },
+    {
+     "label": "Send back a horse and a blanket",
+     "cost": [
+      [
+       "calico_shirts",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        8
+       ]
+      },
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "horse"
+    },
+    {
+     "label": "Go on, and say nothing",
+     "next": "on"
+    }
+   ]
+  },
+  "wait": {
+   "effects": [
+    {
+     "journal": "About an hour afterwards the woman arrived with her newborn infant and passed us on her way to the camp, apparently as well as she ever was."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "Why have we stopped?"
+    },
+    {
+     "speaker": "Lewis",
+     "text": "For her."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "She will think that something is wrong."
+    }
+   ],
+   "end": true
+  },
+  "horse": {
+   "effects": [
+    {
+     "journal": "The woman came up within the hour, with a child. It was wrapped in one of our shirts."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "She's put the blanket on the baby, and the baby on the horse. And she's walking."
+    }
+   ],
+   "end": true
+  },
+  "on": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "A woman was delivered of a child by the path, and overtook us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "There she goes, Captain. Past us. With a baby. I've a stitch, and I'm only carrying a kettle."
+    }
+   ],
+   "end": true
+  }
+ }
+}

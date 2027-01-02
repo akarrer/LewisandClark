@@ -1,0 +1,85 @@
+{
+ "id": "new_sergeant",
+ "title": "Floyd's place",
+ "note": "The men voted for Floyd's successor on 22 August 1804, and Patrick Gass had nineteen votes; Bratton and Gibson were the others named. The order was given on the 26th. That the captains may overrule the vote is the game's.",
+ "when": {
+  "region": "spirit_mound",
+  "day": 3,
+  "after_hour": 7.5,
+  "requires": {
+   "status": [
+    "floyd",
+    "dead"
+   ]
+  }
+ },
+ "sources": [
+  "https://lewisandclarkjournals.unl.edu/item/lc.jrn.1804-08-26"
+ ],
+ "start": "vote",
+ "nodes": {
+  "vote": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The men have voted, Captain. Gass has nineteen. The rest went to Bratton and Gibson."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Confirm Patrick Gass",
+     "note": "The men's choice: a carpenter, and steady.",
+     "when": {
+      "present": "gass"
+     },
+     "effects": [
+      {
+       "appoint": [
+        "floyd",
+        "gass"
+       ]
+      },
+      {
+       "hearten": 4
+      },
+      {
+       "journal": "Patrick Gass is appointed sergeant in the room of Charles Floyd deceased, by the vote of the men."
+      }
+     ],
+     "next": "made"
+    },
+    {
+     "label": "Overrule them: give it to Bratton",
+     "note": "A blacksmith and a good hunter. Nineteen men will wonder why they were asked.",
+     "when": {
+      "present": "bratton"
+     },
+     "effects": [
+      {
+       "appoint": [
+        "floyd",
+        "bratton"
+       ]
+      },
+      {
+       "hearten": -5
+      },
+      {
+       "journal": "William Bratton is appointed sergeant in the room of Charles Floyd deceased, the vote of the party notwithstanding."
+      }
+     ],
+     "next": "made"
+    }
+   ]
+  },
+  "made": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "I'll read it out at roll call, sir."
+    }
+   ],
+   "end": true
+  }
+ }
+}

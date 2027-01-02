@@ -4,6 +4,8 @@ extends CorpsFigure
 
 var leader: Leader
 var place := 1  # position in the line
+## In a Skirmish: where the trouble is. He faces it with his rifle in his hands.
+var engage := Vector3.INF
 const SPACING := 2.6
 
 # Pace personality, drawn from gait_rng (seeded per person in CorpsFigure):
@@ -77,6 +79,12 @@ func _physics_process(delta: float) -> void:
 	# Ease into and out of pace rather than matching the Leader instantly.
 	_velocity = _velocity.move_toward(desired, _accel * delta)
 	apply_locomotion(_velocity, delta)
+	# No man's back fills the picture when the camera comes up against him.
+	model.visible = not leader.camera.current or leader.camera.global_position.distance_to(global_position + Vector3(0, 1.5, 0)) > 1.1
+	if engage != Vector3.INF or rifle_out > 0.0:
+		set_rifle_out(1.0 if engage != Vector3.INF else 0.0, delta)
+	if engage != Vector3.INF and ground_speed() < 0.4:
+		turn_toward((engage - global_position) * Vector3(1, 0, 1), delta, 5.0)
 
 
 func _trail_point(back: float) -> Vector3:

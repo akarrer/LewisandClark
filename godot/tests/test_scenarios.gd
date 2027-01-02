@@ -379,3 +379,86 @@ func test_the_badger_is_a_discovery_of_this_region():
 		t.check(terrain.points.has(str(d["at"])), "a discovery at no named place: %s" % d["id"])
 		t.check(str(d.get("journal", "")).length() > 40, "%s has nothing for the Journal" % d["id"])
 	terrain.free()
+
+
+func test_the_days_do_not_go_by_while_something_is_to_come() -> void:
+	## One click at six in the morning used to skip the Vote, which is at eight.
+	for row in [["fort_clatsop", "1805-12-07", "the_vote", "days_at_fort_clatsop"], ["great_falls", "1805-06-16", "her_illness", "a_month_of_pulling"],
+			["camp_fortunate", "1805-08-11", "the_lone_rider", "days_of_trading"]]:
+		var w := _world()
+		var state: ExpeditionState = w["state"]
+		state.current_region = row[0]
+		state.advance_date(ExpeditionState.day_of(row[1]) - state.day_number())
+		state.minute_of_day = 7 * 60
+		var days := Scenario.load_scenario(row[3])
+		t.check(not days.offered(state, row[0], w), "%s: not before %s" % [row[1], row[2]])
+		state.flags["scenario:" + str(row[2])] = true
+		t.check(days.offered(state, row[0], w), "%s: after it they may" % row[1])
+		w["waiting"] = true
+		t.check(not days.offered(state, row[0], w), "nor while one waits on the evening")
+	# The eclipse is an Errand, but it is that evening or never.
+	var w2 := _world()
+	var s2: ExpeditionState = w2["state"]
+	s2.current_region = "fort_mandan"
+	s2.advance_date(ExpeditionState.day_of("1805-01-14") - s2.day_number())
+	s2.minute_of_day = 7 * 60
+	t.check(Scenario.still_to_come(w2), "the eclipse is this evening")
+	s2.minute_of_day = 17 * 60
+	t.check(not Scenario.still_to_come(w2), "and he may leave it")
+
+
+func test_people_remember_what_the_corps_did():
+	var w := _world()
+	var s := Scenario.load_scenario("new_year_dance")
+	s.node_id = "there"
+	var plain := s.lines(w).size()
+	w["state"].flags["promised_mandan_trade"] = true
+	t.eq(s.lines(w).size(), plain + 1, "the promise is spoken of")
+	t.check(str(s.lines(w)[0]["text"]).contains("Black Cat"), "and first")
+
+
+func test_what_is_remembered_can_have_happened():
+	## A flag that a line or a page of the Epilogue asks for is one that some
+	## choice sets; and nobody is left with nothing to say.
+	var made := {}
+	for id in Scenario.all_ids():
+		_flags_made(Scenario.load_scenario(id).def, made)
+	var asked := 0
+	for id in Scenario.all_ids():
+		var def := Scenario.load_scenario(id).def
+		for nid in def["nodes"]:
+			var lines: Array = def["nodes"][nid].get("lines", [])
+			for l in lines:
+				if l.has("when"):
+					asked += 1
+					t.check(made.has(str(l["when"].get("flag", ""))), "%s: nothing sets %s" % [id, l["when"]])
+			t.check(lines.is_empty() or lines.any(func(l): return not l.has("when")), "%s.%s always has something said" % [id, nid])
+	for page in JSON.parse_string(FileAccess.get_file_as_string(Epilogue.DATA))["pages"]:
+		for part in page["tell"]:
+			var when: Dictionary = part.get("when", {})
+			for f in [when.get("flag", "")] + when.get("all_flags", []):
+				if str(f) != "":
+					asked += 1
+					t.check(made.has(str(f)) or str(f) in ["list_sent"], "Epilogue: nothing sets %s" % f)
+	t.check(asked > 20, "%d things are remembered" % asked)
+
+
+func _flags_made(o: Variant, made: Dictionary) -> void:
+	if o is Array:
+		for v in o:
+			_flags_made(v, made)
+	elif o is Dictionary:
+		for e in o.get("effects", []):
+			if e is Dictionary and e.has("flag"):
+				made[str(e["flag"])] = true
+		for v in o.values():
+			_flags_made(v, made)
+
+
+func test_every_tune_called_for_has_been_made():
+	for id in Scenario.all_ids():
+		for n in Scenario.load_scenario(id).def["nodes"].values():
+			if n.has("music"):
+				t.check(FileAccess.file_exists("res://audio/%s.wav" % n["music"]) or ResourceLoader.exists("res://audio/%s.wav" % n["music"]), "%s: there is no %s" % [id, n["music"]])
+	var c := Cutscene.load_def("the_pacific")
+	t.check(ResourceLoader.exists("res://audio/%s.wav" % c["music"]["tune"]), "and the one for the ocean")

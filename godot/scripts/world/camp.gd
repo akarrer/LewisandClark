@@ -28,10 +28,13 @@ const CAMP_WORK := [
 var fire_light: OmniLight3D
 ## Set from main each frame: 0 by day, 1 in the dark.
 var night := 0.0
+## Log walls close round a fire throw it back.
+var within := 1.0
 var _moths: GPUParticles3D
 var _flames: GPUParticles3D
 var _rng := RandomNumberGenerator.new()
 var _men: Array[Dictionary] = []
+var fiddler: CorpsFigure
 
 
 static func pitch(terrain: Terrain) -> Camp:
@@ -47,6 +50,30 @@ static func pitch(terrain: Terrain) -> Camp:
 	return c
 
 
+static func hearth(terrain: Terrain, spec: Dictionary) -> Camp:
+	## The fire on a fort's parade: no tents, one log to sit on, one man sitting
+	## on it and one feeding it. "at", "log" and "fiddler" are metres from the
+	## camp, and from the fire.
+	var c := Camp.new()
+	c.name = "Camp"
+	c._rng.seed = 1805
+	c.within = 0.7
+	var at: Array = spec["at"]
+	var camp: Vector3 = terrain.points["camp"]
+	c.position = terrain.on_ground(camp.x + float(at[0]), camp.z + float(at[1]))
+	c._build_fire()
+	var seat: Array = spec["log"]
+	var place := Vector3(float(seat[0]), 0.0, float(seat[1]))
+	var bench := Props.cylinder(0.26, 2.2, WOOD.darkened(0.22), place + Vector3(0, 0.26, 0))
+	bench.rotation = Vector3(0, atan2(place.x, place.z), PI / 2.0)
+	c.add_child(bench)
+	c._post_man(CAMP_WORK.filter(func(w): return w["key"] == "camp_sit1")[0], place * 1.03)
+	c._post_man(CAMP_WORK.filter(func(w): return w["anim"] == "Fixing_Kneeling")[0], Vector3(-place.z, 0, place.x).normalized() * 1.25)
+	var by: Array = spec["fiddler"]
+	c._post_fiddler(Vector3(float(by[0]), 0.0, float(by[1])))
+	return c
+
+
 func _build(terrain: Terrain, here: Vector3) -> void:
 	_build_fire()
 	# Two tents set back from the fire, and bedrolls closer in.
@@ -55,6 +82,7 @@ func _build(terrain: Terrain, here: Vector3) -> void:
 		tent.position = Vector3(-4.5 + i * 9.0, 0, -5.0 - i * 1.2)
 		tent.rotation.y = deg_to_rad(_rng.randf_range(-14.0, 14.0)) + (0.25 if i == 0 else -0.25)
 		add_child(tent)
+		_solid(tent, Vector3(2.9, 1.4, 1.7), Vector3(0, 0.7, 0))
 	# Bedrolls laid out under the tents, two or three to a tent.
 	for i in 5:
 		var roll := Props.cylinder(0.2, 1.7, CANVAS.darkened(0.15), Vector3.ZERO)
@@ -80,7 +108,10 @@ func _build(terrain: Terrain, here: Vector3) -> void:
 		var crate := Props.box(Vector3(0.8, 0.55, 0.6), WOOD.lightened(0.05), Vector3(-3.4 - (i % 2) * 0.9, 0.28 + (0.55 if i >= 2 else 0.0), -2.2))
 		crate.rotation_degrees.y = _rng.randf_range(-12, 12)
 		add_child(crate)
+	_solid(self, Vector3(2.2, 1.4, 0.8), Vector3(3.95, 0.7, -2.55))
+	_solid(self, Vector3(1.8, 1.1, 0.8), Vector3(-3.85, 0.55, -2.2))
 	_post_men(terrain)
+	add_child(_stacked_arms())
 	# A rack of drying meat, and the woodpile.
 	add_child(_rack())
 	for i in 9:
@@ -93,17 +124,72 @@ func _post_men(terrain: Terrain) -> void:
 	## The men not walking with the Leader: feeding the fire, sitting at it,
 	## working the rack, standing watch over the boats.
 	for w in CAMP_WORK:
-		var man := CorpsFigure.new()
-		man.name = str(w["key"])
-		man.setup(str(w["key"]), str(w["name"]), w["coat"], bool(w["hat"]))
-		man.position = w["pos"]
-		var face: Vector3 = w["face"]
-		man.rotation.y = atan2(face.x - man.position.x, face.z - man.position.z)
-		add_child(man)
-		_men.append({"node": man, "anim": str(w["anim"])})
+		_post_man(w, w["pos"])
+	_post_fiddler(Vector3(2.35, 0.0, -1.45))
+
+
+func _post_man(w: Dictionary, at: Vector3) -> void:
+	var man := CorpsFigure.new()
+	man.name = str(w["key"])
+	man.setup(str(w["key"]), str(w["name"]), w["coat"], bool(w["hat"]))
+	man.position = at
+	# Only the sentry has his rifle on him; the rest are stacked by the fire.
+	man.unarmed = str(w["key"]) != "camp_watch"
+	var face: Vector3 = w["face"] if at == w["pos"] else Vector3.ZERO
+	man.rotation.y = atan2(face.x - man.position.x, face.z - man.position.z)
+	add_child(man)
+	_men.append({"node": man, "anim": str(w["anim"])})
+
+
+func _post_fiddler(at: Vector3) -> void:
+	# Cruzatte comes to the fire when the work is done, and brings it with him.
+	fiddler = CorpsFigure.new()
+	fiddler.name = "cruzatte"
+	fiddler.setup("cruzatte", "Pvt. Cruzatte", Color(0.34, 0.22, 0.18), true)
+	fiddler.unarmed = true
+	fiddler.position = at
+	fiddler.rotation.y = atan2(at.x, at.z)   # the model looks back along its own z
+	fiddler.visible = false
+	add_child(fiddler)
+	_men.append({"node": fiddler, "anim": "Idle"})
+
+
+func _stacked_arms() -> Node3D:
+	## Four rifles leaned together, muzzles up, as men stack them off duty.
+	var stack := Node3D.new()
+	stack.name = "StackedArms"
+	stack.position = Vector3(-4.4, 0.0, 0.2)
+	for i in 4:
+		var rifle := MeshInstance3D.new()
+		rifle.mesh = LongRifle.build()
+		var a := TAU * i / 4.0 + 0.3
+		var foot := Vector3(cos(a), 0.0, sin(a)) * 0.40
+		var along := (Vector3(cos(a + 0.5), 0.0, sin(a + 0.5)) * 0.03 + Vector3(0, 1.22, 0) - foot).normalized()
+		var side := along.cross(foot.normalized()).normalized()
+		rifle.transform = Transform3D(Basis(side, along, side.cross(along)), foot)
+		stack.add_child(rifle)
+	return stack
+
+
+static func _solid(on: Node3D, size: Vector3, at: Vector3) -> void:
+	## Nobody walks through the canvas, the kegs or the fire.
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = at
+	body.add_child(shape)
+	on.add_child(body)
+
+
+func beside_the_fire() -> Vector3:
+	## Where he comes to sit: this side of it, clear of the men who are there.
+	return to_global(Vector3(1.5, 0, 4.4))
 
 
 func _build_fire() -> void:
+	_solid(self, Vector3(1.1, 1.0, 1.1), Vector3(0, 0.5, 0))
 	## A ring of stones, burnt logs, flame and ember particles, and the light they throw.
 	for i in 9:
 		var a := TAU * i / 9.0
@@ -228,10 +314,12 @@ func _build_fire() -> void:
 	mp.scale_max = 1.1
 	_moths.process_material = mp
 	var moth := QuadMesh.new()
-	moth.size = Vector2(0.05, 0.035)
+	moth.size = Vector2(0.034, 0.030)
 	var mm := StandardMaterial3D.new()
 	mm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mm.albedo_color = Color(0.72, 0.66, 0.52)
+	mm.albedo_texture = Props.puff_texture()
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mm.disable_receive_shadows = true
 	moth.material = mm
@@ -246,8 +334,10 @@ func _build_fire() -> void:
 	# throws a glow well out into the grass. At 16 m with the default falloff it
 	# lit a ring a few paces wide and left the camp a black field at night.
 	fire_light.omni_range = 26.0
-	fire_light.omni_attenuation = 0.75
-	fire_light.light_energy = 11.0
+	# A gentle falloff: as far into the grass as before, and a man two paces off
+	# is lit by it and not bleached.
+	fire_light.omni_attenuation = 0.35
+	fire_light.light_energy = 4.4
 	fire_light.shadow_enabled = true
 	add_child(fire_light)
 
@@ -255,6 +345,7 @@ func _build_fire() -> void:
 func _ready() -> void:
 	# Their animations can only start once they are in the tree, and each man
 	# starts at his own point in the cycle so they are not in time with each other.
+	fiddler.give_fiddle()
 	for m in _men:
 		var man: CorpsFigure = m["node"]
 		var clip := str(m["anim"])
@@ -279,7 +370,7 @@ func _process(delta: float) -> void:
 	var t := _clock
 	# Strong enough to carry across the camp after dark; by day it is a fire in
 	# the sun, and at full strength it stained the noon grass orange.
-	var strength := lerpf(1.5, 11.0, clampf(night, 0.0, 1.0))
+	var strength := lerpf(0.65, 4.4, clampf(night, 0.0, 1.0)) * within
 	fire_light.light_energy = strength * (1.0 + sin(t * 7.3) * 0.13 + sin(t * 2.1) * 0.09)
 	_moths.emitting = night > 0.4
 

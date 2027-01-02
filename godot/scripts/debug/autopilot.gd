@@ -13,6 +13,9 @@ var _t := 0.0
 var _frames: Array[float] = []
 var _frame_at: Array[float] = []   # when each of those frames ended, for locating hitches
 var _skip_frames := 0              # frames a screenshot cost us: ours, not the game's
+var _fought := false
+var _fight_clock := 0.0
+var _struck_shot := false
 var _fish_show: RiverLife          # --fish: keep something in the air for the camera
 var _fish_t := 0.0
 var _log: Array[String] = []
@@ -21,6 +24,7 @@ var _shot_n := 0
 var _stuck_t := 0.0
 var _last_pos := Vector3.ZERO
 var _storm_shot := false
+static var _gone_on := false   # a departure was seen off, and main has opened afresh
 var _detour := ""
 var _free_cam: Camera3D
 var _debug_t := 0.0
@@ -51,6 +55,45 @@ func begin(p_main) -> void:
 	if "--scenery" in OS.get_cmdline_user_args():
 		_steps = _scenery_steps()
 		return
+	if main._stayed:
+		# The same Region again after weeks in quarters: show that it came back.
+		_log.append("in quarters until %s, %.0f days of food, %d fit" % [main._date_key(), main.stores.days_of_provisions(44), main.state.fit])
+		_steps = [["wait", 2.5], ["shot", "after_the_weeks"], ["report"]]
+		return
+	if "--points" in OS.get_cmdline_user_args():
+		for k in main.terrain.points:
+			print("POINT %s %.0f,%.0f" % [k, main.terrain.points[k].x, main.terrain.points[k].z])
+		for a in main.find_child("Wildlife", true, false)._animals:
+			if a.get("bold", false):
+				print("BEAR %.0f,%.0f" % [a["pos"].x, a["pos"].z])
+	if "--places" in OS.get_cmdline_user_args():
+		# Each named place of the Region in turn, from a little way off.
+		main.hud.visible = false
+		main.director.cadence_min = 1e9
+		main.director._schedule()
+		_steps = [["wait", 2.0]]
+		# --only=fort,camp visits those places and no others.
+		var only := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--only="):
+				only = a.substr(7)
+			if a.begins_with("--look="):
+				# --look=x,z,tx,tz,hour;...: stand here and look there.
+				for one in a.substr(7).split(";"):
+					var v: PackedFloat64Array = one.split_floats(",")
+					_steps.append_array([["view", "look", v[0], v[1], rad_to_deg(atan2(-(v[2] - v[0]), -(v[3] - v[1]))), -6.0, v[4], 0.0], ["wait", 1.5], ["shot", "look_%d" % _steps.size()]])
+		for place in main.terrain.points:
+			if str(place).begins_with("mooring") or (only != "" and not str(place) in only.split(",")):
+				continue
+			var p: Vector3 = main.terrain.points[place]
+			var eye: Vector3 = p
+			for turn in 8:
+				eye = p + Vector3(sin(0.6 + turn * 0.785), 0, cos(0.6 + turn * 0.785)) * 26.0
+				if main.terrain.walkable(eye.x, eye.z):
+					break
+			_steps.append_array([["view", str(place), eye.x, eye.z, rad_to_deg(atan2(-(p.x - eye.x), -(p.z - eye.z))), -4.0, 12.0, 0.0], ["wait", 1.2], ["shot", str(place)]])
+		_steps.append(["report"])
+		return
 	if "--stores" in OS.get_cmdline_user_args():
 		main.hud.visible = false
 		_steps = [["wait", 1.5]]
@@ -67,23 +110,76 @@ func begin(p_main) -> void:
 			var sc := Scenario.load_scenario(a.substr(11))
 			var when: Dictionary = sc.def.get("when", {})
 			var ymd := str(when.get("date", "1804-08-01")).split("-")
+			main.state.current_year = int(ymd[0])
 			main.state.current_month = int(ymd[1])
 			main.state.current_day = int(ymd[2])
-			main.state.minute_of_day = int(float(when.get("after_hour", 12.0)) * 60.0) - 1
+			if when.has("day") or not when.has("date"):
+				# Counted from the day the Corps came in, not one of history's.
+				main.state.set_date(str(main.terrain.region.data.get("arrive", "1804-08-01")))
+				if Region.asked_date() != "":
+					main.state.set_date(Region.asked_date())
+				else:
+					main.state.advance_date(int(when.get("day", when.get("from_day", [1])[0])) - 1)
+				if when.has("from"):
+					# The day after, clear of whatever else that day holds.
+					main.state.set_date(str(when["from"][0]))
+					main.state.advance_date(1)
+			for other in main.scenarios:   # what came earlier the same day has been and gone
+				if other.id != sc.id and other.def["when"].has("date") and other.def["when"].get("date") == when.get("date", ""):
+					main.state.flags["scenario:" + other.id] = true
+			main.state.minute_of_day = int(float(when.get("after_hour", 14.0)) * 60.0) - 1
 			main._today = main._date_key()
 			main.scenario_prompt.auto_choose = true
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("--choose="):
+					main.scenario_prompt.auto_picks = b.substr(9).split(",")
 			var meet := str(sc.def.get("stage", {}).get("to", "start"))
 			var l: Leader = main.leader
 			var from: Vector3 = main.terrain.points.get(str(sc.def.get("stage", {}).get("from", "start")), l.global_position)
 			l._yaw = rad_to_deg(atan2(-(from.x - l.global_position.x), -(from.z - l.global_position.z)))
 			l._pitch = -4.0
+			if _gone_on:
+				_steps = [["wait", 6.0], ["shot", "arrived"], ["wait", 20.0], ["shot", "arrived_later"], ["report"]]
+				return
+			if sc.is_errand():
+				# Opened at the hour, and with the choice before it, that it waits on.
+				for from_when in ["from", "from_day"]:
+					if when.has(from_when):
+						main.state.minute_of_day = maxi(main.state.minute_of_day, int(float(when[from_when][1]) * 60.0) + 1)
+				if when.has("from_day"):   # whatever date was asked for, it is that many days in
+					main.state.region_day_one = main.state.day_number() - int(when["from_day"][0]) + 1
+				var asked: Dictionary = when.get("requires", {})
+				if asked.has("flag"):
+					main.state.flags[str(asked["flag"])] = true
+				# Walk to where it is taken up, take it up, and see it through.
+				main.terrain.points["ring"] = main._offers[sc.id].position
+				_steps = [["wait", 2.0], ["walk_to", "ring", 3.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]
+				for nid in sc.def["nodes"]:
+					var wait := str(sc.def["nodes"][nid].get("wait", ""))
+					if wait.begins_with("at:"):
+						_steps.append_array([["walk_to", wait.substr(3), 6.0], ["wait", 3.0], ["shot", nid], ["wait", 14.0]])
+					elif wait.begins_with("hour:"):
+						_steps.append_array([["set_hour", float(wait.substr(5)) - 0.05], ["wait", 5.0], ["shot", nid], ["wait", 14.0]])
+				_steps.append(["shot", "the_end"])
+				if sc.id.begins_with("set_out"):
+					_gone_on = true
+					# The curtain, and then the Epilogue. To another Region, main
+					# opens afresh and so does this: see "arrived" above.
+					_steps.append_array([["wait", 1.0], ["shot", "curtain"], ["wait", 14.0], ["shot", "told"]])
+				_steps.append(["report"])
+				return
+			var fight: bool = sc.def["nodes"].values().any(func(nd): return str(nd.get("wait", "")).begins_with("skirmish:"))
+			if sc.def.has("stage") and fight and "--fight" in OS.get_cmdline_user_args():
+				# Talk until the choices given lead to a fight, then see it out.
+				_steps = [["wait", 12.0], ["walk_to", meet, 7.0], ["wait", 50.0], ["shot", "gathered"], ["fight", 75.0], ["wait", 5.0], ["foes"], ["shot", "after"], ["report"]]
+				return
 			if sc.def.has("stage"):
 				_steps = [["wait", 2.2], ["shot", "opening"], ["wait", 16.0], ["walk_to", meet, 7.0], ["wait", 3.0],
 						["shot", "gathered"], ["wait", 30.0], ["shot", "later"], ["wait", 30.0], ["shot", "last"], ["report"]]
 				return
 			# Unstaged: play the morning, wind on to whatever hour a node waits
 			# for, walk to whatever place one waits at, and photograph each.
-			_steps = [["wait", 2.5], ["shot", "morning"], ["wait", 12.0]]
+			_steps = [["wait", 2.5], ["shot", "morning"], ["wait", 10.0], ["shot", "deciding"], ["wait", 2.0]]
 			for nid in sc.def["nodes"]:
 				var wait := str(sc.def["nodes"][nid].get("wait", ""))
 				if wait.begins_with("hour:"):
@@ -91,8 +187,10 @@ func begin(p_main) -> void:
 					_steps.append(["wait", 5.0])
 				elif wait.begins_with("at:"):
 					_steps.append(["walk_to", wait.substr(3), 6.0])
-					_steps.append(["wait", 7.0])
+					_steps.append(["wait", 16.0])
 					_steps.append(["shot", nid])
+				elif wait.begins_with("skirmish:"):
+					_steps.append_array([["fight", 75.0], ["wait", 5.0], ["foes"], ["shot", "after"]])
 			_steps.append_array([["wait", 20.0], ["shot", "the_end"], ["report"]])
 			return
 	if "--slice" in OS.get_cmdline_user_args():
@@ -614,6 +712,8 @@ func _process(delta: float) -> void:
 			_next()
 		"walk_to":
 			var p: Vector3 = _point(s[1])
+			if _wait == 0.0 and "--brisk" in OS.get_cmdline_user_args():
+				_put_near(p)
 			_wait += delta
 			if _drive_toward(p, float(s[2]), delta):
 				_release()
@@ -636,6 +736,49 @@ func _process(delta: float) -> void:
 			else:
 				_log.append("interact: nothing in range")
 			_next()
+		"take_up":
+			# The named Errand, not merely whatever ring is nearest.
+			var offer: Interactable = main._offers.get(str(s[1]))
+			_log.append("take_up %s: %s" % [s[1], "open" if offer != null and offer.enabled else "NOT OPEN"])
+			if offer != null:
+				offer.interact()
+			_next()
+		"foes":
+			_log.append("fight: nearest of theirs still standing is %.0f m off" % main.field.nearest_m() if main.field != null else "fight: there was none")
+			_next()
+		"fight":
+			# Lay the sights on the nearest of them and fire when loaded. With
+			# --cease, call it off after twelve seconds.
+			_release()
+			_wait += delta
+			var fld: SkirmishField = main.field
+			if main._fighting():
+				_fought = true
+				_fight_clock += delta
+				var eye: Vector3 = main.leader.camera.global_position
+				var nearest: Fighter = null
+				for man in fld.fighters:
+					if not man.fallen and (nearest == null or man.global_position.distance_to(eye) < nearest.global_position.distance_to(eye)):
+						nearest = man
+				if nearest != null:
+					var to: Vector3 = nearest.global_position + Vector3(0, 0.8, 0) - eye
+					main.leader._yaw = rad_to_deg(atan2(-to.x, -to.z))
+					main.leader._pitch = rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+					if fld.rules.phase == "fighting" and _fight_clock > 4.0 and fld.mark(eye, -main.leader.camera.global_basis.z) >= 0:
+						fld.fire()
+				if _fight_clock > 12.0 and "--cease" in OS.get_cmdline_user_args():
+					fld.rules.cease()
+				if fld.hurt > 0.8 and not _struck_shot:
+					_struck_shot = true
+					_shot("fight_struck")
+				for at in [3.0, 9.0, 20.0]:
+					if _fight_clock - delta < at and _fight_clock >= at:
+						_shot("fight_%d" % int(at))
+			elif _fought or _wait > float(s[1]):
+				if _fought:
+					_log.append("fight: %s, %d of theirs down, hit %s, Leader hit %d, %.0f s, %.0f m off" % [fld.rules.outcome, fld.rules.down(),
+							fld.rules.ours_hit, fld.rules.leader_hits, _fight_clock, fld.nearest_m()])
+				_next()
 		"face_river":
 			var l: Leader = main.leader
 			var to: Vector3 = main.terrain.toward_river(l.global_position.x, l.global_position.z)
@@ -675,8 +818,8 @@ func _process(delta: float) -> void:
 			l.trail.append(pos)
 			main.state.minute_of_day = int(float(s[6]) * 60.0)
 			main._clock = 0.0
-			main.sky._storm_target = s[7]
-			main.sky.storm = s[7]
+			main.sky._storm_target = 1.0 if "--wet" in OS.get_cmdline_user_args() else s[7]
+			main.sky.storm = 1.0 if "--wet" in OS.get_cmdline_user_args() else s[7]
 			main.sky._storm_hold = 999.0 if s[7] > 0.0 else 0.0
 			_log.append("view " + str(s[1]))
 			_next()
@@ -810,6 +953,17 @@ func _drive_toward(goal: Vector3, arrive: float, delta: float) -> bool:
 
 static func lerp_angle_deg(a: float, b: float, w: float) -> float:
 	return rad_to_deg(lerp_angle(deg_to_rad(a), deg_to_rad(b), w))
+
+
+func _put_near(p: Vector3) -> void:
+	## --brisk: set him down a few strides short of a place, for a run about what
+	## happens there and not about the walk to it.
+	var who: Leader = main.leader
+	var back := Vector3(who.global_position.x - p.x, 0, who.global_position.z - p.z).limit_length(20.0)
+	who.global_position = main.terrain.on_ground(p.x + back.x, p.z + back.z) + Vector3(0, 0.4, 0)
+	who.velocity = Vector3.ZERO
+	who._yaw = rad_to_deg(atan2(back.x, back.z))
+	_route_goal = Vector3.INF
 
 
 func _release() -> void:

@@ -7,8 +7,6 @@ shader_type spatial;
 
 uniform float mottle = 0.22;
 // Keep in step with grass_blades.gdshader and grass_field.gdshader.
-uniform vec3 gold : source_color = vec3(0.72, 0.62, 0.30);
-uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
 uniform vec3 thatch : source_color = vec3(0.30, 0.28, 0.15);
 uniform float grass_radius = 60.0;   // where the 3D grass ends (GrassFar: 216 rows x 0.6 m / 2 - 2)
 uniform vec2 camp = vec2(-1000.0);   // ground worn bare around the fire
@@ -32,8 +30,14 @@ uniform float map_res = 256.0;
 
 varying vec3 v_world;
 varying vec3 v_normal;
+uniform float wet_coast = 0.0;   // as grass_blades.gdshader has it
 #include "res://scripts/world/prairie.gdshaderinc"
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
+#include "res://scripts/world/snow.gdshaderinc"
+// The river, where it is frozen: metres from mid-channel, and where its edge is.
+uniform sampler2D ice_tex : filter_linear, repeat_disable;
+uniform float frozen = 0.0;
+uniform float ice_edge = 46.0;
 
 // Only ever asked at a lattice corner, so keyed by an integer hash. A float
 // hash loses its low digits at the coordinates the fine patterns reach (a
@@ -243,9 +247,10 @@ void fragment() {
 
 	// Prairie: blend the baked tint toward the grass the blades would show here.
 	float patch = grass_patch(p);
-	vec3 blades = mix(gold, green, patch * 0.8);
+	vec3 blades = mix(grass_gold, grass_green, patch * 0.8);
 	// The floodplain sits low (~y 1-3); above it the prairie proper.
 	blades = prairie_species(p, blades, smoothstep(2.0, 5.0, hgt));
+	blades = mix(blades, vec3(0.085, 0.155, 0.045), wet_coast * 0.8);
 	// Past the blades the ground has to be the blades, seen from afar: their
 	// tips and the shade between them, which averages a little darker than a
 	// tip. Half-way to the blade colour left the far prairie a pale green field
@@ -276,6 +281,9 @@ void fragment() {
 	float near = 1.0 - smoothstep(6.0, 22.0, dist);
 	float litter = fbm(p * 6.5);
 	grassy *= 1.0 + (litter - 0.5) * 0.45 * near;
+	// Bunchgrass country: the soil shows between the tufts.
+	float tufted = clamp(grass_cover * 1.5 - 0.25 + (fbm(p * 1.7) - 0.5) * 1.3, 0.0, 1.0);
+	grassy = mix(soil.rgb * (0.85 + fbm(p * 3.1) * 0.3), grassy, mix(tufted, 1.0, step(0.999, grass_cover)));
 	c = mix(c, grassy, prairie);
 
 	// Bare loess (bluff faces, cutbanks): soft strata by height, and tufts of
@@ -289,7 +297,8 @@ void fragment() {
 	// On prairie the colour here is already the grass's; a cut bank there shows
 	// the loess under it, pale buff, with the darker sod lip along its top edge.
 	vec3 loess_base = mix(c, pow(vec3(0.62, 0.53, 0.39), vec3(2.2)) * (0.9 + fbm(p * 1.3) * 0.2), prairie);
-	vec3 loess = loess_base * (0.9 + strata * 0.14);
+	float soiled = soil.a * (1.0 - smoothstep(0.35, 0.6, min(c.r, c.b)) * (1.0 - prairie));   // never over snow
+	vec3 loess = mix(loess_base, soil.rgb * (0.8 + fbm(p * 1.3) * 0.4), soiled) * mix(0.9 + strata * 0.14, 0.72 + strata * 0.5, soiled);
 	float clinging = smoothstep(0.5, 0.72, fbm(p * 0.9));
 	loess = mix(loess, mix(thatch, blades, 0.6), clinging * 0.7);
 	c = mix(c, loess, bare);
@@ -330,7 +339,7 @@ void fragment() {
 	// Missouri sand is grey-buff, not beach gold, and at noon a pale sheet of it
 	// was the brightest thing on the screen.
 	// Buff, though: grey-white read as snow under a blue sky.
-	vec3 sandy = c * vec3(0.95, 0.92, 0.85) * (0.87 + ripple * 0.14);
+	vec3 sandy = mix(c, soil.rgb * 1.2, soil.a * 0.7) * vec3(0.95, 0.92, 0.85) * (0.87 + ripple * 0.14);
 	float wet = 1.0 - smoothstep(-0.2, 0.9, hgt + (vnoise(p * 0.5) - 0.5) * 0.4);
 	sandy = mix(sandy, sandy * vec3(0.60, 0.56, 0.50), wet * 0.85);  // wet sand goes brown, not grey
 	// The swash: the last hand's breadth above the water is soaked through,
@@ -399,17 +408,21 @@ void fragment() {
 	// Trampled ground: bare earth around the camp and along the ways between it,
 	// the boats and the bluff, with a scuffed fringe either side of the path.
 	float half_w;
-	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w) + (vnoise(p * 1.2) - 0.5) * 0.55;
+	float to_path = trace_field(p, trace_a, trace_b, trace_c, trace_width, half_w);
+	float was_w = half_w;
+	trail_field(p, map_size, to_path, half_w);
+	float beaten = half_w == was_w ? 0.0 : 1.0;   // a road that many feet have used
+	to_path += (vnoise(p * 1.2) - 0.5) * 0.55;
 	float on_path = 1.0 - smoothstep(half_w * 0.35, half_w * 0.85, to_path);
 	// A trail comes and goes along its length -- bare where the ground is hard
 	// or the traffic funnels, grassed over between. A line of even width and
 	// even colour from end to end reads as something graded, not something worn.
-	on_path *= smoothstep(0.32, 0.62, fbm(p * 0.09));
+	on_path *= mix(smoothstep(0.32, 0.62, fbm(p * 0.09)), 1.0, beaten * 0.75);
 	float fringe = 1.0 - smoothstep(half_w * 0.8, half_w * 2.2, to_path);
 	float worn = 1.0 - smoothstep(camp_radius * 0.5, camp_radius, distance(p, camp) + (vnoise(p * 0.6) - 0.5) * 2.0);
 	worn = max(worn, on_path);
 	// Loess, which is pale: the dust these bluffs are made of is tan, not peat.
-	vec3 earth = pow(vec3(0.52, 0.44, 0.33), vec3(2.2)) * (0.85 + fbm(p * 2.2) * 0.3);
+	vec3 earth = mix(pow(vec3(0.52, 0.44, 0.33), vec3(2.2)), soil.rgb, soil.a * 0.8) * (0.85 + fbm(p * 2.2) * 0.3);
 	// Two ruts where the feet fall, and dust and small stones between them.
 	float rut = 1.0 - smoothstep(0.0, half_w * 0.35, abs(to_path - half_w * 0.5));
 	earth *= 1.0 - rut * 0.16;
@@ -463,7 +476,33 @@ void fragment() {
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	float moonlit = smoothstep(0.55, 1.0, night_amount);  // dusk keeps its gold
 	c = mix(c, vec3(lum) * vec3(0.82, 0.9, 1.08), moonlit * 0.8 * prairie) * mix(1.0, 0.62, moonlit * prairie);
+	float glaze = 0.0;
+	if (snow > 0.001) {
+		vec2 at = v_world.xz;
+		// Last year's grass, laid flat and brown, wherever the snow is off it.
+		c = mix(c, vec3(0.34, 0.27, 0.17) * (0.55 + 1.3 * dot(c, vec3(0.3, 0.59, 0.11))), smoothstep(0.0, 0.25, snow) * 0.85);
+		vec2 on_map = clamp(at, vec2(0.0), vec2(map_size));
+		float off_ice = texture(ice_tex, (on_map / map_size * map_res + 0.5) / (map_res + 1.0)).r - ice_edge;
+		float ice = frozen * (1.0 - smoothstep(-1.5, 1.0, off_ice));
+		// Blown clear in long streaks down the ice, with cracks and a tumbled edge.
+		float bare = ice * smoothstep(0.42, 0.62, snow_noise(vec2(at.x * 0.030, at.y * 0.075)) * 0.7 + snow_noise(at * 0.21) * 0.3);
+		float crack = 1.0 - smoothstep(0.0, 0.020, abs(snow_noise(at * 0.085 + 40.0) - 0.5));
+		vec3 blue = mix(vec3(0.33, 0.45, 0.53), vec3(0.50, 0.61, 0.68), snow_noise(at * 0.6));
+		c = mix(c, mix(blue, vec3(0.80, 0.86, 0.90), crack * 0.6), ice);
+		float trodden = (1.0 - smoothstep(camp_radius * 0.5, camp_radius * 1.3, distance(at, camp))) * 0.75;
+		float lie = snow_cover(at, normalize(v_normal).y, trodden + bare * 1.4);
+		// A way that is walked is snow still, but packed, grey and broken through.
+		float packed = beaten * (1.0 - smoothstep(half_w * 0.5, half_w * 1.15, to_path));
+		lie *= 1.0 - packed * 0.55 * smoothstep(0.45, 0.75, snow_noise(at * 1.3));
+		vec3 laid = snow_colour(at) * mix(vec3(1.0), vec3(0.70, 0.72, 0.76), packed * 0.85);
+		c = mix(c, laid * mix(1.0, 0.45, moonlit), lie);
+		glaze = bare * (1.0 - lie);
+	}
 	ALBEDO = c * cloud_light(v_world) * mix(1.0, 0.62, wetness);
-	ROUGHNESS = mix(0.95, 0.42, max(wetness, sand * max(wet * 0.55, swash * 0.6)));
-	SPECULAR = mix(0.2, 0.5, wetness);
+	// Wet turf is dull; wet sand shines. Given the sand's gloss, every bump in
+	// the grass caught the light, and a rainy lawn glittered like tinsel.
+	ROUGHNESS = mix(0.95, 0.42, max(wetness * mix(1.0, 0.3, prairie), sand * max(wet * 0.55, swash * 0.6)));
+	SPECULAR = mix(0.2, mix(0.5, 0.25, prairie), wetness);
+	ROUGHNESS = mix(ROUGHNESS, 0.22, glaze);
+	SPECULAR = mix(SPECULAR, 0.55, glaze);
 }

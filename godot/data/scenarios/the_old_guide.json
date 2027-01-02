@@ -1,0 +1,158 @@
+{
+ "id": "the_old_guide",
+ "title": "An old man who has walked it",
+ "note": "20 August 1805. An old man said that he knew the road over the mountains to the north, though the chief and everyone else told Clark that there was none by that way. He went with them, with his sons. The Corps called him Toby. He lost the road once, in the snow, and found it, and got them over, and left one day without waiting for his pay.",
+ "errand": {
+  "people": [{"outfit": "shoshone", "name": "Old man"}],
+  "at": "village_edge",
+  "label": "Talk with the old man",
+  "offset": [
+   -14,
+   -4
+  ]
+ },
+ "when": {
+  "region": "camp_fortunate",
+  "from": [
+   "1805-08-20",
+   8
+  ],
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "old",
+ "nodes": {
+  "old": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Everyone says there is no road there. He says that they have not been there, and he has. It is a good argument."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hire him, and his sons with him",
+     "cost": [
+      [
+       "knives",
+       3
+      ],
+      [
+       "calico_shirts",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "toby_guides"
+      },
+      {
+       "standing": [
+        "shoshone",
+        4
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "yes"
+    },
+    {
+     "label": "Ask him to draw it",
+     "effects": [
+      {
+       "flag": "toby_drew"
+      }
+     ],
+     "next": "draws"
+    },
+    {
+     "label": "Trust the chief. There is no road",
+     "effects": [
+      {
+       "flag": "no_guide"
+      }
+     ],
+     "next": "no"
+    }
+   ]
+  },
+  "draws": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He has drawn one line, and a great deal of snow."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Hire him",
+     "cost": [
+      [
+       "knives",
+       3
+      ],
+      [
+       "calico_shirts",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "flag": "toby_guides"
+      },
+      {
+       "standing": [
+        "shoshone",
+        4
+       ]
+      }
+     ],
+     "next": "yes"
+    },
+    {
+     "label": "Thank him",
+     "effects": [
+      {
+       "flag": "no_guide"
+      }
+     ],
+     "next": "no"
+    }
+   ]
+  },
+  "yes": {
+   "effects": [
+    {
+     "journal": "Engaged an old man as a guide, who informed me that he had been among the Pierced Noses. I think him a very friendly, intelligent old man."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He asks when we eat. He says it is the last time he will be able to ask."
+    }
+   ],
+   "end": true
+  },
+  "no": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He says: as you like. He was going that way."
+    }
+   ],
+   "end": true
+  }
+ }
+}

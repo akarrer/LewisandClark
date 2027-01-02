@@ -37,6 +37,8 @@ void vertex() {
 	v_local = VERTEX;
 }
 
+#include "res://scripts/world/snow.gdshaderinc"
+
 void fragment() {
 	// Along the tent (local x) and down the slope (local z), so the weave and
 	// seams lie on the cloth whichever way the tent is turned.
@@ -54,6 +56,7 @@ void fragment() {
 	// muddied; the panel runs from the ridge at -z/2 to the eave at +z/2.
 	float eave = smoothstep(0.1, 0.95, v_local.z / panel_len + 0.5);
 	c = mix(c, c * vec3(0.72, 0.66, 0.56), eave * eave * (0.55 + 0.45 * c_noise(v_world.xz * 2.7 + 9.0)));
+	c = mix(c, vec3(0.86, 0.89, 0.93), snow_cover(v_world.xz * 2.0, 0.9, 0.35));
 	// Moonlight greys it with the land.
 	float moonlit = smoothstep(0.55, 1.0, night_amount);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));

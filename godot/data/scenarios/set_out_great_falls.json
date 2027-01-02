@@ -1,0 +1,180 @@
+{
+ "id": "set_out_great_falls",
+ "title": "Above the falls",
+ "note": "15 July 1805. They set out at ten in the morning in eight canoes, heavily laden, and every man who could be spared walked. The way out of this Region.",
+ "errand": {
+  "at": "white_bear",
+  "label": "Give the word to set out",
+  "offset": [
+   9,
+   4
+  ]
+ },
+ "when": {
+  "region": "great_falls",
+  "from": [
+   "1805-07-09",
+   14
+  ]
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/15-jul-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "ready",
+ "nodes": {
+  "ready": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Everything's over, Captain. There's nothing below the falls of ours now but what's buried."
+    },
+    {
+     "speaker": "Clark",
+     "text": "A month. We'd allowed a day."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I look at that compass every hour now, and it's not to see where north is.",
+     "when": {
+      "flag": "compass_saved"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "I've still got the lump from the hail. I've got used to it.",
+     "when": {
+      "flag": "stayed_in_the_hail"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "She's walked most of it, since you put the physic away.",
+     "when": {
+      "flag": "no_more_physic"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The men want to know if they can keep the sail on, sir. They liked that.",
+     "when": {
+      "flag": "sail_on_land"
+     }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Level, you said, sir, and it was level. It was only the ground that was wrong with it.",
+     "when": {
+      "flag": "level_way"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's not a man gone down to that river by himself since the bear, sir. We left him his dinner, and he stayed to eat it.",
+     "when": {
+      "flag": "left_the_bear_his_dinner"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Push off",
+     "note": "Anything left undone here stays undone.",
+     "when": {
+      "flag": "canoes_cut"
+     },
+     "next": "off"
+    },
+    {
+     "label": "Push off, in the iron boat",
+     "note": "Anything left undone here stays undone.",
+     "when": {
+      "flag": "iron_boat_floats"
+     },
+     "effects": [
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Push off overloaded, and throw out what will not go",
+     "note": "There were to have been two more canoes.",
+     "when": {
+      "no_flags": [
+       "canoes_cut",
+       "iron_boat_floats"
+      ]
+     },
+     "effects": [
+      {
+       "take": [
+        "flour",
+        8
+       ]
+      },
+      {
+       "take": [
+        "sheet_lead",
+        80
+       ]
+      },
+      {
+       "take": [
+        "tobacco",
+        20
+       ]
+      },
+      {
+       "hearten": -4
+      }
+     ],
+     "next": "off"
+    },
+    {
+     "label": "Not yet",
+     "effects": [
+      {
+       "again": true
+      }
+     ],
+     "next": "stay"
+    }
+   ]
+  },
+  "off": {
+   "effects": [
+    {
+     "set_out": true
+    },
+    {
+     "journal": "We arose very early this morning, assigned the canoes their loads, and at ten once more saw ourselves fairly under way, much to my joy and I believe that of every individual who compose the party."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Shove off! Mountains, gentlemen!"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Warfington will be at St. Louis by now. Somebody is opening those boxes.",
+     "when": {
+      "flag": "keelboat_ready"
+     }
+    }
+   ],
+   "end": true
+  },
+  "stay": {
+   "lines": [
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Aye, sir. They've been there a while, the mountains."
+    }
+   ],
+   "end": true
+  }
+ }
+}

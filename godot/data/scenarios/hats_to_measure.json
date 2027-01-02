@@ -1,0 +1,184 @@
+{
+ "id": "hats_to_measure",
+ "title": "Measured for a hat",
+ "note": "22 February 1806. Two Clatsop women came with hats of cedar bark and beargrass, which the captains had ordered after measuring their heads. They fitted exactly. Lewis thought them as good against rain as any hat he had seen. The party bought all of them, and gave them to the men.",
+ "errand": {
+  "at": "fort_gate",
+  "label": "Try on a hat",
+  "offset": [
+   7,
+   3
+  ]
+ },
+ "when": {
+  "region": "fort_clatsop",
+  "from": [
+   "1806-02-22",
+   9
+  ],
+  "requires": {
+   "standing_at_least": [
+    "clatsop_chinook",
+    -39
+   ]
+  }
+ },
+ "nation": "clatsop_chinook",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-feb-1806/",
+  "https://lewis-clark.org/day-by-day/30-jan-1806/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "hats",
+ "nodes": {
+  "hats": {
+   "lines": [
+    {
+     "speaker": "Woman",
+     "text": "Put it on. You told me that your head was this big. I did not believe it. I made it anyway."
+    },
+    {
+     "speaker": "Lewis",
+     "text": "It fits. It is the first thing that has fitted since Fort Mandan."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Buy every one, for the men",
+     "cost": [
+      [
+       "fish_hooks",
+       200
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        7
+       ]
+      },
+      {
+       "hearten": 7
+      },
+      {
+       "flag": "cedar_hats"
+      }
+     ],
+     "next": "all"
+    },
+    {
+     "label": "Ask who the man in the canoe is, on the brim",
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        5
+       ]
+      }
+     ],
+     "next": "who"
+    },
+    {
+     "label": "Just the two",
+     "cost": [
+      [
+       "fish_hooks",
+       20
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        3
+       ]
+      }
+     ],
+     "next": "two"
+    }
+   ]
+  },
+  "who": {
+   "lines": [
+    {
+     "speaker": "Woman",
+     "text": "My uncle. That is the whale. That is him, not getting it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Buy every one",
+     "cost": [
+      [
+       "fish_hooks",
+       200
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        6
+       ]
+      },
+      {
+       "hearten": 7
+      },
+      {
+       "flag": "cedar_hats"
+      }
+     ],
+     "next": "all"
+    },
+    {
+     "label": "Just that one",
+     "cost": [
+      [
+       "fish_hooks",
+       10
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "clatsop_chinook",
+        4
+       ]
+      }
+     ],
+     "next": "two"
+    }
+   ]
+  },
+  "all": {
+   "effects": [
+    {
+     "journal": "The women brought hats made of cedar bark and bear grass, wrought with the fingers so closely that it casts the rain most effectually. We had given them the measure of our heads, and they fit us very well."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Sgt. Gass",
+     "text": "The rain goes down the outside. Captain, it goes down the outside!"
+    }
+   ],
+   "end": true
+  },
+  "two": {
+   "effects": [
+    {
+     "journal": "Bought hats of the Clatsop, of the form that was in vogue in the United States and Great Britain in 1800. These were made by people who have seen that, and improved it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "I'll have yours when you're done with it, Captain."
+    }
+   ],
+   "end": true
+  }
+ }
+}

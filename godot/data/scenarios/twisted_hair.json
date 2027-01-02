@@ -1,0 +1,278 @@
+{
+ "id": "twisted_hair",
+ "title": "The chief who was fishing",
+ "note": "23 September 1805. Twisted Hair had come up from his fishing camp with Clark. He was about sixty-five, and the journals call him cheerful and sincere. With the great chief away at war he did most of the talking. He had drawn the river on a white elk skin: two sleeps to one fork, five to the falls, and people fishing all the way. The captains gave out medals, a flag, shirts, knives and tobacco, and bought all the food they could.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-09-23",
+  "after_hour": 10,
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "cast": [
+  {
+   "id": "nimiipuu",
+   "name": "Twisted Hair",
+   "outfit": "nimiipuu",
+   "hat": false,
+   "count": 9
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 12.0,
+  "prompt": "Sit down with Twisted Hair"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://lewis-clark.org/day-by-day/23-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "comes",
+ "nodes": {
+  "comes": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "That's him coming over now. Twisted Hair. He was fishing when I found him, and he was not pleased."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Go and sit down with him",
+     "next": "sit"
+    }
+   ]
+  },
+  "sit": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "You are very thin. I did not like to say so before."
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "They did not sit with you, the first night. I was fishing. I have talked to them about it.",
+     "when": {
+      "flag": "a_cold_night"
+     }
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "The old woman says that you asked who she was. She has told it to everyone, twice.",
+     "when": {
+      "flag": "asked_who_she_is"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "He's drawn it on an elk skin. Look. That's the river. That's another one. These are sleeps."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I'd lay a compass to it, if the good one weren't at the bottom of the Missouri.",
+     "when": {
+      "flag": "compass_lost"
+     }
+    },
+    {
+     "speaker": "Twisted Hair",
+     "text": "One of my young men has an axe from your side. Thin, with holes in it. It came over the mountains from hand to hand. It was here before you.",
+     "when": {
+      "flag": "war_axes"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "That's Shields's work. I stood there and watched him make it.",
+     "when": {
+      "flag": "war_axes"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Medals for the chiefs, and the flag for the one who is away",
+     "cost": [
+      [
+       "medals",
+       3
+      ],
+      [
+       "flags",
+       1
+      ],
+      [
+       "tobacco",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "label": "Shirts, knives and tobacco, to everyone you can",
+     "cost": [
+      [
+       "calico_shirts",
+       2
+      ],
+      [
+       "knives",
+       6
+      ],
+      [
+       "tobacco",
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "label": "Say that you have little to give, and that you are grateful",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        5
+       ]
+      }
+     ],
+     "next": "ask"
+    }
+   ]
+  },
+  "ask": {
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "What is it that you want? Not food. I know about the food."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Trees big enough for canoes, and someone to show us how",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      },
+      {
+       "flag": "asked_for_trees"
+      }
+     ],
+     "next": "trees"
+    },
+    {
+     "label": "Somebody to come down the river with us",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        4
+       ]
+      },
+      {
+       "flag": "twisted_hair_comes"
+      }
+     ],
+     "next": "joins"
+    },
+    {
+     "label": "Peace, between you and the Shoshone",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        -2
+       ]
+      },
+      {
+       "flag": "spoke_for_peace"
+      }
+     ],
+     "next": "peace"
+    }
+   ]
+  },
+  "trees": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "flag": "knows_burning"
+    },
+    {
+     "journal": "The chief will go with us to where there are trees for canoes, and has looked at our axes, and laughed, and begged our pardon."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "Down there, where the rivers meet. They are big, and your axes are small. I have seen them. My people do it with fire."
+    }
+   ],
+   "end": true
+  },
+  "joins": {
+   "effects": [
+    {
+     "hearten": 4
+    },
+    {
+     "journal": "Twisted Hair will go with us as far as the falls. We found him a cheerful man with apparent sincerity."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "I had meant to fish. But you will hit every rock in it. I will come."
+    }
+   ],
+   "end": true
+  },
+  "peace": {
+   "effects": [
+    {
+     "hearten": 2
+    },
+    {
+     "journal": "Recommended peace to the chief. He was polite about it."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "The great chief is doing that now. He has gone to talk to them. He took all his arrows."
+    }
+   ],
+   "end": true
+  }
+ }
+}

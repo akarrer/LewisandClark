@@ -1,0 +1,203 @@
+{
+ "id": "empty_prairie",
+ "title": "The roots still warm",
+ "note": "What is found if word of the Corps has crossed the mountains ahead of it and was bad. Invented. In history some women did take their children to the woods when Lewis rode in, and the men came out to meet him.",
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-20",
+   9
+  ],
+  "requires": {
+   "standing_below": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-sep-1805/",
+  "https://lewis-clark.org/day-by-day/22-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "smoke",
+ "nodes": {
+  "smoke": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "The ovens are hot. Nobody is here. They went into the trees when we came out of them."
+    },
+    {
+     "speaker": "Clark",
+     "text": "There's food in every one of these. There's tons of it."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Yes. They would like to see what you do about that."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Eat what will keep us alive, and leave double its worth",
+     "cost": [
+      [
+       "blue_beads",
+       3
+      ],
+      [
+       "knives",
+       10
+      ],
+      [
+       "awls",
+       20
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        60
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.2,
+        "why": "we have killed nobody"
+       }
+      ]
+     },
+     "pass": "came",
+     "fail": "watch"
+    },
+    {
+     "label": "Touch nothing. Sit down in the open, and wait, hungry",
+     "effects": [
+      {
+       "fatigue": [
+        "gass",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "ordway",
+        12
+       ]
+      },
+      {
+       "fatigue": [
+        "pryor",
+        12
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "no_deed": "blood"
+        },
+        "add": 0.15,
+        "why": "we have killed nobody"
+       }
+      ]
+     },
+     "pass": "came",
+     "fail": "watch"
+    },
+    {
+     "label": "Load all that the horses will carry",
+     "effects": [
+      {
+       "deed": [
+        "theft",
+        "nez_perce"
+       ]
+      },
+      {
+       "give": [
+        "fresh_meat",
+        200
+       ]
+      },
+      {
+       "flag": "robbed_weippe"
+      }
+     ],
+     "next": "took"
+    }
+   ]
+  },
+  "came": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      34
+     ]
+    },
+    {
+     "flag": "she_spoke"
+    },
+    {
+     "hearten": 6
+    },
+    {
+     "journal": "An old woman walked out of the woods to us. After a while there were others behind her."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "An old woman. By herself. She says that she told them you would do that, and now she would like some of them to say that she was right."
+    }
+   ],
+   "end": true
+  },
+  "watch": {
+   "effects": [
+    {
+     "hearten": -8
+    },
+    {
+     "journal": "The Nez Perce keep to the woods. We shall have to find our own trees, and our own river."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "There is someone behind every tree. They will stay there until we go."
+    }
+   ],
+   "end": true
+  },
+  "took": {
+   "effects": [
+    {
+     "hearten": -10
+    },
+    {
+     "journal": "Took roots and dried salmon from the village. I did not count how many kettles it had been meant to fill."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "That's somebody's whole winter, Captain."
+    }
+   ],
+   "end": true
+  }
+ }
+}

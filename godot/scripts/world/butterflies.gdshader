@@ -45,6 +45,8 @@ void vertex() {
 	// Closing the wings narrows the silhouette: that flicker is the whole read.
 	VERTEX.x *= size * INSTANCE_CUSTOM.z * open;
 	VERTEX.y *= size * INSTANCE_CUSTOM.z;
+	// Folded away a stride from the eye, where one would fill the picture.
+	VERTEX *= smoothstep(1.6, 3.2, distance(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD));
 }
 
 void fragment() {

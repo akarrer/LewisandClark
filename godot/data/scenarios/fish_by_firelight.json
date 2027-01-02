@@ -1,0 +1,142 @@
+{
+ "id": "fish_by_firelight",
+ "title": "The fishing camp",
+ "note": "21 September 1805. Clark rode down to the river to find Twisted Hair, and got there near midnight: a camp of five women and three children, and the chief fishing on an island, who was called across, and took a medal, and sat up talking by signs until one in the morning.",
+ "errand": {
+  "at": "fishing_camp",
+  "label": "Go down to the fishing fire",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "weippe",
+  "from": [
+   "1805-09-21",
+   17
+  ],
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/21-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He is out there, on the stones. He says he has nearly got one."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Wait till he has it",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        7
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "fish"
+    },
+    {
+     "label": "Wade out to him",
+     "effects": [
+      {
+       "fatigue": [
+        "clark",
+        6
+       ]
+      },
+      {
+       "standing": [
+        "nez_perce",
+        5
+       ]
+      }
+     ],
+     "next": "wade"
+    },
+    {
+     "label": "Call him in, and give him a medal",
+     "cost": [
+      [
+       "medals",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      }
+     ],
+     "next": "medal"
+    }
+   ]
+  },
+  "fish": {
+   "effects": [
+    {
+     "give": [
+      "fresh_meat",
+      20
+     ]
+    },
+    {
+     "journal": "Sat on the bank till he had his fish. He gave it to us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "There! You see? He was only waiting until somebody was watching."
+    }
+   ],
+   "end": true
+  },
+  "wade": {
+   "effects": [
+    {
+     "journal": "Waded out to the chief. I am told that I walk like a horse."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "You have frightened every fish in this river. Sit down. Who are you?"
+    }
+   ],
+   "end": true
+  },
+  "medal": {
+   "effects": [
+    {
+     "journal": "Gave the chief a medal, and we smoked until one o'clock in the morning."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Twisted Hair",
+     "text": "It is a man's face. Is it you? It is better looking than you."
+    }
+   ],
+   "end": true
+  }
+ }
+}

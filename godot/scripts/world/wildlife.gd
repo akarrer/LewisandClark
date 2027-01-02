@@ -17,7 +17,11 @@ const DEER := Color(0.62, 0.44, 0.28)
 ## it stays, how loosely a group stands, and its size against an elk.
 const HERDS := {
 	"elk": {"ground": "upland", "clear_of": 140.0, "spread": 16.0, "size": 1.0},
+	"bison": {"ground": "upland", "clear_of": 110.0, "spread": 24.0, "size": 1.12},
+	"pronghorn": {"ground": "upland", "clear_of": 70.0, "spread": 12.0, "size": 0.64},
 	"deer": {"ground": "edge", "clear_of": 90.0, "spread": 6.0, "size": 0.62},
+	"horse": {"ground": "upland", "clear_of": 60.0, "spread": 20.0, "size": 0.95},
+	"bear": {"ground": "upland", "clear_of": 0.0, "spread": 9.0, "size": 1.0},
 }
 ## Every group a Region may ask for, and the fields each one must give.
 const GROUPS := {
@@ -76,7 +80,13 @@ func _place_herds(spec: Dictionary) -> void:
 		if placed >= int(spec["groups"]):
 			break
 		var c := Vector3(_rng.randf_range(40, 980), 0, _rng.randf_range(40, 980))
-		if not terrain.walkable(c.x, c.z) or not _keeps_to(c, str(how["ground"])):
+		if spec.has("at"):   # about a named place, some way off from it
+			var at: Vector3 = terrain.points[str(spec["at"])]
+			var off := Vector3(0, 0, _rng.randf_range(26.0, 60.0)).rotated(Vector3.UP, _rng.randf() * TAU)
+			c = Vector3(at.x, 0, at.z) + off
+			if not terrain.walkable(c.x, c.z):
+				continue
+		elif not terrain.walkable(c.x, c.z) or not _keeps_to(c, str(how["ground"])):
 			continue
 		if _near_points(c, float(how["clear_of"])):
 			continue
@@ -84,9 +94,20 @@ func _place_herds(spec: Dictionary) -> void:
 			var animal: Node3D
 			if kind == "elk":
 				animal = quadruped(ELK, i == 0, true)
+			elif kind == "bison":
+				animal = bison(i % 3 == 0)
+			elif kind == "bear":
+				animal = bear(i == 0)
+			elif kind == "horse":
+				animal = horse(_rng.randi() % 64, false)
+			elif kind == "pronghorn":
+				animal = pronghorn(i % 3 == 0)
 			else:
 				animal = quadruped(DEER, i == 0 and _rng.randf() < 0.5, false)
+			var kin := _animals.size()
 			_add(animal, c + Vector3(_rng.randf_range(-spread, spread), 0, _rng.randf_range(-spread, spread)), float(how["size"]))
+			_animals[kin]["bold"] = kind == "bear"
+			_animals[kin]["tame"] = kind == "horse"
 		placed += 1
 
 
@@ -110,6 +131,7 @@ func _add(animal: Node3D, p: Vector3, size: float) -> void:
 	animal.scale = Vector3.ONE * size * _rng.randf_range(0.9, 1.08)
 	p.y = terrain.height_at(p.x, p.z)
 	animal.position = p
+	_stand_in(animal)
 	add_child(animal)
 	_animals.append({
 		"node": animal, "home": p, "pos": p, "heading": _rng.randf() * TAU,
@@ -117,9 +139,108 @@ func _add(animal: Node3D, p: Vector3, size: float) -> void:
 	})
 
 
+## An animal is some twenty pieces, so that it can walk and graze. Past this it is
+## drawn as one, the same shape and colours, standing with its head down; but
+## whoever looks through the spyglass sees the animal itself.
+const WHOLE := 100.0
+static var _baked := {}
+var _near_parts: Array[GeometryInstance3D] = []
+var _glass_up := false
+
+
+func _stand_in(animal: Node3D) -> void:
+	var neck: Node3D = animal.get_node_or_null("Neck")
+	if neck:
+		neck.rotation.x = deg_to_rad(44.0)
+	var parts: Array[MeshInstance3D] = []
+	var key := ""
+	for c in animal.find_children("*", "MeshInstance3D", true, false):
+		var m := c as MeshInstance3D
+		if m.mesh == null or m.mesh.get_surface_count() != 1 or not m.visible:
+			continue
+		parts.append(m)
+		var colour := (m.material_override as StandardMaterial3D).albedo_color if m.material_override is StandardMaterial3D else Color.BLACK
+		key += "%s%s%s" % [_within(m, animal), colour, m.mesh.get_aabb()]
+	if not _baked.has(key):
+		var v := PackedVector3Array()
+		var nrm := PackedVector3Array()
+		var col := PackedColorArray()
+		var idx := PackedInt32Array()
+		for m in parts:
+			var t := _within(m, animal)
+			var turn := t.basis.inverse().transposed()
+			var from := m.mesh.surface_get_arrays(0)
+			var colour := (m.material_override as StandardMaterial3D).albedo_color.srgb_to_linear() if m.material_override is StandardMaterial3D else Color.BLACK
+			var first := v.size()
+			var own: Variant = from[Mesh.ARRAY_COLOR]   # painted by the vertex already
+			for i in from[Mesh.ARRAY_VERTEX].size():
+				v.append(t * from[Mesh.ARRAY_VERTEX][i])
+				col.append(colour * own[i] if own != null else colour)
+			for w in from[Mesh.ARRAY_NORMAL]:
+				nrm.append((turn * w).normalized())
+			if from[Mesh.ARRAY_INDEX] == null:
+				for i in v.size() - first:
+					idx.append(first + i)
+			else:
+				for i in from[Mesh.ARRAY_INDEX]:
+					idx.append(first + i)
+		var all := []
+		all.resize(Mesh.ARRAY_MAX)
+		all[Mesh.ARRAY_VERTEX] = v
+		all[Mesh.ARRAY_NORMAL] = nrm
+		all[Mesh.ARRAY_COLOR] = col
+		all[Mesh.ARRAY_INDEX] = idx
+		var one := ArrayMesh.new()
+		one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.9
+		one.surface_set_material(0, mat)
+		_baked[key] = one
+	var far := MeshInstance3D.new()
+	far.name = "Far"
+	far.mesh = _baked[key]
+	far.visibility_range_begin = WHOLE
+	far.visibility_range_end = 900.0
+	for m in parts:
+		m.set_meta("end", m.visibility_range_end)
+		m.visibility_range_end = WHOLE
+		_near_parts.append(m)
+	animal.add_child(far)
+	if neck:
+		neck.rotation.x = 0.0
+
+
+static func _within(m: Node3D, top: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n := m
+	while n != top:
+		t = n.transform * t
+		n = n.get_parent() as Node3D
+	return t
+
+
+func _raise_glass(up: bool) -> void:
+	_glass_up = up
+	for m in _near_parts:
+		m.visibility_range_end = float(m.get_meta("end")) if up else WHOLE
+	for a in _animals:
+		var far: Node3D = (a["node"] as Node3D).get_node_or_null("Far")
+		if far:
+			far.visible = not up
+
+
 ## Game time, not the wall clock: under Movie Maker (and any slow frame) the
 ## wall clock runs ahead of the game, and everything timed by it raced.
 var _clock := 0.0
+
+
+var _turn := 0
+
+
+static func turns_at(away: float) -> int:
+	## How many frames an undisturbed animal this far off waits between moves.
+	return 1 if away < 70.0 else 3 if away < 140.0 else 8 if away < 350.0 else 16
 
 
 func _process(delta: float) -> void:
@@ -129,14 +250,37 @@ func _process(delta: float) -> void:
 	_wade(delta, t)
 	_loaf(delta, t)
 	var leader := watch.global_position if watch else Vector3.INF
-	for a in _animals:
-		var n: Node3D = a["node"]
+	_turn += 1
+	var glass := watch is Leader and (watch as Leader).glass_amount > 0.05
+	if glass != _glass_up:
+		_raise_glass(glass)
+	var frame := delta
+	for k in _animals.size():
+		var a := _animals[k]
 		var pos: Vector3 = a["pos"]
+		# A herd is thousands of pieces, and a far one grazing moves a hair's
+		# breadth in a frame: they take turns, each catching up on what it is owed.
+		# Not the near ones, nor any that run, nor through the spyglass.
+		var owed: float = float(a.get("owed", 0.0)) + frame
+		if float(a["flee"]) <= 0.0 and not glass and (_turn + k) % turns_at(pos.distance_to(leader)) != 0:
+			a["owed"] = owed
+			continue
+		a["owed"] = 0.0
+		delta = minf(owed, 0.5)
+		var n: Node3D = a["node"]
 		var home: Vector3 = a["home"]
 		var ph: float = a["phase"]
 		# Wary: a man on foot inside ~45 m sends them trotting off, away from him.
 		var away := Vector3(pos.x - leader.x, 0, pos.z - leader.z)
-		if shy and away.length() < 45.0:
+		var bold := bool(a.get("bold", false))
+		if bold and shy and away.length() < 42.0 and float(a["flee"]) <= 0.0:
+			# A bear does not run from a man. It stops, and turns to look at him,
+			# and only goes when he keeps coming.
+			a["heading"] = lerp_angle(float(a["heading"]), atan2(-away.x, -away.z), delta * 2.0)
+			a["eyeing"] = true
+		else:
+			a["eyeing"] = false
+		if shy and away.length() < (16.0 if bold else 5.0 if a.get("tame", false) else 45.0):
 			a["flee"] = 6.0
 			a["heading"] = lerp_angle(float(a["heading"]), atan2(away.x, away.z), 0.1)
 		a["flee"] = maxf(float(a["flee"]) - delta, 0.0)
@@ -147,7 +291,7 @@ func _process(delta: float) -> void:
 		if to_home.length() > 30.0 and not fleeing:
 			a["heading"] = lerp_angle(float(a["heading"]), atan2(to_home.x, to_home.z), delta * 0.5)
 		a["heading"] = float(a["heading"]) + drift * delta * 0.2
-		var grazing := sin(t * 0.3 + ph) > -0.3
+		var grazing := sin(t * 0.3 + ph) > -0.3 and not bool(a["eyeing"])
 		var speed := 5.0 if fleeing else (float(a["speed"]) if grazing else 0.0)
 		var h := float(a["heading"])
 		pos += Vector3(sin(h), 0, cos(h)) * speed * delta
@@ -247,6 +391,157 @@ static func quadruped(coat: Color, antlered: bool, rump_patch: bool) -> Node3D:
 				var tine := Props.cylinder(0.014, 0.34, bone, Vector3(side * (0.18 + k * 0.06), 1.0 + k * 0.2, 0.2 - k * 0.12), 0.006)
 				tine.rotation_degrees = Vector3(40, 0, side * -10.0)
 				neck.add_child(tine)
+	for c in a.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).visibility_range_end = 700.0
+	return a
+
+
+static func pronghorn(buck: bool) -> Node3D:
+	## Clark's "buck goat" of 14 September 1804: tan over, white under and behind,
+	## two white bars on the throat, and in the buck short black horns with a fork.
+	var white := Color(0.90, 0.86, 0.76)
+	var a := quadruped(Color(0.72, 0.50, 0.30), false, false)
+	a.add_child(_blob(Vector3(0.56, 0.42, 1.35), white, Vector3(0, 1.04, 0.02)))
+	a.add_child(_blob(Vector3(0.56, 0.56, 0.36), white, Vector3(0, 1.27, -0.74)))
+	var neck: Node3D = a.get_node("Neck")
+	for y in [0.18, 0.40]:
+		neck.add_child(_blob(Vector3(0.27, 0.11, 0.30), white, Vector3(0, y, 0.20 + y * 0.28)))
+	if buck:
+		for side in [-1.0, 1.0]:
+			var horn := Props.cylinder(0.038, 0.40, Color(0.10, 0.08, 0.07), Vector3(side * 0.10, 1.00, 0.24), 0.012)
+			horn.rotation_degrees = Vector3(-8, 0, side * -12.0)
+			neck.add_child(horn)
+			var prong := Props.cylinder(0.022, 0.15, Color(0.10, 0.08, 0.07), Vector3(side * 0.11, 1.00, 0.32), 0.008)
+			prong.rotation_degrees.x = 55.0
+			neck.add_child(prong)
+	for c in a.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).visibility_range_end = 700.0
+	return a
+
+
+static func bison(bull: bool, snowed := false) -> Node3D:
+	return preload("res://scripts/world/bison.gd").build(bull, snowed)
+
+
+static func horse(which: int, kept: bool) -> Node3D:
+	## Lewis thought most of the Shoshone horses would make a figure on the south
+	## side of the James River. Every colour, and a good many of them pied.
+	## ``kept``: a man's own, with feathers in the mane and a robe to ride on.
+	var coats := [Color(0.36, 0.20, 0.12), Color(0.46, 0.27, 0.15), Color(0.17, 0.12, 0.10), Color(0.62, 0.48, 0.31), Color(0.58, 0.55, 0.51), Color(0.30, 0.17, 0.11)]
+	var coat: Color = coats[which % coats.size()]
+	var pied := which % 5 == 1 or which % 5 == 3
+	var white := Color(0.86, 0.82, 0.74)
+	var mane := Color(0.10, 0.08, 0.07) if which % 3 != 2 else Color(0.66, 0.60, 0.50)
+	var hoof := Color(0.14, 0.12, 0.11)
+	var a := Node3D.new()
+	var body := _blob(Vector3(0.60, 0.68, 1.45), coat, Vector3(0, 1.16, -0.02))
+	body.name = "Body"
+	a.add_child(body)
+	a.add_child(_blob(Vector3(0.60, 0.68, 0.72), coat, Vector3(0, 1.20, -0.52)))   # quarters
+	a.add_child(_blob(Vector3(0.54, 0.74, 0.62), coat, Vector3(0, 1.17, 0.48)))    # chest
+	a.add_child(_blob(Vector3(0.22, 0.30, 0.70), coat, Vector3(0, 1.42, 0.38)))    # withers
+	if pied:
+		a.add_child(_blob(Vector3(0.62, 0.50, 0.56), white, Vector3(0.012, 1.20, -0.16)))
+		a.add_child(_blob(Vector3(0.58, 0.44, 0.42), white, Vector3(-0.02, 1.30, -0.62)))
+	for lx in [-0.17, 0.17]:
+		for lz in [-0.60, 0.56]:
+			var hip := Node3D.new()
+			hip.name = "Leg%s%s" % ["F" if lz > 0.0 else "H", "R" if lx > 0.0 else "L"]
+			hip.position = Vector3(lx, 1.0, lz)
+			a.add_child(hip)
+			hip.add_child(_blob(Vector3(0.20, 0.58, 0.28 if lz < 0.0 else 0.22), coat, Vector3(0, -0.10, 0)))
+			hip.add_child(Props.cylinder(0.070, 0.40, coat, Vector3(0, -0.34, 0), 0.050))
+			var knee := Node3D.new()
+			knee.name = "Knee"
+			knee.position = Vector3(0, -0.52, 0)
+			hip.add_child(knee)
+			var sock := white if (which + int(lz > 0.0) + int(lx > 0.0) * 2) % 5 == 0 else coat.darkened(0.35)
+			knee.add_child(Props.cylinder(0.045, 0.42, sock, Vector3(0, -0.20, 0), 0.036))
+			knee.add_child(Props.cylinder(0.066, 0.09, hoof, Vector3(0, -0.44, 0.015), 0.050))
+	var tail := Node3D.new()
+	tail.name = "Tail"
+	tail.position = Vector3(0, 1.38, -0.84)
+	a.add_child(tail)
+	tail.add_child(_blob(Vector3(0.13, 0.86, 0.15), mane, Vector3(0, -0.40, -0.06)))
+	var neck := Node3D.new()
+	neck.name = "Neck"
+	neck.position = Vector3(0, 1.34, 0.62)
+	a.add_child(neck)
+	var crest := _blob(Vector3(0.25, 0.92, 0.42), coat, Vector3(0, 0.26, 0.20))
+	crest.rotation_degrees.x = 36.0
+	neck.add_child(crest)
+	var hair := _blob(Vector3(0.10, 0.86, 0.22), mane, Vector3(0.05, 0.36, 0.07))
+	hair.rotation_degrees.x = 36.0
+	neck.add_child(hair)
+	var head := Node3D.new()
+	head.position = Vector3(0, 0.62, 0.47)
+	head.rotation_degrees.x = 42.0
+	neck.add_child(head)
+	head.add_child(_blob(Vector3(0.23, 0.30, 0.42), coat, Vector3.ZERO))
+	head.add_child(_blob(Vector3(0.155, 0.19, 0.44), coat, Vector3(0, -0.03, 0.24)))
+	head.add_child(_blob(Vector3(0.145, 0.15, 0.17), coat.darkened(0.35), Vector3(0, -0.04, 0.42)))
+	if which % 4 == 0:
+		head.add_child(_blob(Vector3(0.07, 0.06, 0.34), white, Vector3(0, 0.085, 0.16)))
+	head.add_child(_blob(Vector3(0.10, 0.10, 0.24), mane, Vector3(0, 0.15, -0.02)))
+	for side in [-1.0, 1.0]:
+		var ear := Props.cylinder(0.038, 0.15, coat, Vector3(side * 0.075, 0.19, -0.10), 0.006)
+		ear.rotation_degrees.z = side * -10.0
+		head.add_child(ear)
+		head.add_child(_blob(Vector3(0.035, 0.05, 0.055), Color(0.03, 0.025, 0.02), Vector3(side * 0.103, 0.045, 0.06)))
+	if kept:
+		a.add_child(_blob(Vector3(0.64, 0.30, 0.62), Color(0.28, 0.19, 0.13), Vector3(0, 1.40, 0.02)))
+		for y in [0.16, 0.34]:
+			var feather := Props.box(Vector3(0.012, 0.20, 0.045), white, Vector3(0.13, y - 0.02, 0.10 + y * 0.35))
+			feather.rotation_degrees.z = 14.0
+			neck.add_child(feather)
+		tail.add_child(Props.box(Vector3(0.05, 0.05, 0.05), Color(0.50, 0.14, 0.10), Vector3(0, -0.12, -0.10)))
+	for c in a.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).visibility_range_end = 500.0
+	return a
+
+
+static func bear(big: bool) -> Node3D:
+	## Lewis's white bear: a grizzly, the hump higher than the rump, the head
+	## broad and carried low, the coat brown and silvered along the back.
+	var fur := Color(0.40, 0.28, 0.18) if big else Color(0.50, 0.37, 0.24)
+	var tip := Color(0.66, 0.55, 0.41)
+	var dark := fur.darkened(0.45)
+	var a := Node3D.new()
+	var body := _blob(Vector3(0.92, 0.90, 1.75), fur, Vector3(0, 0.92, -0.05))
+	body.name = "Body"
+	a.add_child(body)
+	a.add_child(_blob(Vector3(0.94, 0.94, 0.85), fur, Vector3(0, 0.90, -0.55)))
+	a.add_child(_blob(Vector3(0.86, 1.0, 0.9), fur.darkened(0.1), Vector3(0, 1.0, 0.5)))
+	a.add_child(_blob(Vector3(0.56, 0.5, 0.72), tip, Vector3(0, 1.36, 0.38)))
+	a.add_child(_blob(Vector3(0.60, 0.3, 1.3), tip.darkened(0.15), Vector3(0, 1.24, -0.3)))
+	for lx in [-0.28, 0.28]:
+		for lz in [-0.66, 0.58]:
+			var hip := Node3D.new()
+			hip.name = "Leg%s%s" % ["F" if lz > 0.0 else "H", "R" if lx > 0.0 else "L"]
+			hip.position = Vector3(lx, 0.82, lz)
+			a.add_child(hip)
+			hip.add_child(_blob(Vector3(0.36, 0.72, 0.42), fur.darkened(0.2), Vector3(0, -0.16, 0)))
+			var knee := Node3D.new()
+			knee.name = "Knee"
+			knee.position = Vector3(0, -0.40, 0)
+			hip.add_child(knee)
+			knee.add_child(Props.cylinder(0.14, 0.42, dark, Vector3(0, -0.18, 0), 0.12))
+			knee.add_child(_blob(Vector3(0.30, 0.16, 0.44), dark, Vector3(0, -0.35, 0.08)))
+			for c in 4:
+				knee.add_child(Props.box(Vector3(0.022, 0.03, 0.12), Color(0.80, 0.74, 0.60), Vector3(-0.08 + c * 0.053, -0.38, 0.32)))
+	var neck := Node3D.new()
+	neck.name = "Neck"
+	neck.position = Vector3(0, 1.08, 0.82)
+	a.add_child(neck)
+	neck.add_child(_blob(Vector3(0.62, 0.62, 0.70), fur.darkened(0.08), Vector3(0, 0.0, 0.12)))
+	neck.add_child(_blob(Vector3(0.52, 0.46, 0.50), fur, Vector3(0, 0.04, 0.48)))
+	neck.add_child(_blob(Vector3(0.25, 0.23, 0.40), tip.darkened(0.1), Vector3(0, -0.05, 0.76)))
+	neck.add_child(_blob(Vector3(0.12, 0.09, 0.08), Color(0.06, 0.05, 0.05), Vector3(0, -0.01, 0.95)))
+	for side in [-1.0, 1.0]:
+		neck.add_child(_blob(Vector3(0.15, 0.16, 0.08), dark, Vector3(side * 0.21, 0.27, 0.42)))
+		neck.add_child(_blob(Vector3(0.05, 0.05, 0.04), Color(0.04, 0.03, 0.03), Vector3(side * 0.12, 0.09, 0.715)))
+	if big:
+		a.scale = Vector3.ONE * 1.12
 	for c in a.find_children("*", "GeometryInstance3D", true, false):
 		(c as GeometryInstance3D).visibility_range_end = 700.0
 	return a

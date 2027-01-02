@@ -1,0 +1,228 @@
+{
+ "id": "three_boys",
+ "title": "Three boys in the grass",
+ "note": "20 September 1805. Clark had come ahead with six hunters to find anything that could be eaten. Out of the trees on to the prairie, he saw three boys, who ran and hid in the grass. He found two of them, gave them pieces of ribbon, and sent them on to the village. A man came out, with great caution, to bring him in.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-09-20",
+  "after_hour": 9,
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "cast": [
+  {
+   "id": "nimiipuu",
+   "name": "Boy",
+   "outfit": "nimiipuu",
+   "hat": false,
+   "count": 3,
+   "size": 0.72
+  }
+ ],
+ "stage": {
+  "from": "boys_from",
+  "to": "boys_grass",
+  "radius": 9.0,
+  "prompt": "Go over to where they hid"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-sep-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "trees",
+ "nodes": {
+  "trees": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Grass. That's grass. It's level."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "There are three boys in it. They have gone flat. They think we have not seen them."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I walked every foot of that. Everybody did. I could tell you how many feet.",
+     "when": {
+      "flag": "over_on_foot"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "label": "Get down, and give your gun to somebody",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      }
+     ],
+     "next": "near"
+    },
+    {
+     "label": "Ride up to them",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        -3
+       ]
+      }
+     ],
+     "next": "near"
+    },
+    {
+     "label": "Ride round them, for the village",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        -6
+       ]
+      }
+     ],
+     "next": "round"
+    }
+   ]
+  },
+  "near": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "One there, one there. The third one is very good. I have lost him."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ribbon for each of them, and point to the village",
+     "note": "Torn from a shirt. There is no ribbon left.",
+     "cost": [
+      [
+       "calico_shirts",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        8
+       ]
+      },
+      {
+       "hearten": 3
+      },
+      {
+       "flag": "gave_the_boys_ribbon"
+      }
+     ],
+     "next": "go"
+    },
+    {
+     "label": "Sit down in the grass, and wait for the third one",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        10
+       ]
+      },
+      {
+       "hearten": 4
+      },
+      {
+       "flag": "found_the_third_boy"
+      }
+     ],
+     "next": "third"
+    },
+    {
+     "label": "Keep one with you, to show the way",
+     "note": "He will be let go at the village.",
+     "effects": [
+      {
+       "deed": [
+        "hostage",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "kept"
+    }
+   ]
+  },
+  "go": {
+   "effects": [
+    {
+     "journal": "Met three Indian boys, who ran and hid themselves in the grass. I searched and found two of them, gave them small pieces of ribbon, and sent them forward to the village."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Look at them run. I could not do that today for a whole elk."
+    }
+   ],
+   "end": true
+  },
+  "third": {
+   "effects": [
+    {
+     "journal": "Two boys came out when I sat down. The third was behind me the whole time, close enough to have my hat."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "I can see his foot."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Do not say so. Let him have it."
+    }
+   ],
+   "end": true
+  },
+  "kept": {
+   "effects": [
+    {
+     "hearten": -4
+    },
+    {
+     "journal": "Brought one of three boys with us to the village. There was a man at the edge of it who did not speak to me."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "He is not crying. He is looking at each of us, so that he can tell them how many."
+    }
+   ],
+   "end": true
+  },
+  "round": {
+   "effects": [
+    {
+     "journal": "Saw three boys, and went by them."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They will be there before us, and they will tell it their way."
+    }
+   ],
+   "end": true
+  }
+ }
+}

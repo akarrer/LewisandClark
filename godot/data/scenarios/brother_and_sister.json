@@ -1,0 +1,218 @@
+{
+ "id": "brother_and_sister",
+ "title": "Somebody she knew",
+ "note": "17 August 1805. Clark came up with the boats, and Sacagawea ahead of him began to dance, pointing, and sucking her fingers, which meant that these were the people who had nursed her. A young woman pushed through the crowd to her: they had been taken together, and the other had got away. Later, called into the tent to interpret, she knew Cameahwait for her brother, and ran and threw her blanket over him. She interpreted, and had to stop, and went on. They named the place Camp Fortunate.",
+ "when": {
+  "region": "camp_fortunate",
+  "date": "1805-08-17",
+  "after_hour": 9,
+  "requires": {
+   "standing_at_least": [
+    "shoshone",
+    -39
+   ]
+  }
+ },
+ "nation": "shoshone",
+ "cast": [
+  {
+   "id": "shoshone",
+   "name": "Cameahwait",
+   "outfit": "shoshone",
+   "hat": false,
+   "count": 13
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "forks_meeting",
+  "radius": 14.0,
+  "prompt": "Meet them at the forks"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/17-aug-1805/",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "boats",
+ "nodes": {
+  "boats": {
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "Sacagawea saw them before I did. She started to dance. I've never seen her do that."
+    },
+    {
+     "speaker": "York",
+     "text": "There's a girl run out to her, Captain. They've got hold of each other. Neither one's going to let go."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Leave them be, as long as they like",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        6
+       ]
+      },
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "tent"
+    },
+    {
+     "label": "Call Sacagawea in. The chief is waiting",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        -3
+       ]
+      }
+     ],
+     "next": "tent"
+    }
+   ]
+  },
+  "tent": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "From us to Labiche in French, to Charbonneau, to her in Hidatsa, and to them. If a word gets through it'll be a wonder."
+    },
+    {
+     "speaker": "Charbonneau",
+     "text": "Wait. Wait. She says... she does not say anything. She has put her blanket over the chief."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Wait",
+     "next": "brother"
+    },
+    {
+     "label": "Go out, and take everyone with you",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        6
+       ]
+      },
+      {
+       "flag": "left_them_alone"
+      }
+     ],
+     "next": "brother"
+    }
+   ]
+  },
+  "brother": {
+   "lines": [
+    {
+     "speaker": "Charbonneau",
+     "text": "It is her brother. This one. The chief. He is her brother."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Coat, medal and tobacco for him, and a medal for each of the others",
+     "cost": [
+      [
+       "chief_coats",
+       1
+      ],
+      [
+       "medals",
+       3
+      ],
+      [
+       "tobacco",
+       3
+      ]
+     ],
+     "effects": [
+      {
+       "deed": [
+        "gift",
+        "shoshone"
+       ]
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "label": "Show them York, the dog, and the air gun",
+     "note": "They had wondered at all three, in that order.",
+     "effects": [
+      {
+       "standing": [
+        "shoshone",
+        5
+       ]
+      },
+      {
+       "hearten": 3
+      }
+     ],
+     "next": "ask"
+    },
+    {
+     "label": "Ask for the horses",
+     "next": "ask"
+    }
+   ]
+  },
+  "ask": {
+   "effects": [
+    {
+     "standing": [
+      "shoshone",
+      8
+     ]
+    },
+    {
+     "hearten": 8
+    },
+    {
+     "flag": "cameahwait_promised"
+    },
+    {
+     "horses": 3
+    },
+    {
+     "journal": "The meeting of those people was really affecting. We made them sensible of our dependence on them, and they promised us horses. Spirits are high."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Cameahwait",
+     "text": "You want horses to go over the mountains. There are not enough here. I will go and bring the rest of my people, and theirs."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "You have brought me one person. I did not think that anyone could bring me one person."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "You went outside, and you took your men with you. I saw that.",
+     "when": {
+      "flag": "left_them_alone"
+     }
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "I have kept the note that you gave me. I would like one of your people to tell me what it says.",
+     "when": {
+      "flag": "lied_to_cameahwait"
+     }
+    }
+   ],
+   "end": true
+  }
+ }
+}

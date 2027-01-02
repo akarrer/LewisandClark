@@ -1,0 +1,61 @@
+{
+ "id": "rest",
+ "title": "By the fire",
+ "note": "Rest (CONTEXT.md): passes time in camp. It breaks off when anything comes due.",
+ "errand": {
+  "at": "camp",
+  "label": "Rest by the fire",
+  "offset": [
+   0,
+   9
+  ]
+ },
+ "when": {},
+ "start": "fire",
+ "nodes": {
+  "fire": {
+   "lines": [
+    {
+     "speaker": "York",
+     "text": "Fire's good, Captain. Sit a while?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Until evening",
+     "when": {
+      "before_hour": 17
+     },
+     "effects": [
+      {
+       "rest": 18
+      }
+     ],
+     "next": "up"
+    },
+    {
+     "label": "Until morning",
+     "effects": [
+      {
+       "rest": 6
+      }
+     ],
+     "next": "up"
+    },
+    {
+     "label": "Not now",
+     "next": "up"
+    }
+   ]
+  },
+  "up": {
+   "end": true,
+   "effects": [
+    {
+     "again": true
+    }
+   ],
+   "lines": []
+  }
+ }
+}

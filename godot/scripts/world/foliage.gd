@@ -18,6 +18,7 @@ var rng := RandomNumberGenerator.new()
 # kind -> {chunk_key -> Array[Transform3D]} per mesh variant
 var _buckets := {}
 var _meshes := {}
+var timber: Array[Vector3] = []   # where the tall trees stand
 var _groves := FastNoiseLite.new()
 
 ## Wind and look per kind: sway (m at the top), flutter, translucency, tint, colour variation.
@@ -25,15 +26,18 @@ const PROFILES := {
 	# The kit's twisted tree stands on a trunk nearly as thick as it is tall,
 	# flared like an elephant's foot; a bottomland cottonwood carries a long,
 	# clean bole. ``bole`` draws the bark in toward the axis at the ground.
-	"cottonwood": {"sway": 0.35, "flutter": 1.0, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.14, "bole": 0.6},
+	"cottonwood": {"sway": 0.35, "flutter": 1.0, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.14, "bole": 0.6, "turns": 1.0},
 	# Bur oak: dark, grey, corky bark (the kit's runs orange, and up on the open
 	# hills read as lollipop sticks).
 	# Bur oak leaves are a darker, glossier green than the cottonwoods'.
 	"grove": {"sway": 0.18, "flutter": 0.6, "translucency": 0.28, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12,
-		"bark_tint": Color(0.95, 0.92, 0.88), "bark_grey": 0.8},
+		"bark_tint": Color(0.95, 0.92, 0.88), "bark_grey": 0.8, "turns": 1.0},
+	# Ponderosa and its neighbours: long, dull green needles and orange bark.
+	"pine": {"sway": 0.12, "flutter": 0.25, "translucency": 0.15, "tint": Color(0.80, 0.90, 0.78), "variation": 0.14,
+		"bark_tint": Color(1.05, 0.98, 0.90), "bark_grey": 0.5},
 	"bush": {"sway": 0.08, "flutter": 0.6, "translucency": 0.35, "tint": Color(1.0, 1.0, 0.95), "variation": 0.16},
 	# Cottonwood leaves tremble on their flat stalks at the least air.
-	"sapling": {"sway": 0.22, "flutter": 1.6, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12},
+	"sapling": {"sway": 0.22, "flutter": 1.6, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12, "turns": 1.0},
 	# The kit's grass models are spring green. On the uplands in August the prairie
 	# has cured to straw; only the swales and the river bottom hold their colour.
 	# ``repaint`` draws a clump in the prairie field's own green-to-straw, by how
@@ -42,7 +46,7 @@ const PROFILES := {
 	"grass": {"sway": 0.14, "flutter": 0.3, "translucency": 0.4, "tint": Color(1, 1, 1),
 		"repaint": true, "variation": 0.2},
 	"flowers": {"sway": 0.10, "flutter": 0.3, "translucency": 0.3, "tint": Color(1, 1, 1), "variation": 0.1},
-	"willow": {"sway": 0.18, "flutter": 1.3, "translucency": 0.45, "tint": Color(1.0, 0.98, 0.84), "variation": 0.12},
+	"willow": {"sway": 0.18, "flutter": 1.3, "translucency": 0.45, "tint": Color(1.0, 0.98, 0.84), "variation": 0.12, "turns": 1.0},
 	"driftwood": {"sway": 0.0, "flutter": 0.0, "translucency": 0.0, "tint": Color(1, 1, 1), "variation": 0.08, "bark_tint": Color(1.95, 2.15, 1.75)},  # sun-bleached silver; the bark texture runs purple
 	"rock": {},
 	# The wooded ravines that cut the loess bluffs: shaded, damper, and green well
@@ -72,12 +76,14 @@ const STANDS := {
 	"driftwood": ["tries", "variants"],
 	"sandbar": ["thickets", "margin", "tufts", "stones"],
 	"far_country": ["tries"],
+	"pines": ["tries", "variants", "open"],
 	"beaver_sign": ["tries", "felled"],
 	"understory": ["tries"],
 	"bushes": ["tries", "variants"],
 	"rocks": ["tries", "variants"],
 	"grass_clumps": ["tries", "variants"],
 	"flowers": ["tries", "variants"],
+	"scrub": ["tries", "variants"],
 }
 const WILDFLOWER_FIELDS := ["kind", "variants", "seed", "freq", "threshold", "tries", "smin", "smax", "low"]
 
@@ -103,6 +109,8 @@ func build(t: Terrain) -> void:
 		_scatter_canopy(int(_stands["cottonwoods"].get("canopy", 0)))
 	if _stands.has("groves"):
 		_scatter_groves(_stands["groves"])
+	if _stands.has("pines"):
+		_scatter_pines(_stands["pines"])
 	if _stands.has("driftwood"):
 		_scatter_driftwood(_stands["driftwood"])
 	if _stands.has("sandbar"):
@@ -126,6 +134,9 @@ func build(t: Terrain) -> void:
 		var f: Dictionary = _stands["flowers"]
 		_scatter("flowers", f["variants"], int(f["tries"]), 0.35, 0.6, _flower_ok, 70.0)
 	_scatter_wildflowers()
+	if _stands.has("scrub"):
+		var s: Dictionary = _stands["scrub"]
+		_scatter("understory" if str(s["variants"][0]).contains("fern") else "bush", s["variants"], int(s["tries"]), 0.7, 1.25, _open_ok, 150.0, 0.2)
 	_flush()
 
 
@@ -146,7 +157,16 @@ func _mesh(name: String, kind: String) -> Mesh:
 func _with_wind(mesh: Mesh, profile: Dictionary) -> Mesh:
 	## Swap each textured surface's material for the wind shader, keeping its texture.
 	if profile.is_empty():
-		return mesh
+		# Rocks: of the same stone as the ground they lie on.
+		var stone: Array = terrain.look().get("stone", [])
+		if stone.is_empty():
+			return mesh
+		var tinted: Mesh = mesh.duplicate()
+		for s in tinted.get_surface_count():
+			var rm := tinted.surface_get_material(s).duplicate() as BaseMaterial3D
+			rm.albedo_color = Color(float(stone[0]), float(stone[1]), float(stone[2]))
+			tinted.surface_set_material(s, rm)
+		return tinted
 	var out: Mesh = mesh.duplicate()
 	var height := maxf(mesh.get_aabb().end.y, 0.5)
 	for s in out.get_surface_count():
@@ -159,6 +179,7 @@ func _with_wind(mesh: Mesh, profile: Dictionary) -> Mesh:
 		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
 		sm.set_shader_parameter("tint", profile.get("bark_tint", Color(1.25, 1.18, 1.1)) if bark else (m.albedo_color * profile["tint"]))
 		sm.set_shader_parameter("sway", profile["sway"])
+		sm.set_shader_parameter("turns", 0.0 if bark else float(profile.get("turns", 0.0)))
 		sm.set_shader_parameter("plant_height", height)
 		# Low plants give way to the camera (the shader decides what is low,
 		# from the height each instance stands); bark never does.
@@ -202,6 +223,9 @@ func _summer_leaves(mesh: Mesh, kind: String) -> Mesh:
 
 func _add(kind: String, variant: String, pos: Vector3, scale: float, tilt := Vector3.UP, visibility := 0.0, stretch := Vector3.ONE, chunk := CHUNK, cure := -1.0) -> void:
 	var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(stretch * scale)
+	# Nothing stands in a way that is walked.
+	if terrain.trail_distance(pos.x, pos.z) < (3.0 if kind in ["cottonwood", "grove"] else 1.5):
+		return
 	if tilt != Vector3.UP:
 		basis = Basis(Quaternion(Vector3.UP, tilt.normalized())) * basis
 	var key := "%s|%s|%d|%d" % [kind, variant, int(pos.x / chunk), int(pos.z / chunk)]
@@ -271,6 +295,11 @@ func _in_draw(p: Vector3) -> bool:
 
 
 func _near_point(p: Vector3, radius: float) -> bool:
+	# Ground a Region wants bare for what is built on it ("clear": [{"at", "radius"}]).
+	for c in terrain.region.data.get("clear", []):
+		var mid: Vector3 = terrain.points[str(c["at"])]
+		if Vector2(p.x - mid.x, p.z - mid.z).length() < float(c["radius"]):
+			return true
 	for key in terrain.points:
 		var q: Vector3 = terrain.points[key]
 		if Vector2(p.x - q.x, p.z - q.z).length() < radius:
@@ -288,8 +317,22 @@ func _grass_ok(p: Vector3) -> bool:
 
 
 func _bush_ok(p: Vector3) -> bool:
+	if terrain.region.data.has("ocean"):
+		# Salal and fern all through the woods, and none of it on the sand.
+		return p.y > 2.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) and rng.randf() < 0.45
 	var d := _dist_to_river(p)
 	return d > 10.0 and (d < 90.0 or _in_draw(p)) and rng.randf() < 0.6 and not _near_point(p, 10.0)
+
+
+func _open_ok(p: Vector3) -> bool:
+	## Out on the dry ground, in drifts, and off the bars and the paths; on the
+	## coast, where the scrub is fern, under the trees and not in the meadows.
+	if terrain.region.data.has("ocean"):
+		for o in _stands.get("pines", {}).get("open", []):
+			if Vector2((p.x - float(o[0])) / float(o[2]), (p.z - float(o[1])) / float(o[3])).length() < 1.12:
+				return false
+	return _dist_to_river(p) > 20.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) \
+			and terrain.normal_at(p.x, p.z).y > 0.8 and _groves.get_noise_2d(p.x * 2.0 + 90.0, p.z * 2.0) > -0.28
 
 
 func _rock_ok(p: Vector3) -> bool:
@@ -395,7 +438,11 @@ func _cottonwood(variants: Array, p: Vector3, near_water: float) -> void:
 	var stretch := Vector3(rng.randf_range(1.0, 1.3), rng.randf_range(1.05, 1.4), 1.0)
 	stretch.z = stretch.x * rng.randf_range(0.85, 1.15)
 	var lean := Vector3(rng.randf_range(-0.12, 0.12), 1.0, rng.randf_range(-0.12, 0.12))
-	_add("cottonwood", variants[rng.randi() % variants.size()], p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)
+	var which: String = variants[rng.randi() % variants.size()]
+	if p.y > float(_stands["cottonwoods"].get("highest", INF)) or _dist_to_river(p) > float(_stands["cottonwoods"].get("furthest", INF)):
+		return   # they want wet feet: none up a dry hillside
+	timber.append(p)
+	_add("cottonwood", which, p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)
 
 
 func _scatter_groves(spec: Dictionary) -> void:
@@ -660,6 +707,8 @@ func _scatter_far_country(spec: Dictionary) -> void:
 	var far := FastNoiseLite.new()
 	far.seed = 909
 	far.frequency = 1.0 / 260.0
+	var pines := bool(spec.get("pines", false))
+	var tall := float(terrain.region.data.get("mountains", 0.0))
 	for i in int(spec["tries"]):
 		var x := fr.randf_range(-1700.0, Terrain.SIZE + 1700.0)
 		var z := fr.randf_range(-1700.0, Terrain.SIZE + 1700.0)
@@ -667,9 +716,11 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		if out < 40.0:
 			continue  # inside the map, or hard against its edge: real trees grow there
 		# Clumped into groves and draws, thinning as the country dries out westward.
-		if far.get_noise_2d(x, z) < fr.randf_range(-0.1, 0.45):
+		if far.get_noise_2d(x, z) < (fr.randf_range(-0.55, 0.0) if pines else fr.randf_range(-0.1, 0.45)):
 			continue
 		var h := terrain.skirt_height(x, z)
+		if h < Terrain.WATER_Y + 0.6 and terrain.region.data.has("ocean"):
+			continue   # the sea
 		# In the draws and hollows, not sprinkled over the ridges: the timber
 		# here kept to the ravines, out of the wind and the prairie fires, and
 		# the ridges were open grass. Kept where the ground lies below the
@@ -678,13 +729,19 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		for d in [Vector2(70, 0), Vector2(-70, 0), Vector2(0, 70), Vector2(0, -70), Vector2(50, 50), Vector2(-50, -50), Vector2(50, -50), Vector2(-50, 50)]:
 			around += terrain.skirt_height(x + d.x, z + d.y)
 		var hollow := around / 8.0 - h
-		if hollow < fr.randf_range(-0.5, 3.0):
+		if pines:
+			# Standing forest, hills and hollows alike, up to where the trees stop.
+			if tall > 0.0 and h > tall * fr.randf_range(0.26, 0.40):
+				continue
+		elif hollow < fr.randf_range(-0.5, 3.0):
 			continue
 		var size := fr.randf_range(6.0, 13.0) * clampf(1.4 - out / 2600.0, 0.6, 1.2)
 		var basis := Basis(Vector3.UP, fr.randf() * TAU).scaled(Vector3(size * fr.randf_range(0.8, 1.2), size, size * fr.randf_range(0.8, 1.2)))
 		xforms.append(Transform3D(basis, Vector3(x, h, z)))
 		var g := fr.randf_range(-0.04, 0.05)
-		tints.append(Color(0.30 + g, 0.40 + g, 0.24 + g * 0.5))
+		if pines:
+			xforms[-1] = Transform3D(Basis(Vector3.UP, fr.randf() * TAU).scaled(Vector3.ONE * fr.randf_range(15.0, 25.0)), Vector3(x, h - 0.5, z))
+		tints.append(Color(1.0 + g * 3.0, 1.0 + g * 3.0, 1.0) if pines else Color(0.30 + g, 0.40 + g, 0.24 + g * 0.5))
 		outs.append(out)
 	for band in [["FarCountry", _far_tree_mesh(), 0.0, 500.0], ["FarCountryDistant", _far_tree_mesh(2, 3, 5), 500.0, 1e9]]:
 		var idx: Array[int] = []
@@ -694,7 +751,7 @@ func _scatter_far_country(spec: Dictionary) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = band[1]
+		mm.mesh = pine_far_mesh(5) if pines else band[1]
 		mm.instance_count = idx.size()
 		for k in idx.size():
 			mm.set_instance_transform(k, xforms[idx[k]])
@@ -788,6 +845,20 @@ const SHRUBS := {
 		"leaf": {"w": 64, "h": 96, "n": 14, "shape": "round", "angle": [35.0, 75.0], "len": [10.0, 13.0],
 			"half": [5.0, 6.5], "silver": 0.25, "pale": Color(0.55, 0.60, 0.52),
 			"dark": Color(0.32, 0.42, 0.28), "light": Color(0.38, 0.47, 0.33)}},
+	# Big sagebrush: a twisted grey bush, every leaf of it silver.
+	"sage": {"seed": 8500, "wands": [20, 28], "tall": [0.5, 1.15], "root": 0.30, "splay": [0.3, 0.95],
+		"bow": [0.1, 0.5], "stem": 0.022, "from": 0.35, "sprays": [26.0, 34.0], "size": [0.20, 0.32],
+		"lean": [0.1, 0.7], "spread": 0.7, "bark": Color(0.40, 0.35, 0.30),
+		"leaf": {"w": 64, "h": 96, "n": 16, "shape": "lance", "angle": [15.0, 40.0], "len": [16.0, 24.0],
+			"half": [2.6, 3.8], "silver": 0.5, "pale": Color(0.70, 0.73, 0.66),
+			"dark": Color(0.48, 0.53, 0.45), "light": Color(0.60, 0.65, 0.56)}},
+	# Sword fern: a green fountain of fronds on the floor of the coast woods.
+	"fern": {"seed": 9100, "wands": [14, 20], "tall": [0.55, 0.95], "root": 0.10, "splay": [0.5, 1.0],
+		"bow": [0.3, 0.8], "stem": 0.007, "from": 0.10, "sprays": [13.0, 17.0], "size": [0.34, 0.46],
+		"lean": [0.9, 1.5], "spread": 0.2, "bark": Color(0.30, 0.30, 0.14),
+		"leaf": {"w": 96, "h": 128, "n": 22, "shape": "lance", "pairs": true, "angle": [62.0, 74.0], "len": [34.0, 44.0],
+			"half": [2.0, 2.7], "silver": 0.1, "pale": Color(0.34, 0.48, 0.22),
+			"dark": Color(0.13, 0.28, 0.11), "light": Color(0.22, 0.40, 0.15)}},
 	# A cottonwood seedling on the bar: one to three straight whips, grey-green
 	# bark, big glossy leaves shaped like a spade.
 	"sapling": {"seed": 7400, "wands": [1, 3], "tall": [2.0, 4.0], "root": 0.12, "splay": [0.0, 0.08],
@@ -1057,3 +1128,135 @@ static func _chip_mesh() -> Mesh:
 	m.roughness = 0.95
 	bm.material = m
 	return bm
+
+
+## Nearer than this a pine is the kit's tree; past it, a stand-in of a few cones.
+const PINE_NEAR := 150.0
+## Trunks are solid to the Leader and his camera alone: nobody following him is
+## steered round trees, and would hang up on them.
+const TRUNKS := 1 << 7
+
+
+func _scatter_pines(spec: Dictionary) -> void:
+	## Forest over everything but the openings ("open": [[x, z, half width, half
+	## depth]]): thick behind the edge of a prairie, ragged along it, and a few
+	## old trees standing out alone in the grass.
+	var variants: Array = spec["variants"]
+	var chunks := {}
+	var pr := RandomNumberGenerator.new()
+	pr.seed = 1805
+	for i in int(spec["tries"]):
+		var x := pr.randf() * Terrain.SIZE
+		var z := pr.randf() * Terrain.SIZE
+		var p := Vector3(x, terrain.height_at(x, z), z)
+		var inside := 9.0
+		for o in spec["open"]:
+			inside = minf(inside, Vector2((x - float(o[0])) / float(o[2]), (z - float(o[1])) / float(o[3])).length())
+		inside += _groves.get_noise_2d(x * 1.6, z * 1.6) * 0.30
+		var odds := smoothstep(0.96, 1.25, inside) * 0.95
+		if inside < 0.96 and inside > 0.45:
+			odds = 0.008
+		if pr.randf() > odds or _dist_to_river(p) < 9.0 or _near_point(p, 9.0):
+			continue
+		var size := pr.randf_range(1.5, 2.6) * (1.0 if pr.randf() > 0.25 else 0.55)
+		var v := pr.randi() % variants.size()
+		var turn := Basis(Vector3.UP, pr.randf() * TAU)
+		var key := Vector2i(int(x / 64.0), int(z / 64.0))
+		if not chunks.has(key):
+			chunks[key] = []
+		var tall := pr.randf_range(0.95, 1.2)
+		if terrain.trail_distance(x, z) < 3.2:
+			continue   # the road goes through
+		chunks[key].append([v, Transform3D(turn.scaled(Vector3(size, size * tall, size)), p - Vector3(0, 0.1, 0)), size])
+	var far_mesh := pine_far_mesh(7)
+	var trunks := StaticBody3D.new()
+	trunks.name = "Trunks"
+	trunks.collision_layer = TRUNKS
+	trunks.collision_mask = 0
+	add_child(trunks)
+	for key in chunks:
+		for t in chunks[key]:
+			var c := CylinderShape3D.new()
+			c.radius = 0.24 * float(t[2])
+			c.height = 7.0
+			var shape := CollisionShape3D.new()
+			shape.shape = c
+			shape.position = (t[1] as Transform3D).origin + Vector3(0, 3.0, 0)
+			trunks.add_child(shape)
+			timber.append((t[1] as Transform3D).origin)
+		for v in variants.size():
+			var near: Array = chunks[key].filter(func(t): return t[0] == v)
+			if not near.is_empty():
+				_pine_chunk(_mesh(str(variants[v]), "pine"), near.map(func(t): return t[1]), false)
+		_pine_chunk(far_mesh, chunks[key].map(func(t): return Transform3D(t[1].basis.scaled_local(Vector3(8.6, 9.2, 8.6)), t[1].origin)), true)
+
+
+func _pine_chunk(mesh: Mesh, xforms: Array, far: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = far
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	# Ranges are measured from the middle of the chunk, so it is set there.
+	var mid := Vector3.ZERO
+	for x in xforms:
+		mid += (x as Transform3D).origin / xforms.size()
+	for i in xforms.size():
+		var x: Transform3D = xforms[i]
+		x.origin -= mid
+		mm.set_instance_transform(i, x)
+		if far:
+			mm.set_instance_color(i, Color.WHITE.darkened(0.2 * fposmod(x.origin.x * 7.3, 1.0)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.position = mid
+	mmi.set_meta("kind", "pine")
+	if far:
+		mmi.visibility_range_begin = PINE_NEAR
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		mmi.visibility_range_end = PINE_NEAR
+	add_child(mmi)
+
+
+static func pine_far_mesh(tiers: int) -> ArrayMesh:
+	## A pine a metre tall for the distance: ragged skirts of needles up a bare trunk.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = 44
+	const SEG := 7
+	var dark := Color(0.085, 0.135, 0.080)
+	var lit := Color(0.20, 0.27, 0.14)
+	for k in 4:
+		var a := TAU * k / 4.0
+		var b := TAU * (k + 1) / 4.0
+		for v in [Vector3(sin(a) * 0.022, 0, cos(a) * 0.022), Vector3(sin(b) * 0.022, 0, cos(b) * 0.022), Vector3(0, 0.5, 0)]:
+			st.set_color(Color(0.30, 0.20, 0.14))
+			st.set_normal(Vector3(v.x, 0.01, v.z).normalized())
+			st.add_vertex(v)
+	for t in tiers:
+		var low := lerpf(0.24, 0.84, float(t) / (tiers - 1))
+		var high := minf(1.0, low + 0.30)
+		var wide := lerpf(0.23, 0.07, float(t) / (tiers - 1))
+		var spin := r.randf() * TAU
+		var rim: Array[Vector3] = []
+		for k in SEG:
+			var a := spin + TAU * k / SEG
+			var w := wide * r.randf_range(0.65, 1.2)
+			rim.append(Vector3(sin(a) * w, low + r.randf_range(-0.035, 0.035), cos(a) * w))
+		var tip := Vector3(0, high, 0)
+		for k in SEG:
+			var a := rim[k]
+			var b := rim[(k + 1) % SEG]
+			for v in [[a, lit], [tip, dark.lerp(lit, 0.35)], [b, lit], [b, dark], [Vector3(0, low + 0.05, 0), dark.darkened(0.3)], [a, dark]]:
+				st.set_color(v[1])
+				st.set_normal((Vector3(v[0].x, 0.10, v[0].z)).normalized())
+				st.add_vertex(v[0])
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(m)
+	return st.commit()

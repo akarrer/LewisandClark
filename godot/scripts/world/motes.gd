@@ -39,7 +39,17 @@ func build(terrain: Terrain) -> void:
 	draw_pass_1 = quad
 
 
+var weather: SkyAndWeather
+var fireflies := true   # they are a thing of the prairie rivers, not the mountains or the coast
+
+
+static func flying(month: int) -> bool:
+	return month >= 6 and month <= 8
+
+
 func _process(_delta: float) -> void:
+	# After dark these are fireflies, and out of season there are none.
+	visible = weather == null or weather.night_amount < 0.05 or fireflies and flying(weather.month_now)
 	if follow:
 		var p := follow.global_position
 		global_position = Vector3(snappedf(p.x, 2.0), snappedf(p.y, 2.0), snappedf(p.z, 2.0))

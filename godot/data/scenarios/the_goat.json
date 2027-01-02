@@ -1,0 +1,176 @@
+{
+ "id": "the_goat",
+ "title": "The goat that is not a goat",
+ "note": "Clark shot the first pronghorn on 14 September 1804, and thought it more like the antelope of Africa than a goat. On the 17th Lewis spent a morning trying to get near a band of them, and wrote that their speed was astonishing. The trick with the cloth is one hunters used on the plains.",
+ "errand": {
+  "at": "goat_ground",
+  "label": "Look over the goats",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "when": {
+  "region": "bad_river",
+  "after_hour": 6
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/14-sep-1804/",
+  "https://lewis-clark.org/day-by-day/17-sep-1804/"
+ ],
+ "start": "seen",
+ "nodes": {
+  "seen": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Seven of them on the rise. They have the wind and the view, and they have seen us this half hour."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "You will not walk up to those, Captain."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Creep round by the draw",
+     "effects": [
+      {
+       "fatigue": [
+        "lewis",
+        6
+       ]
+      }
+     ],
+     "check": {
+      "base": 0.25,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.15,
+        "why": "Drouillard knows the wind"
+       }
+      ]
+     },
+     "pass": "near",
+     "fail": "flown"
+    },
+    {
+     "label": "Lie down, and wave a rag on a ramrod",
+     "note": "They are as curious as they are quick.",
+     "check": {
+      "base": 0.6,
+      "mods": [
+       {
+        "when": {
+         "present": "drouillard"
+        },
+        "add": 0.1,
+        "why": "Drouillard has seen it done"
+       }
+      ]
+     },
+     "pass": "near",
+     "fail": "flown"
+    },
+    {
+     "label": "Only watch them run",
+     "note": "Somebody will have to start them.",
+     "effects": [
+      {
+       "hearten": 2
+      }
+     ],
+     "next": "flown"
+    }
+   ]
+  },
+  "near": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Now. He is looking at the rag. He cannot help it."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Shoot the buck",
+     "cost": [
+      [
+       "powder",
+       0.1
+      ]
+     ],
+     "effects": [
+      {
+       "give": [
+        "fresh_meat",
+        40
+       ]
+      },
+      {
+       "hides": 1
+      },
+      {
+       "discovery": [
+        "pronghorn",
+        "Discovery: the pronghorn. Tan above and white below, the horns black and forked, the eye large. Made like the antelope of Africa, and no goat at all."
+       ]
+      },
+      {
+       "journal": "Killed a buck goat of this country, about the height of a grown deer, the horns forked, the eye like a sheep's. It is more like the antelope or gazelle."
+      }
+     ],
+     "next": "had"
+    },
+    {
+     "label": "Draw him instead",
+     "note": "It will take him a minute to lose interest.",
+     "cost": [
+      [
+       "paper_ink",
+       0.02
+      ]
+     ],
+     "effects": [
+      {
+       "hearten": 3
+      },
+      {
+       "discovery": [
+        "pronghorn",
+        "Discovery: the pronghorn, drawn from life at sixty yards. Forked black horns, white throat in two bars, and an eye that misses nothing."
+       ]
+      }
+     ],
+     "next": "had"
+    }
+   ]
+  },
+  "had": {
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "I had a list from Mr. Jefferson of what to look for. He did not think to put this on it."
+    }
+   ],
+   "end": true
+  },
+  "flown": {
+   "effects": [
+    {
+     "journal": "Tried for the goats of this country without success. Their speed is really astonishing."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Lewis",
+     "text": "Gone. They were there, and now they are on that hill. I would put it nearer the flight of birds than the running of beasts."
+    }
+   ],
+   "end": true
+  }
+ }
+}

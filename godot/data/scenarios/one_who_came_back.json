@@ -1,0 +1,319 @@
+{
+ "id": "one_who_came_back",
+ "title": "One who came back",
+ "note": "20 September 1805. The captains never wrote of this, and it may be that they never knew. Nez Perce tradition, set down a century later from Wotollen and Peo-peo Tholekt, is that some of the men talked of killing the strangers, who were few and weak and had a great many guns. An old woman, Watkuweis, lay sick in her lodge. As a girl she had been carried off and sold from hand to hand to the east, where white people had been kind to her; and she had walked home, and lost her child on the way. She said, these are the people who helped me. Do them no harm. She died soon afterwards.",
+ "when": {
+  "region": "weippe",
+  "date": "1805-09-20",
+  "after_hour": 17,
+  "requires": {
+   "standing_at_least": [
+    "nez_perce",
+    -39
+   ]
+  }
+ },
+ "nation": "nez_perce",
+ "cast": [
+  {
+   "id": "nimiipuu_woman",
+   "name": "Watkuweis",
+   "outfit": "nimiipuu_woman",
+   "hat": false,
+   "count": 1
+  },
+  {
+   "id": "nimiipuu",
+   "name": "Nez Perce",
+   "outfit": "nimiipuu",
+   "hat": false,
+   "count": 6
+  }
+ ],
+ "stage": {
+  "from": "village_approach",
+  "to": "village_edge",
+  "radius": 11.0,
+  "prompt": "Go to the lodge"
+ },
+ "sources": [
+  "https://lewis-clark.org/day-by-day/20-sep-1805/",
+  "https://www.nps.gov/articles/000/wetxuwiis.htm",
+  "https://publications.newberry.org/lewisandclark/crossing/refuge/watkuweis.html",
+  "https://www.gutenberg.org/cache/epub/16565/pg16565-images.html"
+ ],
+ "portrayal": "Presence and speech are placeholders to be finished from published sources (ADR-0018); dress is from docs/research/dress-of-the-nations.md.",
+ "start": "lodge",
+ "nodes": {
+  "lodge": {
+   "wait": "arrival",
+   "lines": [
+    {
+     "speaker": "Clark",
+     "text": "That's the third time that man has looked at the rifles."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "The great chief is gone to war, with the warriors. These are the ones who were left. They are talking, in there. It is about us."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Stack the rifles by the door, outside",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        6
+       ]
+      },
+      {
+       "flag": "stacked_arms"
+      }
+     ],
+     "next": "talk"
+    },
+    {
+     "label": "Keep them close, and say nothing",
+     "next": "talk"
+    },
+    {
+     "label": "Show them what the rifles do",
+     "note": "At a tree.",
+     "effects": [
+      {
+       "deed": [
+        "threat",
+        "nez_perce"
+       ]
+      }
+     ],
+     "next": "talk"
+    }
+   ]
+  },
+  "talk": {
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "Now an old woman is speaking. From her bed, I think. Everybody has stopped."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Wait",
+     "check": {
+      "base": 0.75,
+      "mods": [
+       {
+        "when": {
+         "flag": "stacked_arms"
+        },
+        "add": 0.1,
+        "why": "the rifles are outside"
+       },
+       {
+        "when": {
+         "flag": "found_the_third_boy"
+        },
+        "add": 0.1,
+        "why": "a boy has told them about his foot"
+       },
+       {
+        "when": {
+         "flag": "gave_the_boys_ribbon"
+        },
+        "add": 0.05,
+        "why": "two boys have ribbons"
+       },
+       {
+        "when": {
+         "deed": "hostage"
+        },
+        "add": -0.25,
+        "why": "a boy has told them he was held"
+       },
+       {
+        "when": {
+         "deed": "blood"
+        },
+        "add": -0.15,
+        "why": "word has come of men killed"
+       }
+      ]
+     },
+     "pass": "said",
+     "fail": "cold"
+    },
+    {
+     "label": "Ask who she is",
+     "effects": [
+      {
+       "flag": "asked_who_she_is"
+      }
+     ],
+     "check": {
+      "base": 0.7,
+      "mods": [
+       {
+        "when": {
+         "flag": "stacked_arms"
+        },
+        "add": 0.1,
+        "why": "the rifles are outside"
+       },
+       {
+        "when": {
+         "deed": "hostage"
+        },
+        "add": -0.2,
+        "why": "a boy has told them he was held"
+       }
+      ]
+     },
+     "pass": "told",
+     "fail": "cold"
+    }
+   ]
+  },
+  "said": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      10
+     ]
+    },
+    {
+     "flag": "she_spoke"
+    },
+    {
+     "journal": "They have put roots and fish before us, and been kind. There was some talk among them first. I do not know what it was."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "That man has put away his knife. I did not say before, that he had it out."
+    },
+    {
+     "speaker": "Clark",
+     "text": "What did she say?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "I do not know. It was short."
+    }
+   ],
+   "end": true
+  },
+  "told": {
+   "effects": [
+    {
+     "flag": "she_spoke"
+    },
+    {
+     "flag": "knows_watkuweis"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "She was stolen when she was a girl, and sold, far to the east. People like you bought her. They were good to her. She walked home. It took a year, and her child died."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "She has told them about you for a long time. They thought that she made you up."
+    },
+    {
+     "speaker": "Clark",
+     "text": "Tell her... What do I tell her?"
+    }
+   ],
+   "choices": [
+    {
+     "label": "That you are glad she got home",
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        12
+       ]
+      },
+      {
+       "hearten": 5
+      }
+     ],
+     "next": "glad"
+    },
+    {
+     "label": "Send her something warm",
+     "cost": [
+      [
+       "scarlet_cloth",
+       1
+      ]
+     ],
+     "effects": [
+      {
+       "standing": [
+        "nez_perce",
+        14
+       ]
+      },
+      {
+       "hearten": 4
+      }
+     ],
+     "next": "glad"
+    }
+   ]
+  },
+  "glad": {
+   "effects": [
+    {
+     "discovery": [
+      "watkuweis",
+      "Learned: that an old woman named Watkuweis, who had once been far to the east and come home on foot, spoke for us when it was being settled whether we should live."
+     ]
+    },
+    {
+     "journal": "An old woman spoke for us tonight. I believe that we owe her more than I can find out."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "She says, so is she. She says, eat slowly."
+    }
+   ],
+   "end": true
+  },
+  "cold": {
+   "effects": [
+    {
+     "standing": [
+      "nez_perce",
+      -6
+     ]
+    },
+    {
+     "hearten": -5
+    },
+    {
+     "flag": "a_cold_night"
+    },
+    {
+     "journal": "An uneasy night. We were given food, and no one sat down to eat it with us."
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "Drouillard",
+     "text": "They will let us sleep. They have not said about tomorrow. Do not anybody go outside alone."
+    }
+   ],
+   "end": true
+  }
+ }
+}
