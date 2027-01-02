@@ -87,11 +87,9 @@ static func lay(terrain: Terrain, at: Vector3, out: Vector3, kind: String) -> No
 				var x := (i % 5 - 2) * 2.7 + 0.6 * sin(i * 3.0)
 				var z := (i / 5) * 3.4
 				var p := terrain.on_ground(mid.x + cos(a) * x + sin(a) * z, mid.z - sin(a) * x + cos(a) * z)
-				var b := Wildlife.bison(i % 3 == 0)
+				var b := Wildlife.bison(i % 3 == 0, true)
 				b.position = p - Vector3(0, 0.12, 0)
 				b.rotation.y = a + 1.2 + 0.35 * sin(i * 1.9)
-				b.add_child(Wildlife._blob(Vector3(0.80, 1.12, 1.00), Color(0.80, 0.83, 0.90), Vector3(0, 1.575, 0.42)))
-				b.add_child(Wildlife._blob(Vector3(0.66, 0.80, 1.34), Color(0.78, 0.81, 0.89), Vector3(0, 1.305, -0.27)))
 				n.add_child(b)
 		"swallows":
 			# Hawking up and down in the lee, each on a round of its own.

@@ -172,9 +172,10 @@ func _stand_in(animal: Node3D) -> void:
 			var from := m.mesh.surface_get_arrays(0)
 			var colour := (m.material_override as StandardMaterial3D).albedo_color.srgb_to_linear() if m.material_override is StandardMaterial3D else Color.BLACK
 			var first := v.size()
-			for p in from[Mesh.ARRAY_VERTEX]:
-				v.append(t * p)
-				col.append(colour)
+			var own: Variant = from[Mesh.ARRAY_COLOR]   # painted by the vertex already
+			for i in from[Mesh.ARRAY_VERTEX].size():
+				v.append(t * from[Mesh.ARRAY_VERTEX][i])
+				col.append(colour * own[i] if own != null else colour)
 			for w in from[Mesh.ARRAY_NORMAL]:
 				nrm.append((turn * w).normalized())
 			if from[Mesh.ARRAY_INDEX] == null:
@@ -418,26 +419,8 @@ static func pronghorn(buck: bool) -> Node3D:
 	return a
 
 
-static func bison(bull: bool) -> Node3D:
-	## The same frame, built up: the hump over the shoulders, the head slung low
-	## in front of it, and the dark wool of the forequarters.
-	var wool := Color(0.16, 0.10, 0.07)
-	var a := quadruped(Color(0.30, 0.20, 0.13), false, false)
-	a.add_child(_blob(Vector3(0.95, 1.25, 1.15), wool, Vector3(0, 1.48, 0.42)))
-	a.add_child(_blob(Vector3(0.78, 0.85, 1.5), Color(0.27, 0.18, 0.12), Vector3(0, 1.24, -0.25)))
-	var neck: Node3D = a.get_node("Neck")
-	neck.position = Vector3(0, 1.02, 0.72)
-	neck.scale = Vector3(1.0, 0.45, 1.0)
-	neck.add_child(_blob(Vector3(0.52, 1.25, 0.6), wool, Vector3(0, 0.35, 0.42)))
-	neck.add_child(_blob(Vector3(0.24, 0.9, 0.24), wool, Vector3(0, -0.35, 0.45)))
-	for side in [-1.0, 1.0]:
-		var horn := Props.cylinder(0.035, 0.34, Color(0.12, 0.11, 0.10), Vector3(side * 0.30, 1.05, 0.42), 0.01)
-		horn.rotation_degrees.z = side * -35.0
-		neck.add_child(horn)
-	a.scale = Vector3.ONE * (1.15 if bull else 1.0)
-	for c in a.find_children("*", "GeometryInstance3D", true, false):
-		(c as GeometryInstance3D).visibility_range_end = 700.0
-	return a
+static func bison(bull: bool, snowed := false) -> Node3D:
+	return preload("res://scripts/world/bison.gd").build(bull, snowed)
 
 
 static func horse(which: int, kept: bool) -> Node3D:
