@@ -33,10 +33,10 @@
       "note": "The landing at the forks.",
       "rule": "bank_stand",
       "rect": [
-        585,
-        545,
-        60,
-        50
+        505,
+        640,
+        40,
+        60
       ],
       "from_water": 72.0
     },
@@ -66,10 +66,10 @@
       "note": "Thirty-two huts of brush and one leather lodge.",
       "rule": "flat_upland",
       "rect": [
-        640,
-        300,
-        110,
-        80
+        230,
+        660,
+        90,
+        60
       ],
       "above_flood": 2.0
     },
@@ -91,10 +91,10 @@
       "name": "horse_herd",
       "rule": "flat_upland",
       "rect": [
-        800,
-        370,
-        90,
-        80
+        180,
+        640,
+        70,
+        50
       ],
       "above_flood": 2.0
     },
@@ -103,10 +103,10 @@
       "note": "A path worn by people going out for roots.",
       "rule": "flat_upland",
       "rect": [
-        520,
-        410,
-        70,
-        50
+        300,
+        600,
+        80,
+        40
       ],
       "above_flood": 1.0
     },
@@ -122,10 +122,10 @@
       "note": "Where the Missouri can be stepped over.",
       "rule": "flat_upland",
       "rect": [
-        428,
-        210,
+        90,
+        680,
         26,
-        40
+        24
       ],
       "above_flood": 2.0
     },
@@ -133,10 +133,10 @@
       "name": "antelope_ground",
       "rule": "flat_upland",
       "rect": [
-        180,
-        400,
-        60,
-        70
+        150,
+        830,
+        90,
+        90
       ],
       "above_flood": 1.5
     },
@@ -145,9 +145,9 @@
       "note": "Hidden in the willows, below the forks.",
       "rule": "bank_stand",
       "rect": [
-        790,
-        600,
-        70,
+        475,
+        500,
+        40,
         50
       ],
       "from_water": 75.0
@@ -165,10 +165,10 @@
       "note": "Where the road goes up.",
       "rule": "flat_upland",
       "rect": [
-        560,
-        180,
-        80,
-        50
+        90,
+        640,
+        70,
+        36
       ],
       "above_flood": 3.0
     },

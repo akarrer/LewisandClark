@@ -63,17 +63,18 @@ LAYOUTS = {
     # and the dividing ridge closed in from thirty miles to a walk.
     "camp_fortunate": {
         "seed": 1708,
-        "river": [(-40, 640), (120, 610), (290, 640), (440, 690), (600, 672), (760, 715), (920, 700), (1080, 740)],
-        "landing": (620.0, 590.0),
-        "islands": [(520.0, 3.0, 70.0, 12.0, 0.4), (830.0, -5.0, 80.0, 14.0, -0.3)],
-        "upland": 6.0,
+        "river": [(620, 1070), (606, 900), (598, 780), (580, 640), (566, 520), (612, 400), (700, 285), (695, 160), (685, 60), (740, -40)],
+        "landing": (515.0, 660.0),
+        "islands": [(500.0, 3.0, 70.0, 12.0, 0.4)],
+        "upland": 0.0,
         "rise_at": (430.0, 330.0),
-        "hills": [(120.0, 130.0, 120.0, 90.0, 46.0), (300.0, 60.0, 110.0, 70.0, 40.0), (520.0, 40.0, 120.0, 60.0, 34.0),
-                  (760.0, 70.0, 130.0, 70.0, 44.0), (950.0, 180.0, 90.0, 110.0, 36.0), (60.0, 330.0, 60.0, 80.0, 24.0)],
-        "far_bank": 30.0,
-        "creek": [(470, 660), (450, 590), (420, 520), (400, 450), (372, 380), (395, 310), (410, 240), (415, 170)],
+        "hills": [],
+        "far_bank": 0.0,
+        "creek": [(600, 800), (490, 800), (370, 776), (255, 780), (150, 748), (60, 712)],
         "creek_half": 3.2,
-        "provenance": "Drawn by hand from the journals of August 1805; to be replaced by USGS 3DEP.",
+        "survey": {"tiles": ["USGS_1_n45w113.tif", "USGS_1_n46w113.tif"], "lat": 45.0356, "lon": -112.9176, "at": (0.0, 0.0),
+                   "metres": 9000.0, "scale": 0.17, "floor": 10.0, "wall": 40.0, "terrace": 2.6},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n45w113, USGS_1_n46w113 (public domain). The forks are under Clark Canyon reservoir now; the valley floor and the two rivers are drawn from the journals of August 1805.",
     },
     # The Great Fall and the canyon below it, from the south bank, where the
     # portage went. The river runs east, comes over the fall at x = 250, and is
@@ -94,7 +95,7 @@ LAYOUTS = {
         # The canyon is the real one, five and a half kilometres of it, laid so that
         # the Great Fall comes where the game's does. Ryan Dam stands on the lip today
         # and holds a pool above it; the river is drawn as it was.
-        "survey": {"tile": "USGS_1_n48w112.tif", "lat": 47.5692, "lon": -111.1232, "at": (250.0, 318.0),
+        "survey": {"tiles": ["USGS_1_n48w112.tif"], "lat": 47.5692, "lon": -111.1232, "at": (250.0, 318.0),
                    "metres": 5500.0, "water": 875.0, "scale": 0.33, "floor": 16.0, "wall": 30.0,
                    "level_west": (145.0, 235.0, 0.12),
                    # A survey every thirty metres has no beach in it and no wagon way.
@@ -163,19 +164,74 @@ def bumps(rng, cells):
 
 def surveyed(sv):
     """Real heights in metres above sea level on the game's grid."""
-    im, west, north, dx, dy = bh.read_tile(sv["tile"])
     gz, gx = np.mgrid[0:bh.GRID, 0:bh.GRID] * (bh.GAME_SIZE / (bh.GRID - 1))
     per = sv["metres"] / bh.GAME_SIZE
     lon = sv["lon"] + (gx - sv["at"][0]) * per / (111320.0 * np.cos(np.radians(sv["lat"])))
     lat = sv["lat"] - (gz - sv["at"][1]) * per / 111200.0
-    fx, fy = (lon - west) / dx, (north - lat) / dy
-    c0, r0 = int(fx.min()) - 1, int(fy.min()) - 1
-    block = np.array(im.crop((c0, r0, int(fx.max()) + 3, int(fy.max()) + 3)), dtype=np.float64)
-    fx, fy = fx - c0, fy - r0
-    x0, y0 = fx.astype(int), fy.astype(int)
-    tx, ty = fx - x0, fy - y0
-    return ((block[y0, x0] * (1 - tx) + block[y0, x0 + 1] * tx) * (1 - ty)
-            + (block[y0 + 1, x0] * (1 - tx) + block[y0 + 1, x0 + 1] * tx) * ty)
+    out = np.full(gx.shape, np.nan)
+    for tile in sv["tiles"]:
+        im, west, north, dx, dy = bh.read_tile(tile)
+        fx, fy = (lon - west) / dx, (north - lat) / dy
+        here = (fx >= 0) & (fy >= 0) & (fx < im.size[0] - 1) & (fy < im.size[1] - 1) & np.isnan(out)
+        if not here.any():
+            continue
+        fx, fy = fx[here], fy[here]
+        c0, r0 = int(fx.min()), int(fy.min())
+        block = np.array(im.crop((c0, r0, int(fx.max()) + 2, int(fy.max()) + 2)), dtype=np.float64)
+        fx, fy = fx - c0, fy - r0
+        x0, y0 = fx.astype(int), fy.astype(int)
+        tx, ty = fx - x0, fy - y0
+        out[here] = ((block[y0, x0] * (1 - tx) + block[y0, x0 + 1] * tx) * (1 - ty)
+                     + (block[y0 + 1, x0] * (1 - tx) + block[y0 + 1, x0 + 1] * tx) * ty)
+    assert not np.isnan(out).any(), "the tiles do not cover the map"
+    return out
+
+
+def over_water(sv, courses, gx, gz, cell):
+    """The survey as height over the water nearest by, so a valley's fall along
+    its length does not tilt the game's level rivers."""
+    real = surveyed(sv)
+    if "water" in sv:
+        return np.maximum(real - sv["water"], 0.0) * sv["scale"]
+    pts = []
+    for course in courses:
+        for x, z in bh.catmull_rom(course, 4):
+            near = np.hypot(gx - x, gz - z) < 40.0
+            if near.any():
+                pts.append((x, z, np.percentile(real[near], 20)))
+    level, weight = np.zeros_like(real), np.zeros_like(real)
+    for x, z, y in pts:
+        w = 1.0 / (np.hypot(gx - x, gz - z) + 30.0) ** 3
+        level, weight = level + w * y, weight + w
+    rise = real - level / weight
+    # Roads, levees and a reservoir's edge are not worth keeping.
+    rise = np.maximum(rise - sv.get("ignore", 3.0), 0.0) * sv["scale"]
+    top = sv.get("soft_top")
+    return rise if top is None else np.where(rise > top, top + (rise - top) * 0.45, rise)
+
+
+def graded(sv, rise, shore, gx, gz):
+    """What a survey every thirty metres has not got: a shelf to stand on by the
+    water, somewhere to land, and the ways up."""
+    rise = rise * smooth((shore - sv["floor"]) / sv["wall"])
+    rise = rise + sv.get("terrace", 0.0) * smooth((shore - 62.0) / 70.0)
+    for x, z, r in sv.get("benches", []):
+        level = sv.get("terrace", 0.0) * smooth((shore - 62.0) / 70.0)
+        rise = level + (rise - level) * smooth((np.hypot(gx - x, gz - z) - r) / 30.0)
+    for way in sv.get("ways", []):
+        # Up the floor of the real ravine, its steps worn smooth, never going down again.
+        run = bh.catmull_rom(way, 24)
+        gone = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(run, axis=0).T))])
+        far = np.hypot(gx[..., None] - run[:, 0], gz[..., None] - run[:, 1])
+        near = far.argmin(axis=-1)
+        floor = np.array([rise[np.hypot(gx - x, gz - z) < 15.0].min() for x, z in run])
+        grade = np.maximum.accumulate(floor)
+        even = np.linspace(0.0, gone[-1], 120)
+        worn = np.pad(np.interp(even, gone, grade), 14, mode="edge")
+        grade = np.interp(gone, even, np.convolve(worn, np.ones(29) / 29, mode="valid"))
+        ease = smooth((far.min(axis=-1) - 5.0) / 17.0)
+        rise = grade[near] * (1 - ease) + rise * ease
+    return rise
 
 
 def main() -> int:
@@ -237,29 +293,20 @@ def main() -> int:
         edge = f["x"] + 7.0 * np.sin(gz * 0.055) + 3.0 * np.sin(gz * 0.19)   # the lip, not ruled straight
         above = smooth((edge - gx) / 5.0 + 0.5)
         sv = lay["survey"]
-        rise = np.maximum(surveyed(sv) - sv["water"], 0.0) * sv["scale"]
+        rise = over_water(sv, [lay["river"]], gx, gz, cell)
         # Up by the White Bear Islands the river runs level with the plain.
         x0, x1, keep = sv["level_west"]
         level = (1 - smooth((gx - x0) / (x1 - x0))) * (1 - smooth((shore - 60.0) / 240.0))
         over = (rise - f["drop"]) * (1 - (1 - keep) * level)
         rise = np.where(rise > f["drop"], f["drop"] + over, rise)
-        rise = rise * smooth((shore - sv["floor"]) / sv["wall"])
-        for x, z, r in sv["benches"]:
-            rise = rise * smooth((np.hypot(gx - x, gz - z) - r) / 30.0)
-        for way in sv["ways"]:
-            # Up the floor of the real ravine, its steps worn smooth, never going down again.
-            run = bh.catmull_rom(way, 24)
-            gone = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(run, axis=0).T))])
-            far = np.hypot(gx[..., None] - run[:, 0], gz[..., None] - run[:, 1])
-            near = far.argmin(axis=-1)
-            floor = np.array([rise[np.hypot(gx - x, gz - z) < 15.0].min() for x, z in run])
-            grade = np.maximum.accumulate(floor)
-            even = np.linspace(0.0, gone[-1], 120)
-            worn = np.pad(np.interp(even, gone, grade), 14, mode="edge")
-            grade = np.interp(gone, even, np.convolve(worn, np.ones(29) / 29, mode="valid"))
-            ease = smooth((far.min(axis=-1) - 5.0) / 17.0)
-            rise = grade[near] * (1 - ease) + rise * ease
+        rise = graded(sv, rise, shore, gx, gz)
         lie = np.maximum(rise, f["drop"] * above)
+        game = game + lie
+    elif "survey" in lay:
+        sv = lay["survey"]
+        shore = bh.signed_shore_distance(game < -0.35, cell)
+        rise = over_water(sv, [lay["river"]] + ([lay["creek"]] if "creek" in lay else []), gx, gz, cell)
+        lie = graded(sv, rise, shore, gx, gz)
         game = game + lie
     water = game - lie < -0.35
     river = (bh.RIVER_HALF_WIDTH + bh.signed_shore_distance(water, cell)).astype(np.float32)
@@ -267,7 +314,7 @@ def main() -> int:
         data.astype("<f4").tofile(bh.OUT / f"{name}.{ext}")
     (bh.OUT / f"{name}.json").write_text(json.dumps({
         "source": lay["provenance"], "drawn": "survey" not in lay, "grid": bh.GRID, "row0": "north", "game_size_m": bh.GAME_SIZE,
-        "vertical_scale": bh.VERTICAL_SCALE, "floodplain_y": bh.FLOODPLAIN_Y,
+        "vertical_scale": lay["survey"]["scale"] if "survey" in lay else bh.VERTICAL_SCALE, "floodplain_y": bh.FLOODPLAIN_Y,
         "river_half_width_m": bh.RIVER_HALF_WIDTH, "river_1804": lay["river"], **({"falls": {k: lay["falls"][k] for k in ("x", "drop")}} if "falls" in lay else {})}, indent=1), encoding="utf-8")
     shade = bh.hillshade(game.astype(np.float64) * (1.2 if "falls" in lay else 2.0), cell)
     rgb = np.repeat((0.3 + 0.6 * shade)[..., None], 3, axis=-1) * np.array([0.95, 0.92, 0.70])

@@ -4,7 +4,7 @@
  "grid": 257,
  "row0": "north",
  "game_size_m": 1024.0,
- "vertical_scale": 0.5,
+ "vertical_scale": 0.33,
  "floodplain_y": 1.2,
  "river_half_width_m": 40.0,
  "river_1804": [
