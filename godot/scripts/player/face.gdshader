@@ -1,6 +1,6 @@
 shader_type spatial;
 // Draws the face on the head Faces models, as an illustrator would: flat warm
-// skin, rosy cheeks, big soft eyes, thick brows, and a mouth that is one line.
+// skin, eyes set under a strong brow, a shadow or two, and a mouth that is one line.
 // COLOR marks hair (r) and ear (b); positions are the head bone's space.
 
 uniform vec3 skin : source_color = vec3(0.80, 0.62, 0.50);
@@ -30,6 +30,7 @@ uniform vec2 drawn = vec2(1.0);   // how wide and how long his head is drawn
 
 varying vec3 hp;
 varying float grin;
+global uniform float night_amount;
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
 
 float hash(vec2 q) {
@@ -79,8 +80,8 @@ void fragment() {
 	vec3 warm = mix(skin, skin * vec3(1.16, 0.66, 0.58), 0.85);
 	vec3 c = skin;
 	// Round rosy cheeks, a pink end to the nose, pink ears.
-	float rosy = front * (0.62 * (1.0 - smoothstep(0.0, 1.15, length(vec2(ax - 0.0490, hp.y - 0.0775 - 0.003 * grin) / vec2(0.0180, 0.0145))))
-			+ 0.60 * spot(vec2(ax, hp.y - 0.0865), vec2(0.0135, 0.0095))) + COLOR.b * 0.40;
+	float rosy = front * (0.20 * (1.0 - smoothstep(0.0, 1.15, length(vec2(ax - 0.0490, hp.y - 0.0775 - 0.003 * grin) / vec2(0.0180, 0.0145))))
+			+ 0.22 * spot(vec2(ax, hp.y - 0.0835), vec2(0.0135, 0.0095))) + COLOR.b * 0.22;
 	c = mix(c, warm, clamp(rosy * (1.0 + 0.3 * grin), 0.0, 0.85));
 	// A few good freckles.
 	vec2 fq = hp.xy * 190.0;
@@ -89,7 +90,10 @@ void fragment() {
 	float dots = step(0.45, hash(fc + 3.0)) * (1.0 - smoothstep(0.17, 0.25, length(fp)));
 	c = mix(c, skin * vec3(0.78, 0.55, 0.42), freckles * dots * front * 0.8 * step(length(vec2(ax - 0.040, hp.y - 0.084) / vec2(0.020, 0.013)), 1.0));
 	// One soft shade under the nose and one beneath the jaw; the ear's hollow.
-	float shade = front * 0.22 * spot(vec2(ax, hp.y - 0.0735), vec2(0.0125, 0.0030));
+	float shade = front * 0.30 * spot(vec2(ax, hp.y - 0.0725), vec2(0.0125, 0.0028));
+	// Laid in flat, as with a brush: under the brow, and the hollow of the cheek.
+	shade += front * 0.26 * spot(vec2(ax - 0.0270, hp.y - 0.1265), vec2(0.0150, 0.0050));
+	shade += front * 0.12 * smoothstep(0.3, 0.7, spot(vec2(ax - 0.0560 + 0.25 * (hp.y - 0.064), hp.y - 0.0680), vec2(0.0085, 0.0150)));
 	shade += 0.24 * (1.0 - smoothstep(-0.004, 0.020, hp.y));
 	shade += COLOR.b * 0.26 * (1.0 - smoothstep(0.35, 0.62, length(vec2(hp.z + 0.010, hp.y - 0.108) / vec2(0.0148, 0.0245))));
 	c *= 1.0 - shade;
@@ -105,54 +109,55 @@ void fragment() {
 	else if (painted > 1.5) c = mix(c, paint, front * 0.85 * inside(0.1535 - hp.y));
 
 	// The mouth: one line, turned up, higher at one corner; open when he laughs.
-	float half_w = mix(0.0215, 0.0255, grin) * (1.0 - 0.25 * pain);
-	float turn = smile * mix(1.0, -0.15, low) - 0.9 * pain;
+	float half_w = mix(0.0235, 0.0265, grin) * (1.0 - 0.25 * pain);
+	float turn = smile * (0.36 + 0.5 * grin) * mix(1.0, -0.35, low) - 0.9 * pain;
 	float mx = min(ax, half_w);
-	float my = hp.y - 0.0545 - turn * 13.0 * mx * mx - slant * 0.060 * hp.x * (1.0 - low) - 0.0015 * grin;
+	float my = hp.y - 0.0520 - turn * 13.0 * mx * mx - slant * 0.045 * hp.x * (1.0 - low) - 0.0015 * grin;
 	float across = ax / half_w;
-	float gape = grin * 0.0095 * sqrt(max(1.0 - across * across, 0.0));
-	float line = length(vec2(max(ax - half_w, 0.0), my)) - mix(0.00125, 0.00085, across);
+	float gape = grin * 0.0060 * sqrt(max(1.0 - across * across, 0.0));
+	float line = length(vec2(max(ax - half_w, 0.0), my)) - mix(0.00135, 0.00070, across);
 	float open = max(max(my, -my - gape), ax - half_w);
 	vec3 ink = mix(skin * vec3(0.34, 0.17, 0.14), skin * vec3(0.22, 0.10, 0.09), bearded);
 	if (light < 0.12) ink = skin * vec3(0.22, 0.10, 0.10);
 	vec3 within = mix(vec3(0.20, 0.035, 0.035), vec3(0.62, 0.20, 0.18), smoothstep(0.0045, 0.0062, -my));
 	c = mix(c, within, front * inside(open) * step(0.0006, gape));
 	c = mix(c, ink, front * max(inside(line), inside(abs(max(-my - gape, ax - half_w)) - 0.0007) * step(0.0006, gape) * step(my, 0.0) * step(-my, gape + 0.0009)));
+	// The lower lip, a tone and no outline.
+	c = mix(c, skin * vec3(0.90, 0.66, 0.60), front * 0.55 * (1.0 - bearded) * smoothstep(0.35, 0.65, spot(vec2(ax, my + gape + 0.0046), vec2(half_w * 0.52, 0.0024))));
 	// The dent it makes in his cheek.
-	vec2 dent = vec2(ax - half_w - 0.0006, hp.y - 0.0545 - turn * 13.0 * half_w * half_w - slant * 0.060 * hp.x * (1.0 - low) - 0.0015 * grin);
-	c = mix(c, ink, front * 0.55 * (1.0 - bearded) * inside(length(dent / vec2(1.0, 1.9)) - 0.0013) * step(0.2, turn));
+	vec2 dent = vec2(ax - half_w - 0.0006, hp.y - 0.0520 - turn * 13.0 * half_w * half_w - slant * 0.045 * hp.x * (1.0 - low) - 0.0015 * grin);
+	c = mix(c, ink, front * 0.35 * (1.0 - bearded) * inside(length(dent / vec2(1.0, 2.2)) - 0.0010) * step(0.2, turn));
 
-	// The eyes: tall soft ovals, mostly iris, under a heavy lid.
+	// The eyes: long and low, half under the lid, a dark iris and one small light.
 	float t = fract(TIME * 0.21 + blink) * 4.76;
 	float shut = 1.0 - smoothstep(0.0, 0.07, abs(t - 0.09));
 	float beat = TIME * 0.45 + blink * 40.0;
 	vec2 from = vec2(hash(vec2(floor(beat), blink * 91.0)), hash(vec2(floor(beat) + 0.5, blink * 57.0))) - 0.5;
 	vec2 to = vec2(hash(vec2(floor(beat) + 1.0, blink * 91.0)), hash(vec2(floor(beat) + 1.5, blink * 57.0))) - 0.5;
-	vec2 gaze = mix(from, to, smoothstep(0.92, 1.0, fract(beat))) * vec2(0.0042, 0.0016);
-	vec2 size = vec2(0.0128, 0.0160) * eye;
-	vec2 e = vec2(ax - 0.0305 * apart, hp.y - 0.1150);
+	vec2 gaze = mix(from, to, smoothstep(0.92, 1.0, fract(beat))) * vec2(0.0040, 0.0010);
+	vec2 size = vec2(0.0128, 0.0086) * eye;
+	vec2 e = vec2(ax - 0.0300 * apart, hp.y - 0.1185 - 0.06 * (ax - 0.030));
 	vec2 u = e / size;
-	float upper = mix(1.0, 0.52, lid) - 0.20 * low;             // where the lid rests
+	float upper = mix(0.86, 0.42, lid) - 0.16 * low;             // where the lid rests
 	upper -= 0.16 * u.x * mix(1.0, 1.6, low);                   // a little lower at the outside: kind
 	upper = mix(upper, -0.50, shut);
-	float lower = -0.86 + 0.62 * grin * (1.0 - 0.5 * u.x * u.x) + 0.30 * pain;   // pushed up by the cheek
+	float lower = -0.80 + 0.40 * grin * (1.0 - 0.5 * u.x * u.x) + 0.30 * pain;   // pushed up by the cheek
 	float ball = (length(u) - 1.0) * size.x;
 	float cut = max(ball, max((u.y - upper) * size.y, (lower - u.y) * size.y));
 	float seen = front * inside(cut);
 	vec2 to_iris = vec2(e.x * sign(hp.x), e.y) - vec2(-0.0012 * sign(hp.x) * sign(hp.x), 0.0) - gaze;
 	to_iris.x = e.x + 0.0014 - gaze.x * sign(hp.x);
-	vec2 q = to_iris / (vec2(0.0108, 0.0138) * eye);
+	vec2 q = to_iris / (vec2(0.0074, 0.0078) * eye);
 	float r = length(q);
-	vec3 white = vec3(0.93, 0.90, 0.84) * (1.0 - 0.22 * smoothstep(upper - 0.55, upper, u.y));
+	vec3 white = mix(vec3(0.84, 0.80, 0.73), skin * 1.15, 0.18) * (1.0 - 0.38 * smoothstep(upper - 0.55, upper, u.y));
 	vec3 ir = mix(iris * 0.55, iris * 1.35 + 0.03, smoothstep(0.35, -0.75, q.y));
-	vec3 look = mix(white, ir, inside((r - 1.0) * 0.0094));
-	look = mix(look, vec3(0.022, 0.014, 0.012), inside((length(q - vec2(0.0, 0.04)) - 0.60) * 0.0094));
+	vec3 look = mix(white, ir, inside((r - 1.0) * 0.0072));
+	look = mix(look, vec3(0.022, 0.014, 0.012), inside((length(q - vec2(0.0, 0.04)) - 0.55) * 0.0072));
 	float s = sign(hp.x);
-	look = mix(look, vec3(1.0), inside((length(q - vec2(-0.30 * s, 0.40)) - 0.27) * 0.0094));
-	look = mix(look, vec3(1.0), 0.55 * inside((length(q - vec2(0.34 * s, -0.38)) - 0.13) * 0.0094));
+	look = mix(look, vec3(0.95), 0.85 * inside((length(q - vec2(-0.30 * s, 0.30)) - 0.17) * 0.0072));
 	c = mix(c, look, seen);
 	// The line of the lid, heavier to the outside; all there is of a shut eye.
-	float rim = abs((u.y - min(upper, sqrt(max(1.0 - u.x * u.x, 0.0)))) * size.y) - mix(0.0008, 0.0016, smoothstep(-0.9, 0.9, u.x));
+	float rim = abs((u.y - min(upper, sqrt(max(1.0 - u.x * u.x, 0.0)))) * size.y) - mix(0.0007, 0.0014, smoothstep(-0.9, 0.9, u.x));
 	c = mix(c, vec3(0.045, 0.028, 0.022), front * inside(max(rim, (abs(u.x) - 1.02) * size.x)) * 0.92);
 
 	// A woman's lashes, swept out past the corner of the eye.
@@ -161,9 +166,9 @@ void fragment() {
 
 	// Brows, thick and easy; in trouble their inner ends go up.
 	float bu = clamp((ax - 0.0135) / 0.034, 0.0, 1.0);
-	float by = 0.1435 + brows + 0.0038 * sin(bu * 2.7) + 0.0022 * (1.0 - bu) - 0.0024 * bu * bu + 0.0022 * grin + low * mix(0.0045, -0.0040, bu);
-	float thick = 0.0036 * bushy * mix(1.0, 0.55, bu);
-	float brow = length(vec2(ax - clamp(ax, 0.0150, 0.0460), hp.y - by)) - thick;
+	float by = 0.1338 + brows + 0.0046 * sin(bu * 2.5) - 0.0030 * bu * bu + 0.0022 * grin + low * mix(0.0045, -0.0040, bu);
+	float thick = 0.0036 * bushy * mix(1.0, 0.42, bu);
+	float brow = length(vec2(ax - clamp(ax, 0.0140, 0.0480), hp.y - by)) - thick;
 	vec3 brow_hair = hair * 0.78;
 	if (light < 0.12) brow_hair = hair * 0.35;
 	c = mix(c, brow_hair, front * inside(brow));
@@ -174,12 +179,14 @@ void fragment() {
 	float tuft_at = 1.0 - smoothstep(0.030, 0.036, length(vec2(hp.x, hp.z + 0.030)) + (comb - 0.5) * 0.006);
 	c = mix(c, c * 0.90, shaven * grown);
 	grown *= mix(1.0, tuft_at * step(0.18, hp.y), shaven);
-	float sheen = exp(-pow((hp.y - 0.165 - 0.016 * comb) / 0.016, 2.0));
+	float sheen = exp(-pow((hp.y - 0.175 - 0.016 * comb) / 0.016, 2.0));
 	c = mix(c, hair * (0.84 + 0.34 * smoothstep(0.35, 0.65, comb) + 0.40 * sheen) + 0.012 * sheen, grown);
 	c = mix(c, dot(parting, vec3(1.0)) > 0.01 ? parting : skin * 0.80, parted * grown * inside(ax - 0.0016) * step(-0.045, hp.z));
 
 	ALBEDO = c * cloud_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	ROUGHNESS = mix(0.85, 0.55, seen);
-	SPECULAR = mix(0.18, 0.30, seen);
+	// Light thrown up off the ground, so a hat brim does not put his face out.
+	EMISSION = c * mix(0.30, 0.17, smoothstep(0.08, 0.45, light)) * (1.0 - night_amount) * smoothstep(0.0, 0.04, hp.z);
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.18;
 	BACKLIGHT = skin * vec3(0.34, 0.22, 0.17) * (1.0 - grown) * (1.0 - seen);
 }
