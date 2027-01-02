@@ -148,6 +148,9 @@ func _show(delta: float) -> void:
 	var eased := smoothstep(0.0, 1.0, k)
 	if i != _shot:
 		_shot = i
+		_back_from_trees()
+		if s.get("among_trees", false):
+			_into_trees(main.corps.get(s["face"]))
 		_camera.fov = float(s.get("fov", 45.0))
 		# Nobody stands across the man being named.
 		for who in main.corps:
@@ -308,10 +311,53 @@ func _launch() -> void:
 		p -= terrain.downriver(p.x, p.z)
 
 
+var _away := {}   # {who, at, leader}: a man put somewhere else for one shot
+
+
+func _into_trees(f: Follower) -> void:
+	## To the nearest stand of timber that is out of the camp, looking back at it.
+	var timber: Array[Vector3] = []
+	for n in main.get_children():
+		if n is Foliage:
+			timber.append_array(n.timber)
+	if f == null:
+		return
+	var camp: Vector3 = main.terrain.points.get("camp", main.terrain.points["start"])
+	var best := Vector3.INF
+	var worth := INF
+	for a in timber:
+		var far := a.distance_to(camp)
+		if far < 16.0 or far > 140.0:
+			continue
+		var beside := timber.filter(func(b): return b != a and b.distance_to(a) < 14.0).size()
+		var w := far - 14.0 * mini(beside, 4)
+		if w < worth:
+			worth = w
+			best = a
+	if best == Vector3.INF:
+		return
+	_away = {"who": f, "at": f.global_position, "leader": f.leader}
+	f.leader = null   # he stays where he is put
+	var back := (camp - best) * Vector3(1, 0, 1)
+	back = back.normalized()
+	var p := best + back * 1.5 + back.cross(Vector3.UP) * -1.0
+	f.global_position = main.terrain.on_ground(p.x, p.z)
+	f.model.global_rotation.y = atan2(back.x, back.z)
+
+
+func _back_from_trees() -> void:
+	if _away.is_empty():
+		return
+	_away["who"].global_position = _away["at"]
+	_away["who"].leader = _away["leader"]
+	_away = {}
+
+
 func _finish() -> void:
 	## His own eyes again, and his own feet; what is being said goes on being said.
 	if not playing:
 		return
+	_back_from_trees()
 	playing = false
 	talking = true
 	if _boat:

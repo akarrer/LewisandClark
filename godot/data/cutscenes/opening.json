@@ -141,7 +141,7 @@
   {
    "at": 61.5,
    "hour": 8.9,
-   "face": "drouillard",
+   "face": "drouillard", "among_trees": true,
    "card": [
     "George Drouillard",
     "Hunter and interpreter"

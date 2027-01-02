@@ -18,6 +18,7 @@ var rng := RandomNumberGenerator.new()
 # kind -> {chunk_key -> Array[Transform3D]} per mesh variant
 var _buckets := {}
 var _meshes := {}
+var timber: Array[Vector3] = []   # where the tall trees stand
 var _groves := FastNoiseLite.new()
 
 ## Wind and look per kind: sway (m at the top), flutter, translucency, tint, colour variation.
@@ -409,6 +410,7 @@ func _cottonwood(variants: Array, p: Vector3, near_water: float) -> void:
 	var stretch := Vector3(rng.randf_range(1.0, 1.3), rng.randf_range(1.05, 1.4), 1.0)
 	stretch.z = stretch.x * rng.randf_range(0.85, 1.15)
 	var lean := Vector3(rng.randf_range(-0.12, 0.12), 1.0, rng.randf_range(-0.12, 0.12))
+	timber.append(p)
 	_add("cottonwood", variants[rng.randi() % variants.size()], p - Vector3(0, 0.3, 0), size, lean, 0.0, stretch)
 
 
@@ -1133,6 +1135,7 @@ func _scatter_pines(spec: Dictionary) -> void:
 			shape.shape = c
 			shape.position = (t[1] as Transform3D).origin + Vector3(0, 3.0, 0)
 			trunks.add_child(shape)
+			timber.append((t[1] as Transform3D).origin)
 		for v in variants.size():
 			var near: Array = chunks[key].filter(func(t): return t[0] == v)
 			if not near.is_empty():
