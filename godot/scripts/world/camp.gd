@@ -82,6 +82,7 @@ func _build(terrain: Terrain, here: Vector3) -> void:
 		tent.position = Vector3(-4.5 + i * 9.0, 0, -5.0 - i * 1.2)
 		tent.rotation.y = deg_to_rad(_rng.randf_range(-14.0, 14.0)) + (0.25 if i == 0 else -0.25)
 		add_child(tent)
+		_solid(tent, Vector3(2.9, 1.4, 1.7), Vector3(0, 0.7, 0))
 	# Bedrolls laid out under the tents, two or three to a tent.
 	for i in 5:
 		var roll := Props.cylinder(0.2, 1.7, CANVAS.darkened(0.15), Vector3.ZERO)
@@ -107,6 +108,8 @@ func _build(terrain: Terrain, here: Vector3) -> void:
 		var crate := Props.box(Vector3(0.8, 0.55, 0.6), WOOD.lightened(0.05), Vector3(-3.4 - (i % 2) * 0.9, 0.28 + (0.55 if i >= 2 else 0.0), -2.2))
 		crate.rotation_degrees.y = _rng.randf_range(-12, 12)
 		add_child(crate)
+	_solid(self, Vector3(2.2, 1.4, 0.8), Vector3(3.95, 0.7, -2.55))
+	_solid(self, Vector3(1.8, 1.1, 0.8), Vector3(-3.85, 0.55, -2.2))
 	_post_men(terrain)
 	add_child(_stacked_arms())
 	# A rack of drying meat, and the woodpile.
@@ -168,7 +171,25 @@ func _stacked_arms() -> Node3D:
 	return stack
 
 
+static func _solid(on: Node3D, size: Vector3, at: Vector3) -> void:
+	## Nobody walks through the canvas, the kegs or the fire.
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = at
+	body.add_child(shape)
+	on.add_child(body)
+
+
+func beside_the_fire() -> Vector3:
+	## Where he comes to sit: this side of it, clear of the men who are there.
+	return to_global(Vector3(1.5, 0, 4.4))
+
+
 func _build_fire() -> void:
+	_solid(self, Vector3(1.1, 1.0, 1.1), Vector3(0, 0.5, 0))
 	## A ring of stones, burnt logs, flame and ember particles, and the light they throw.
 	for i in 9:
 		var a := TAU * i / 9.0

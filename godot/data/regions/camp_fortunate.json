@@ -19,6 +19,7 @@
   "terrain": "res://data/terrain/camp_fortunate",
   "facing": 20,
   "arrive": "1805-08-11",
+  "rings": {"days_of_trading": [1.8, 8.3]},
   "arrival": "The river has forked until there is hardly any of it left. If we do not find the Shoshone, and they have no horses, I do not know what we do.",
   "leg": { "country": ["shoshone"],
     "to": "weippe",

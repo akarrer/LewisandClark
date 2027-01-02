@@ -558,7 +558,9 @@ func _process(delta: float) -> void:
 		return
 	_nearby = _find_nearby()
 	var prompt := ""
-	if scenario_prompt.speaking():
+	if scenario_prompt.choosing:
+		prompt = ""   # nothing behind the answers
+	elif scenario_prompt.speaking():
 		prompt = scenario_prompt.how_to_hurry()
 	elif _nearby:
 		prompt = "[%s]  %s" % [GameInput.hint("interact"), _nearby.label]
@@ -864,7 +866,11 @@ func _lay_out_errands() -> void:
 
 func _ring_at(s: Scenario, spec: Dictionary) -> Array:
 	## Metres from its place. A Region may have a better one: by its own fire, say.
-	return terrain.region.data.get("rings", {}).get(s.id, spec.get("offset", [0, 0]))
+	var own: Dictionary = terrain.region.data.get("rings", {})
+	if s.id == "rest" and not own.has("rest") and has_node("Camp"):
+		var by := (get_node("Camp") as Camp).beside_the_fire() - terrain.points[str(spec["at"])] as Vector3
+		return [by.x, by.z]
+	return own.get(s.id, spec.get("offset", [0, 0]))
 
 
 func _can_take_up() -> bool:
