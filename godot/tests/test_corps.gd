@@ -197,3 +197,18 @@ func test_the_corps_saves_and_loads():
 	t.eq(back.fit_count(), c.fit_count(), "the same men fit")
 	t.eq(snappedf(back.mean_morale(), 0.01), snappedf(c.mean_morale(), 0.01), "in the same spirits")
 	t.eq(back.wet.keys().size(), c.wet.keys().size(), "with the same stores wet")
+
+
+func test_the_boats_are_those_history_left_them():
+	var state := ExpeditionState.new()
+	var c := Corps.load_corps()
+	var st := Stores.load_manifest()
+	Leg.live_to(state, c, st, ExpeditionState.day_of("1805-07-10"))
+	t.eq(c.boats.keys(), ["canoes"], "both pirogues are hidden below the falls")
+	var journal := "\n".join(state.journal.map(func(j): return str(j)))
+	t.check(journal.contains("red pirogue on an island"), "and the Journal says where")
+	t.check(journal.count("Rain got into the stores in the pirogues") < 5, "the rain is not written down every day")
+	var sound := float(c.boats["canoes"])
+	for i in 20:
+		c.pass_day({"ended": "1805-09-12", "travel": true, "by_land": true}, st)
+	t.eq(float(c.boats["canoes"]), sound, "no boat is holed on a mountain")

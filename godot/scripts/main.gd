@@ -156,6 +156,10 @@ func _ready() -> void:
 	if _played:
 		if "--title-check=" in " ".join(OS.get_cmdline_user_args()):
 			SaveGame.path = "user://title_check.save"
+			if not TitleMenu.passed and not _checked_before:
+				_checked_before = true
+				if FileAccess.file_exists(SaveGame.path):   # left by a check that was stopped
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path))
 		get_tree().auto_accept_quit = false
 		state.day_passed.connect(func(_d): _save_due = true)
 		if not TitleMenu.passed:
@@ -168,11 +172,18 @@ func _ready() -> void:
 				check.begin(self, a.substr(14))
 
 
+static var _checked_before := false
 var _save_due := false
 
 
+func _at_title() -> bool:
+	return _played and not TitleMenu.passed
+
+
 func _can_save() -> bool:
-	return not _leaving and scenario == null and afoot.is_empty() and not _fighting()
+	# Behind the title stands a new expedition that nobody has begun: it must
+	# never be written over the one the player left.
+	return not _at_title() and not _leaving and scenario == null and afoot.is_empty() and not _fighting()
 
 
 func _save() -> void:
@@ -337,6 +348,7 @@ func _place_world_features() -> void:
 			state.current_month, state.current_day))
 	sky.set_day(Weather.day_pattern(state.current_month, state.current_day), state.current_month, state.current_day)
 	inventory = InventoryScreen.new()
+	inventory.boats = the_corps.boats
 	inventory.build(stores)
 	add_child(inventory)
 	map_screen = MapScreen.new()
@@ -496,6 +508,8 @@ func _process(delta: float) -> void:
 	# The map: whatever ground has been walked goes onto it as he walks it.
 	map_screen.note(leader.global_position)
 	map_screen.set_date("%s   ·   the ground as far as the Corps has come" % state.full_date_str())
+	if _at_title():
+		return   # the keys are the title's
 	var sheets := map_screen.open or inventory.open or morning_report.open
 	var map_key := Input.is_action_just_pressed("toggle_map") 			or (map_screen.open and Input.is_action_just_pressed("menu"))
 	if map_key and not inventory.open and not scenario_prompt.choosing:

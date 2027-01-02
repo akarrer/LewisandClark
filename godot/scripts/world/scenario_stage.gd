@@ -12,6 +12,8 @@ var meet := Vector3.ZERO
 var from := Vector3.ZERO
 var radius := 14.0
 
+const FARTHEST := 120.0   # metres of road a cast is seen to walk
+
 
 static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> ScenarioStage:
 	var s := ScenarioStage.new()
@@ -24,6 +26,17 @@ static func stage(scenario: Scenario, p_terrain: Terrain, p_leader: Node3D) -> S
 	s.radius = float(spec.get("radius", 14.0))
 	var camp: Vector3 = p_terrain.points.get("camp", s.meet)
 	var route := p_terrain.find_route(s.from, s.meet)
+	# However far off they live, they are already on their way: a minute's walk
+	# is as long as anyone should stand and wait.
+	var left := 0.0
+	for i in range(route.size() - 1, -1, -1):
+		var before: Vector3 = route[i - 1] if i > 0 else s.from
+		var step := before.distance_to(route[i])
+		if left + step > FARTHEST:
+			s.from = route[i].lerp(before, (FARTHEST - left) / step)
+			route = route.slice(i)
+			break
+		left += step
 	var n := 0
 	for part in scenario.def.get("cast", []):
 		for i in int(part.get("count", 1)):

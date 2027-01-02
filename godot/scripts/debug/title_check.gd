@@ -58,6 +58,12 @@ func _go() -> void:
 		return
 	if round == 2:
 		_shot("4_title_again")
+		var kept := str(SaveGame.read())
+		_esc()
+		await _wait(0.4)
+		main._save()   # what closing the window does
+		print("title-check: Esc opens nothing over the title: ", main.find_children("*", "TitleMenu", true, false).size() == 1)
+		print("title-check: closing at the title keeps the save: ", str(SaveGame.read()) == kept)
 		_press("Go on: ")
 		return
 	await _wait(1.0)

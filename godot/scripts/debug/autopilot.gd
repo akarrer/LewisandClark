@@ -142,6 +142,13 @@ func begin(p_main) -> void:
 				_steps = [["wait", 6.0], ["shot", "arrived"], ["wait", 20.0], ["shot", "arrived_later"], ["report"]]
 				return
 			if sc.is_errand():
+				# Opened at the hour, and with the choice before it, that it waits on.
+				for from_when in ["from", "from_day"]:
+					if when.has(from_when):
+						main.state.minute_of_day = maxi(main.state.minute_of_day, int(float(when[from_when][1]) * 60.0) + 1)
+				var asked: Dictionary = when.get("requires", {})
+				if asked.has("flag"):
+					main.state.flags[str(asked["flag"])] = true
 				# Walk to where it is taken up, take it up, and see it through.
 				main.terrain.points["ring"] = main._offers[sc.id].position
 				_steps = [["wait", 2.0], ["walk_to", "ring", 3.0], ["take_up", sc.id], ["wait", 1.0], ["shot", "taken_up"], ["wait", 14.0]]

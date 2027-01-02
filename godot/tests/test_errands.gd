@@ -195,3 +195,25 @@ func test_what_an_errand_points_at_can_be_built():
 	for s in _errands():
 		for kind in s.def["errand"].get("things", []):
 			t.check(str(kind) in Things.KINDS, "%s: nobody can build a %s" % [s.id, kind])
+
+
+func test_the_map_names_places_that_are_in_its_region():
+	var map: GDScript = load("res://scripts/ui/map_screen.gd")
+	for id in map.IN_REGION:
+		var terrain := Terrain.new(Region.load_region(id))
+		terrain.define_points()
+		for key in map.IN_REGION[id]:
+			t.check(terrain.points.has(key), "%s has no %s to put on the map" % [id, key])
+		terrain.free()
+	t.eq(map.names("fort_clatsop")["fort"], "Fort Clatsop")
+
+
+func test_names_on_the_map_keep_off_each_other():
+	var map: GDScript = load("res://scripts/ui/map_screen.gd")
+	var written: Array[Rect2] = []
+	for p in [Vector2(400, 400), Vector2(405, 403), Vector2(398, 410), Vector2(790, 400)]:
+		var at: Vector2 = map._clear_place(p, Vector2(120, 24), written)
+		var r := Rect2(at, Vector2(120, 24))
+		t.check(not written.any(func(w): return w.intersects(r)), "%s is clear of the rest" % p)
+		t.check(at.x + 120.0 <= 800.0, "%s is on the sheet" % p)
+		written.append(r)

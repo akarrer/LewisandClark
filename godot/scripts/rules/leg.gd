@@ -55,6 +55,7 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 	var since := 0
 	var whole := maxi(day - state.day_number(), 1)
 	var told := {}
+	var said := {}
 	while state.day_number() < day:
 		n += 1
 		since += 1
@@ -63,7 +64,7 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 			since = 0
 		var sky := Weather.day_pattern(state.current_month, state.current_day)
 		var ended := state.date_key()
-		var ctx := {"ended": ended, "travel": not stop, "storm": 0.6 if sky["storm"] and not by_land else 0.0,   # no boats for the rain to get into
+		var ctx := {"ended": ended, "travel": not stop, "by_land": by_land, "storm": 0.6 if sky["storm"] and not by_land else 0.0,   # no boats for the rain to get into
 				
 				"hot_f": Weather.temperature_f(state.current_month, state.current_day, 15.0, float(sky["cover"]), 0.0)}
 		ctx["spirits"] = Reputation.spirits(state)
@@ -90,7 +91,14 @@ static func live_until(state: ExpeditionState, corps: Corps, stores: Stores, day
 		state.advance_date(1)
 		lines.append_array(Reputation.pass_day(state))
 		for line in lines:
+			if said.has(line):   # rain is written down once a Leg, and counted
+				said[line] += 1
+				continue
+			said[line] = 1
 			state.add_journal(line)
+	for line: String in said:
+		if line.begins_with("Rain got into") and said[line] > 2:
+			state.add_journal("Since we set out, rain has been in the stores %d times." % said[line])
 	if camped:
 		for boat in corps.boats:
 			corps.boats[boat] = maxf(float(corps.boats[boat]), 60.0)   # hauled out and caulked before spring

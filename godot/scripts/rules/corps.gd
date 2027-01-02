@@ -254,6 +254,7 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 	##   travel  true on a Leg day (the Corps works the boats upriver)
 	##   storm   0..1, how much rain fell on the stores
 	##   hot_f   the day's high, Fahrenheit
+	##   by_land true when a Leg day is marched and the boats are left behind
 	##   spirits what their own conduct does to the men's hearts (Reputation.spirits)
 	##   kept_in true where it is not safe to send a hunter out
 	## Returns the lines for the Journal.
@@ -268,7 +269,7 @@ func pass_day(ctx: Dictionary, stores: Stores) -> Array[String]:
 			work[m["id"]] = "rest"   # nobody goes out of sight of the boats
 
 	_hunt(work, stores)
-	_boats(work, travel, lines)
+	_boats(work, travel and not bool(ctx.get("by_land", false)), lines)
 	_weather_the_stores(work, float(ctx.get("storm", 0.0)), stores, lines)
 
 	# The day's ration and the gill. Fresh meat keeps a day, two at the most.
@@ -312,7 +313,7 @@ func _hunt(work: Dictionary, stores: Stores) -> void:
 
 
 func _boats(work: Dictionary, travel: bool, lines: Array[String]) -> void:
-	if travel:
+	if travel and not boats.is_empty():
 		for b in boats:
 			boats[b] = maxf(0.0, float(boats[b]) - float(rules["hull_wear_per_day"]))
 		if rng.randf() < float(rules["snag_chance"]):
@@ -320,7 +321,8 @@ func _boats(work: Dictionary, travel: bool, lines: Array[String]) -> void:
 			var struck := "keelboat" if boats.has("keelboat") else str(boats.keys()[0])
 			boats[struck] = maxf(0.0, float(boats[struck]) - rng.randf_range(float(dmg[0]), float(dmg[1])))
 			yesterday["snag"] = struck
-			lines.append("The boat ran on a snag and was near turning over; she is making water.")
+			lines.append("One of the canoes struck a snag and filled. They got her ashore." if struck == "canoes"
+					else "The boat ran on a snag and was near turning over; she is making water.")
 	var mend := 0.0
 	for m in present():
 		if work[m["id"]] == "repair":
@@ -370,7 +372,7 @@ func _weather_the_stores(work: Dictionary, storm: float, stores: Stores, lines: 
 		if float(wet[id]) < 0.01:
 			wet.erase(id)
 	if not yesterday["wet_new"].is_empty() and storm >= float(rules["wet_journal_storm"]):
-		lines.append("Rain got into the stores in the pirogues.")
+		lines.append("Rain got into the stores in the %s." % ("pirogues" if boats.keys().any(func(b): return str(b).ends_with("pirogue")) else "canoes"))
 
 
 func _live_the_day(m: Dictionary, duty: String, hot: bool, short: bool, lines: Array[String]) -> void:
@@ -500,7 +502,8 @@ func _history(date: String, lines: Array[String]) -> void:
 
 
 func _part(h: Dictionary, lines: Array[String]) -> void:
-	## The boat that goes home, and who goes in it (7 April 1805).
+	## The boat that goes home, and who goes in it (7 April 1805); and the boats
+	## left hidden, or built, after that.
 	for id in h["goes_home"]:
 		var m := man(str(id))
 		if not m.is_empty() and m["status"] != "dead":
@@ -509,7 +512,10 @@ func _part(h: Dictionary, lines: Array[String]) -> void:
 		man(str(id))["mess"] = str(h["joins"][id])
 	for b in h.get("boats", []):
 		boats.erase(str(b))
-	lines.append(str(h.get("journal", "")))
+	for b in h.get("builds", []):
+		boats[str(b)] = 100.0
+	if str(h.get("journal", "")) != "":
+		lines.append(str(h["journal"]))
 
 
 func _morale(m: Dictionary, duty: String, short: bool, gill: bool, fiddle: bool, spirits: float) -> void:
@@ -587,9 +593,9 @@ func morning_report(stores: Stores) -> Dictionary:
 			s.append("Some of the %s is spoiled." % str(stores.find(id).get("name", id)).to_lower())
 	for b in boats:
 		if float(boats[b]) < float(rules["leak_below_hull"]):
-			s.append("The %s is making water." % str(b).replace("_", " ").replace("keelboat", "boat"))
+			s.append(("The %s are making water." if b == "canoes" else "The %s is making water.") % str(b).replace("_", " ").replace("keelboat", "boat"))
 		elif float(boats[b]) < 80.0:
-			s.append("The %s wants caulking." % str(b).replace("_", " ").replace("keelboat", "boat"))
+			s.append(("The %s want mending." if b == "canoes" else "The %s wants caulking.") % str(b).replace("_", " ").replace("keelboat", "boat"))
 	s.append("%d hides in hand for moccasins." % int(hides))
 	out["stores"] = s
 	return out

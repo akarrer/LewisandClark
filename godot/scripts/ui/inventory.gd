@@ -13,6 +13,7 @@ const HOLD_NAMES := {
 const PARCHMENT := Color(0.94, 0.90, 0.80)
 const INK := Color(0.10, 0.09, 0.08)
 
+var boats := {}    # the Corps' own, by name (Corps.boats)
 var stores: Stores
 var open := false
 
@@ -36,11 +37,11 @@ func build(p_stores: Stores) -> void:
 	add_child(shade)
 
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -640
-	panel.offset_right = 640
-	panel.offset_top = -380
-	panel.offset_bottom = 380
+	# A share of the window, so that no window is too small for it.
+	panel.anchor_left = 0.06
+	panel.anchor_right = 0.94
+	panel.anchor_top = 0.06
+	panel.anchor_bottom = 0.94
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.16, 0.13, 0.10, 0.96)
 	style.border_color = Color(0.45, 0.36, 0.24)
@@ -70,12 +71,16 @@ func build(p_stores: Stores) -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(scroll)
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation", 2)
-	scroll.add_child(_rows)
+	var clear_of_bar := MarginContainer.new()
+	clear_of_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clear_of_bar.add_theme_constant_override("margin_right", 20)
+	scroll.add_child(clear_of_bar)
+	clear_of_bar.add_child(_rows)
 
 	_note = _label(right, 15, Color(0.74, 0.70, 0.60))
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -93,6 +98,14 @@ func toggle() -> void:
 		_fill()
 
 
+func _hold_name(hold: String) -> String:
+	## The boats she was loaded into at the start are gone by 1805: what was in
+	## each goes on in the canoes.
+	if not boats.is_empty() and hold != "packs" and not boats.has(hold):
+		return {"keelboat": "The first canoes", "red_pirogue": "The middle canoes", "white_pirogue": "The last canoes"}[hold]
+	return HOLD_NAMES.get(hold, hold)
+
+
 func _build_holds() -> void:
 	for c in _hold_box.get_children():
 		c.queue_free()
@@ -100,7 +113,7 @@ func _build_holds() -> void:
 	heading.text = "Stores of the Corps"
 	for hold in Stores.HOLDS:
 		var button := Button.new()
-		button.text = "%s\n%s lb  of  %s" % [HOLD_NAMES.get(hold, hold),
+		button.text = "%s\n%s lb  of  %s" % [_hold_name(hold),
 				_commas(stores.weight(hold)), _commas(float(stores.capacity.get(hold, 0.0)))]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 62)
@@ -127,8 +140,8 @@ func _build_holds() -> void:
 func _fill() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
-	_title.text = HOLD_NAMES.get(_hold, _hold)
-	var carried := stores.in_hold(_hold)
+	_title.text = _hold_name(_hold)
+	var carried := stores.in_hold(_hold).filter(func(it): return float(it["qty"]) > 0.01)
 	_summary.text = "%d kinds of goods  ·  %s lb  ·  %d%% of her burden" % [
 			carried.size(), _commas(stores.weight(_hold)), roundi(stores.load_of(_hold) * 100.0)]
 	for category in stores.categories():
@@ -149,16 +162,15 @@ func _row(it: Dictionary) -> Control:
 	name_label.text = "%s" % it.get("name", it["id"])
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var count := _label(line, 16, Color(0.86, 0.84, 0.76))
-	count.text = "%d %s" % [qty, _plural(str(it.get("unit", "")), qty)]
+	count.text = "%d %s" % [qty, _plural(str(it.get("unit", "")), qty)] if qty > 0 else "part of a %s" % it.get("unit", "")
 	count.custom_minimum_size = Vector2(190, 0)
 	var weighs := _label(line, 16, Color(0.76, 0.74, 0.66))
 	weighs.text = "%s lb" % _commas(float(it["qty"]) * float(it.get("lb", 0.0)))
 	weighs.custom_minimum_size = Vector2(110, 0)
 	weighs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if it.get("regard", 0) > 0:
-		var regard := _label(line, 15, Color(0.78, 0.70, 0.86))
-		regard.text = "regard %d" % int(it["regard"])
-		regard.custom_minimum_size = Vector2(110, 0)
+	var regard := _label(line, 15, Color(0.78, 0.70, 0.86))   # kept when empty: the columns line up
+	regard.text = "regard %d" % int(it["regard"]) if it.get("regard", 0) > 0 else ""
+	regard.custom_minimum_size = Vector2(100, 0)
 	var button := Button.new()
 	button.flat = true
 	button.custom_minimum_size = Vector2(0, 26)
@@ -177,7 +189,7 @@ func _show_note(it: Dictionary) -> void:
 
 
 static func _plural(unit: String, n: int) -> String:
-	if unit.is_empty() or n == 1:
+	if unit.is_empty() or n == 1 or unit in ["lb", "oz"]:
 		return unit
 	if unit.ends_with("s") or unit.ends_with("x"):
 		return unit + "es"

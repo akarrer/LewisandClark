@@ -38,11 +38,11 @@ func build() -> void:
 	add_child(shade)
 
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -700
-	panel.offset_right = 700
-	panel.offset_top = -420
-	panel.offset_bottom = 420
+	# A share of the window, so that no window is too small for it.
+	panel.anchor_left = 0.04
+	panel.anchor_right = 0.96
+	panel.anchor_top = 0.04
+	panel.anchor_bottom = 0.96
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.15, 0.12, 0.09, 0.97)
 	style.border_color = Color(0.48, 0.38, 0.25)
@@ -64,7 +64,8 @@ func build() -> void:
 
 	var left := ScrollContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.custom_minimum_size = Vector2(880, 640)
+	left.size_flags_stretch_ratio = 1.9
+	left.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	cols.add_child(left)
 	_messes_box = VBoxContainer.new()
 	_messes_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -72,9 +73,13 @@ func build() -> void:
 	left.add_child(_messes_box)
 
 	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(420, 0)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
-	cols.add_child(right)
+	var beside := ScrollContainer.new()
+	beside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	beside.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	beside.add_child(right)
+	cols.add_child(beside)
 	_label(right, 19, GOLD).text = "Sergeant Ordway, on the stores"
 	_stores_box = VBoxContainer.new()
 	_stores_box.add_theme_constant_override("separation", 4)
@@ -131,14 +136,14 @@ func _refresh() -> void:
 		var l := _label(_stores_box, 16, PARCHMENT)
 		l.text = str(line)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(400, 0)
+		l.custom_minimum_size = Vector2(320, 0)
 	if not _regard.is_empty():
 		_label(_stores_box, 19, GOLD).text = "Captain Clark, on the Nations"
 		for line in _regard:
 			var n := _label(_stores_box, 16, PARCHMENT)
 			n.text = line
 			n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			n.custom_minimum_size = Vector2(400, 0)
+			n.custom_minimum_size = Vector2(320, 0)
 
 
 func _duty_row(mess_id: String, current: String) -> void:
