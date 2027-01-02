@@ -28,11 +28,11 @@ func _ready() -> void:
 	margin.add_theme_constant_override("margin_bottom", 40)
 	add_child(margin)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size.x = 980
+	column.custom_minimum_size.x = 1100
 	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
-	_title = _line(column, 40, Color(0.95, 0.88, 0.70))
+	_title = _line(column, 46, Color(0.95, 0.88, 0.70))
 	_date = _line(column, 20, Color(0.70, 0.64, 0.52))
 	_body = _line(column, 22, Color(0.92, 0.89, 0.82))
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -45,6 +45,7 @@ func _ready() -> void:
 
 func _line(parent: Control, size: int, color: Color) -> Label:
 	var l := Label.new()
+	l.add_theme_font_override("font", preload("res://assets/fonts/EBGaramond.ttf"))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -63,11 +64,11 @@ func turn(by: int) -> void:
 	_date.visible = _date.text != ""
 	_body.text = "\n\n".join(page["told"])
 	# Whatever the window, the page is all on it.
-	var size := 24
+	var size := 27
 	while size > 13:
 		_body.add_theme_font_size_override("font_size", size)
-		var room := get_viewport().get_visible_rect().size.y - 232.0
-		if _body.get_theme_font("font").get_multiline_string_size(_body.text, HORIZONTAL_ALIGNMENT_LEFT, 980.0, size).y + _body.text.split("\n").size() * 6.0 < room:
+		var room := get_viewport().get_visible_rect().size.y - 285.0
+		if _body.get_theme_font("font").get_multiline_string_size(_body.text, HORIZONTAL_ALIGNMENT_LEFT, 1100.0, size).y + _body.text.split("\n").size() * 6.0 < room:
 			break
 		size -= 1
 	_foot.text = "%d of %d   ·   %s" % [at + 1, pages.size(), "Space to turn the page, Backspace to go back" if at + 1 < pages.size() else "Space to close the book"]

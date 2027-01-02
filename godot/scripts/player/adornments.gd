@@ -48,7 +48,7 @@ static func hair(f: CorpsFigure, head: Node3D) -> void:
 		head.add_child(cone)
 	## Long and black and never cut, hanging down his back. The Teton shaved all
 	## but a tuft at the crown, grown long and worn in plaits over the shoulders.
-	if f.nation() == "teton":
+	if f.nation() == "teton" and not f.woman():
 		for side in [-1.0, 1.0]:
 			var plait := MeshInstance3D.new()
 			plait.name = "Plait"

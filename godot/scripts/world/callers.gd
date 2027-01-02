@@ -108,6 +108,9 @@ func build(p_main: Node) -> void:
 					for i in int(part.get("count", 1)):
 						var w := _stand(s, at, people.size(), "%s%s" % [part["outfit"], "" if man_id(str(part["outfit"])) != "" else "_%d" % i], str(part["name"]))
 						w.scale = Vector3.ONE * float(part.get("size", 1.0))
+						# One of several with the one name: her being here does
+						# not mean the rest are not.
+						w.set_meta("one_of", int(part.get("count", 1)) > 1)
 						people.append(w)
 			if not people.is_empty():
 				_places.append({"scenario": s, "node": node, "at": at, "people": people})
@@ -187,6 +190,11 @@ func _clear_grass(patches: PackedVector3Array) -> void:
 
 func _process(delta: float) -> void:
 	_turn(delta)
+	# Nobody's hat fills the picture as he goes by.
+	var eye: Vector3 = main.leader.camera.global_position
+	for w: Walker in _come + _going.map(func(g): return g["who"]):
+		if is_instance_valid(w):
+			w.visible = eye.distance_to(w.global_position + Vector3(0, 1.5, 0)) > 1.8
 	_next -= delta
 	if _next > 0.0:
 		return
@@ -205,7 +213,7 @@ func _process(delta: float) -> void:
 		var near := here.distance_to(place["at"]) < SEEN
 		var wanted := near and _wanted(place)
 		for w: Walker in place["people"]:
-			var on: bool = (wanted or (w.visible and here.distance_to(place["at"]) < 30.0)) and not taken.has(w.display_name) and _can_come(w)
+			var on: bool = (wanted or (w.visible and here.distance_to(place["at"]) < 30.0)) and (w.get_meta("one_of", false) or not taken.has(w.display_name)) and _can_come(w)
 			if on:
 				taken[w.display_name] = true
 			if on:
@@ -271,7 +279,7 @@ func _about(who: String, here: Vector3) -> bool:
 func _call(who: String, here: Vector3) -> Walker:
 	## From behind the Leader's shoulder, out of the picture, at a good walk.
 	var back: Vector3 = main.leader.camera.global_basis.z
-	var a := atan2(back.x, back.z) + (0.7 if _come.size() % 2 == 0 else -0.7)
+	var a := atan2(back.x, back.z) + (1.2 if _come.size() % 2 == 0 else -1.2)   # wide of the camera
 	var w := Walker.new()
 	var key := outfit(who, main.terrain.region.id)
 	w.setup(key, who, Color(0.45, 0.36, 0.25).lerp(Color(0.28, 0.32, 0.40), fposmod(hash(key) * 0.137, 1.0)), man_id(who) != "" and hash(key) % 3 != 0)

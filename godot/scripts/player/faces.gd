@@ -61,7 +61,7 @@ static func traits_for(key: String) -> Dictionary:
 	t["chin"] = float(t["chin"]) * float(SHAPES[t["shape"]]["chin"])
 	t["hair"] = 1.0
 	if key == "sacagawea" or key.get_slice("_", 0) in CorpsFigure.NATIONS:
-		t["hair"] = 0.12 if key.begins_with("teton") else 1.0   # shaven close, or thick
+		t["hair"] = 0.12 if key.begins_with("teton") and not key.contains("_woman") else 1.0   # shaven close, or thick
 		t.merge({"stubble": 0.0, "beard": 0.0, "freckles": 0.0}, true)   # the beard was plucked
 	if key == "sacagawea" or key.contains("_woman"):
 		# Softer: a small nose, a round cheek, a finer brow, a larger eye.

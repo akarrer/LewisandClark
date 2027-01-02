@@ -45,6 +45,8 @@ All from the description in the 1814 edition of the journals (Chapter IV, 25 Sep
 
 The same pages call the men ill-made and much else. That is the captains' temper after a bad week, and the figures do not follow it.
 
+**Women of the Oto, the Yankton and the Teton, inferred:** a long dress of skins, leggings to the knee, and for some the robe, as the 1814 text gives it for the Teton. The Omaha women held in the Teton camp wear the same; nobody describes their clothes.
+
 ## Mandan and Hidatsa (winter 1804 to 1805)
 
 The journals do not describe their winter dress, so this is George Catlin's, from the same towns in 1832 (Letters 11 to 14), with the robes the journals do mention.

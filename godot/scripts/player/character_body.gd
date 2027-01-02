@@ -118,6 +118,18 @@ func _nation_dress() -> Dictionary:
 		d["coat"] = (d["breeches"] as Color).darkened(0.06)
 		d["facing"] = (d["coat"] as Color).darkened(0.15)
 		d["cut"] = "skins" if d["soldier"] else "skins_robe"
+	if woman() and of in ["oto", "yankton", "teton"]:
+		# A long dress of skins, leggings to the knee, and for some the robe.
+		var hide: Color = _of("tan", [Color(0.72, 0.61, 0.45), Color(0.64, 0.51, 0.36), Color(0.79, 0.70, 0.55)])
+		d["coat"] = hide
+		d["facing"] = hide.darkened(0.15)
+		d["breeches"] = hide.darkened(0.10)
+		d["legs"] = hide.darkened(0.16)
+		d["cut"] = "dress_robe" if winter or absi(hash("robe" + key)) % 3 == 0 else "dress"
+		d["paint"] = 0
+		d["feathers"] = 0
+		for what in ["claws", "soldier", "polecat"]:
+			d[what] = false
 	if of == "mandan":
 		# A skin shirt and leggings, and in winter a robe over them. Women in a
 		# long dress of two skins, the top of it turned down and fringed.
@@ -489,7 +501,7 @@ func _add_head(skeleton: Skeleton3D) -> void:
 		_face.set_shader_parameter("painted", 1.0)
 		_face.set_shader_parameter("paint", Color(0.11, 0.095, 0.09))
 	if nation() != "":
-		_face.set_shader_parameter("shaven" if nation() == "teton" else "parted", 1.0)
+		_face.set_shader_parameter("shaven" if nation() == "teton" and not woman() else "parted", 1.0)
 		Adornments.hair(self, on)
 	if nation() == "mandan":
 		_face.set_shader_parameter("parting", Color(0.52, 0.12, 0.08))

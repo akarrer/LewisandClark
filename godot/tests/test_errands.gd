@@ -217,3 +217,12 @@ func test_names_on_the_map_keep_off_each_other():
 		t.check(not written.any(func(w): return w.intersects(r)), "%s is clear of the rest" % p)
 		t.check(at.x + 120.0 <= 800.0, "%s is on the sheet" % p)
 		written.append(r)
+
+
+func test_a_woman_of_any_nation_wears_a_womans_dress():
+	for nation in CorpsFigure.NATIONS:
+		for i in 6:
+			var w := CorpsFigure.new()
+			w.key = "%s_woman_%d" % [nation, i]
+			t.check(w._cut().begins_with("dress") or w._cut().begins_with("bark"), "%s wears %s" % [w.key, w._cut()])
+			w.free()

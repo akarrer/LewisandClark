@@ -146,6 +146,8 @@ func begin(p_main) -> void:
 				for from_when in ["from", "from_day"]:
 					if when.has(from_when):
 						main.state.minute_of_day = maxi(main.state.minute_of_day, int(float(when[from_when][1]) * 60.0) + 1)
+				if when.has("from_day"):   # whatever date was asked for, it is that many days in
+					main.state.region_day_one = main.state.day_number() - int(when["from_day"][0]) + 1
 				var asked: Dictionary = when.get("requires", {})
 				if asked.has("flag"):
 					main.state.flags[str(asked["flag"])] = true

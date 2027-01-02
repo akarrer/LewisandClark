@@ -14,6 +14,13 @@
   }
  },
  "nation": "yankton",
+ "stage": {
+  "reuse": "yankton_arrival",
+  "from": "yankton_approach",
+  "to": "yankton_meeting",
+  "radius": 12.0,
+  "prompt": "The Yankton are sitting down to the council"
+ },
  "cast": [
   {
    "id": "dorion",
@@ -38,6 +45,7 @@
  "start": "sit",
  "nodes": {
   "sit": {
+   "wait": "arrival",
    "lines": [
     {
      "speaker": "Dorion",
