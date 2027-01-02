@@ -1,44 +1,44 @@
 {
- "source": "Drawn by hand from the journals of 24 to 28 September 1804; to be replaced by USGS 3DEP.",
- "drawn": true,
+ "source": "USGS 3DEP 1 arc-second: USGS_1_n45w101 (public domain). Both rivers are drawn: the Missouri is a reservoir below here now, and the Bad's mouth has moved.",
+ "drawn": false,
  "grid": 257,
  "row0": "north",
  "game_size_m": 1024.0,
- "vertical_scale": 0.5,
+ "vertical_scale": 0.27,
  "floodplain_y": 1.2,
  "river_half_width_m": 40.0,
  "river_1804": [
   [
-   -40,
-   330
+   425,
+   -40
   ],
   [
-   120,
-   290
+   445,
+   60
   ],
   [
-   290,
-   268
+   490,
+   220
   ],
   [
-   460,
-   285
+   565,
+   400
   ],
   [
-   620,
-   318
+   650,
+   520
   ],
   [
    780,
-   322
+   620
   ],
   [
-   930,
-   290
+   920,
+   690
   ],
   [
    1080,
-   262
+   735
   ]
  ]
 }

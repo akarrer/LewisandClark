@@ -1,7 +1,7 @@
 {
   "id": "bad_river",
   "name": "Bad River",
-  "note": "24 to 28 September 1804, at the mouth of the Bad, which the Corps called the Teton. The council ground is a bar at its mouth, the camp is just above it, and Black Buffalo's lodges, some miles further up in history, are within a walk. His bank is the south-west one, so the river is to the north of him here.",
+  "note": "24 to 28 September 1804, at the mouth of the Bad, which the Corps called the Teton. The council ground is a bar at its mouth, the camp is just above it, and Black Buffalo's lodges, some miles further up in history, are within a walk. His bank is the south-west one, so the river is to the east of him here.",
   "look": {
     "stone": [1.15, 1.05, 0.95],
     "note": "Late September on the shale: short curly grass, grey gumbo banks, sage, and the cottonwoods gone yellow.",
@@ -33,10 +33,10 @@
       "note": "The landing.",
       "rule": "bank_stand",
       "rect": [
-        575,
-        385,
-        60,
-        50
+        455,
+        425,
+        50,
+        45
       ],
       "from_water": 75.0
     },
@@ -59,10 +59,10 @@
       "note": "By the mouth of the Bad, where the sail was stretched and the flag put up.",
       "rule": "bank_stand",
       "rect": [
-        655,
-        385,
-        45,
-        45
+        535,
+        505,
+        40,
+        35
       ],
       "from_water": 78.0
     },
@@ -71,10 +71,10 @@
       "note": "Down off the prairie, past the camp.",
       "rule": "bank_stand",
       "rect": [
-        630,
-        445,
-        28,
-        24
+        420,
+        350,
+        36,
+        30
       ],
       "from_water": 125.0
     },
@@ -83,10 +83,10 @@
       "note": "Black Buffalo's lodges, in a ring open to the east.",
       "rule": "bank_stand",
       "rect": [
-        215,
-        400,
-        110,
-        90
+        270,
+        70,
+        90,
+        100
       ],
       "from_water": 185.0
     },
@@ -103,10 +103,10 @@
       "note": "Short grass, and a hole every few steps.",
       "rule": "flat_upland",
       "rect": [
-        440,
-        660,
-        110,
-        80
+        310,
+        230,
+        80,
+        70
       ],
       "above_flood": 4.0
     },
@@ -115,10 +115,10 @@
       "note": "Open prairie, with nothing to hide behind.",
       "rule": "flat_upland",
       "rect": [
-        615,
-        680,
-        90,
-        110
+        120,
+        440,
+        110,
+        90
       ],
       "above_flood": 4.0
     },
@@ -127,10 +127,10 @@
       "note": "The tallest of the broken hills. From here he can see the lodges, the boats and both rivers.",
       "rule": "highest",
       "rect": [
-        370,
-        850,
-        120,
-        110
+        320,
+        470,
+        110,
+        90
       ]
     },
     {
@@ -138,10 +138,10 @@
       "note": "On the Bad, out of sight of the camp.",
       "rule": "bank_stand",
       "rect": [
-        680,
-        520,
-        45,
-        70
+        420,
+        545,
+        50,
+        40
       ],
       "from_water": 68.0
     },
@@ -258,6 +258,7 @@
     "stands": {
       "scrub": {"tries": 2600, "note": "Sage on the shale.", "variants": ["proc_sage_0", "proc_sage_1", "proc_sage_2"]},
       "cottonwoods": {
+        "furthest": 130.0,
         "canopy": 3000,
         "tries": 1100,
         "variants": [

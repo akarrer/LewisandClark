@@ -123,17 +123,20 @@ LAYOUTS = {
     # the camp is just above its mouth, with the Teton's lodges further up.
     "bad_river": {
         "seed": 1804,
-        "river": [(-40, 330), (120, 290), (290, 268), (460, 285), (620, 318), (780, 322), (930, 290), (1080, 262)],
-        "landing": (600.0, 400.0),
-        "south": True,  # his bank is the south one
-        "islands": [(560.0, 4.0, 95.0, 17.0, 0.5), (860.0, -10.0, 90.0, 16.0, -0.5)],
-        "upland": 9.0,
-        "rise_at": (440.0, 320.0),  # as if seen from the north bank, and turned over
-        "hills": [(250.0, 840.0, 70.0, 50.0, 15.0), (430.0, 905.0, 85.0, 46.0, 19.0), (600.0, 880.0, 48.0, 54.0, 12.0), (110.0, 700.0, 50.0, 60.0, 10.0)],
-        "far_bank": 17.0,
-        "creek": [(758, 335), (752, 400), (778, 470), (748, 545), (790, 620), (772, 705), (820, 790), (806, 880), (850, 1060)],
+        "river": [(425, -40), (445, 60), (490, 220), (565, 400), (650, 520), (780, 620), (920, 690), (1080, 735)],
+        "landing": (482.0, 440.0),
+        "south": True,
+        "islands": [(330.0, 4.0, 95.0, 17.0, 0.5), (860.0, -10.0, 90.0, 16.0, -0.5)],
+        "upland": 0.0,
+        "rise_at": (440.0, 320.0),
+        "hills": [],
+        "far_bank": 0.0,
+        "creek": [(640, 560), (560, 592), (470, 610), (392, 655), (410, 740), (430, 820), (375, 880), (325, 955), (390, 1070)],
         "creek_half": 11.0,
-        "provenance": "Drawn by hand from the journals of 24 to 28 September 1804; to be replaced by USGS 3DEP.",
+        "survey": {"tiles": ["USGS_1_n45w101.tif"], "lat": 44.3941, "lon": -100.4227, "at": (0.0, 0.0),
+                   "metres": 8000.0, "scale": 0.27, "floor": 14.0, "wall": 40.0, "terrace": 2.6,
+                   "benches": [(470.0, 445.0, 40.0)]},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n45w101 (public domain). Both rivers are drawn: the Missouri is a reservoir below here now, and the Bad's mouth has moved.",
     },
     # Spirit Mound stands alone on the prairie north of the Missouri, about
     # seventy feet over the plain, longer north to south and steep on the sides.
