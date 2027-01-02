@@ -41,22 +41,29 @@ LAYOUTS = {
         "ocean": {"shore": 250.0, "wander": 24.0, "head": (845.0, 110.0, 190.0), "beach": 58.0},
         "provenance": "Drawn by hand from the journals of the winter of 1805 to 1806; to be replaced by USGS 3DEP.",
     },
-    # Weippe Prairie, high and level and ringed with pines, with the Clearwater
-    # brought up under it: three thousand feet down in fact, a slope here. The
-    # creek that drains the camas ground runs down to the canoe camp.
+    # Two pieces of country thirty kilometres apart, laid one above the other:
+    # the Clearwater's canyon at Canoe Camp, with the camp on its south bank, and
+    # up behind it Weippe Prairie, high and level and ringed with pines. The
+    # Clearwater runs west.
     "weippe": {
         "seed": 2009,
-        "river": [(-40, 760), (110, 790), (280, 770), (440, 800), (600, 775), (760, 810), (920, 790), (1080, 830)],
-        "landing": (560.0, 705.0),
+        "river": [(1080, 262), (1000, 262), (853, 226), (740, 190), (640, 160), (512, 212), (284, 268), (120, 276), (-40, 276)],
+        "landing": (512.0, 288.0),
+        "south": True,
         "islands": [(330.0, -4.0, 80.0, 13.0, 0.3)],
-        "upland": 17.0,
+        "upland": 0.0,
         "rise_at": (640.0, 480.0),
-        "hills": [(90.0, 120.0, 110.0, 90.0, 30.0), (330.0, 30.0, 140.0, 60.0, 26.0), (640.0, 20.0, 150.0, 60.0, 34.0),
-                  (930.0, 130.0, 110.0, 110.0, 32.0), (970.0, 420.0, 70.0, 100.0, 22.0), (50.0, 430.0, 60.0, 90.0, 18.0)],
-        "far_bank": 38.0,
-        "creek": [(700, 790), (690, 720), (715, 640), (690, 560), (660, 480), (690, 400), (650, 320), (610, 250)],
+        "hills": [],
+        "far_bank": 0.0,
+        "creek": [(905, 245), (892, 320), (912, 385), (900, 430)],
         "creek_half": 2.6,
-        "provenance": "Drawn by hand from the journals of September and October 1805; to be replaced by USGS 3DEP.",
+        "survey": {"tiles": ["USGS_1_n47w117.tif"], "lat": 46.5144, "lon": -116.3953, "at": (0.0, 0.0),
+                   "metres": 6000.0, "scale": 0.10, "floor": 16.0, "wall": 40.0, "terrace": 2.0,
+                   "benches": [(505.0, 295.0, 42.0)],
+                   "ways": [[(505, 300), (520, 360), (555, 420), (560, 480), (540, 560), (500, 620)]],
+                   "above": {"tiles": ["USGS_1_n47w116.tif"], "lat": 46.3593, "lon": -115.9187, "at": (512.0, 760.0),
+                             "metres": 9000.0, "scale": 0.3, "floor": 922.0, "level": 32.0, "from": (350.0, 560.0)}},
+        "provenance": "USGS 3DEP 1 arc-second: USGS_1_n47w117 (Canoe Camp) and USGS_1_n47w116 (Weippe Prairie) (public domain), thirty kilometres apart and joined here. The river is drawn in its real valley.",
     },
     # The forks of the Jefferson (now under Clark Canyon reservoir) in a wide
     # level valley with hardly a tree, a small stream coming down from the west,
@@ -212,8 +219,13 @@ def over_water(sv, courses, gx, gz, cell):
     rise = real - level / weight
     # Roads, levees and a reservoir's edge are not worth keeping.
     rise = np.maximum(rise - sv.get("ignore", 3.0), 0.0) * sv["scale"]
-    top = sv.get("soft_top")
-    return rise if top is None else np.where(rise > top, top + (rise - top) * 0.45, rise)
+    if "above" in sv:
+        # A second piece of country, standing over the first: a day's ride closed up.
+        up = sv["above"]
+        high = up["level"] + np.maximum(surveyed(up) - up["floor"], 0.0) * up["scale"]
+        gone = smooth((gz - up["from"][0]) / (up["from"][1] - up["from"][0]))
+        rise = rise * (1 - gone) + high * gone
+    return rise
 
 
 def graded(sv, rise, shore, gx, gz):

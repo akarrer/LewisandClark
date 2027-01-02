@@ -33,10 +33,10 @@
       "note": "Where the trail comes out of the trees.",
       "rule": "flat_upland",
       "rect": [
-        800,
-        330,
-        60,
-        70
+        730,
+        730,
+        40,
+        50
       ],
       "above_flood": 3.0
     },
@@ -66,9 +66,9 @@
       "note": "Of the two villages, this is one.",
       "rule": "flat_upland",
       "rect": [
-        400,
-        270,
-        90,
+        460,
+        770,
+        80,
         60
       ],
       "above_flood": 3.0
@@ -99,8 +99,8 @@
       "name": "horse_herd",
       "rule": "flat_upland",
       "rect": [
-        270,
-        400,
+        330,
+        640,
         80,
         60
       ],
@@ -110,9 +110,9 @@
       "name": "slope_road",
       "rule": "flat_upland",
       "rect": [
-        540,
-        560,
-        60,
+        525,
+        430,
+        50,
         40
       ],
       "above_flood": 2.0
@@ -122,8 +122,8 @@
       "note": "Five pines, and a fire on each.",
       "rule": "bank_stand",
       "rect": [
-        530,
-        655,
+        480,
+        275,
         60,
         40
       ],
@@ -154,10 +154,10 @@
       "note": "A fire, and someone out on the stones.",
       "rule": "bank_stand",
       "rect": [
-        300,
-        650,
-        70,
-        60
+        790,
+        270,
+        60,
+        50
       ],
       "from_water": 58.0
     },
@@ -166,8 +166,8 @@
       "note": "By a bend, below the camp.",
       "rule": "bank_stand",
       "rect": [
-        820,
-        690,
+        250,
+        330,
         60,
         40
       ],
@@ -330,28 +330,28 @@
         ],
         "open": [
           [
-            440,
+            570,
+            800,
+            205,
+            185
+          ],
+          [
             350,
-            330,
-            175
+            660,
+            175,
+            125
+          ],
+          [
+            510,
+            312,
+            170,
+            50
           ],
           [
             760,
-            370,
-            110,
+            720,
+            90,
             80
-          ],
-          [
-            520,
-            690,
-            170,
-            45
-          ],
-          [
-            844,
-            435,
-            30,
-            30
           ]
         ],
         "note": "pine_1 and pine_3 carry great low limbs that fill the view."
