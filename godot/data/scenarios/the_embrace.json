@@ -45,6 +45,13 @@
     {
      "speaker": "Lewis",
      "text": "Give me the flag."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "Captain. This time, let them come all the way in.",
+     "when": {
+      "flag": "fired_first"
+     }
     }
    ],
    "choices": [
@@ -182,6 +189,13 @@
     {
      "speaker": "Cameahwait",
      "text": "We had a camp of skin lodges. In the spring they came with guns, and we have these. My people eat berries, and hide. We have three guns. You have how many?"
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "That one, behind him, is the man on the good horse. He says that he nearly stayed. He wanted to see what the blanket was for.",
+     "when": {
+      "flag": "rider_waited"
+     }
     }
    ],
    "choices": [
@@ -250,6 +264,13 @@
     {
      "speaker": "Lewis",
      "text": "Berry cakes. And this is fish. This is salmon. Drouillard, this came out of the Pacific."
+    },
+    {
+     "speaker": "Drouillard",
+     "text": "The old woman who walked in with us is over there, with the paint on her cheeks. She is telling it. You are taller, the way she tells it.",
+     "when": {
+      "flag": "led_by_the_women"
+     }
     }
    ],
    "end": true

@@ -60,6 +60,20 @@
      "when": {
       "flag": "sail_on_land"
      }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "Level, you said, sir, and it was level. It was only the ground that was wrong with it.",
+     "when": {
+      "flag": "level_way"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's not a man gone down to that river by himself since the bear, sir. We left him his dinner, and he stayed to eat it.",
+     "when": {
+      "flag": "left_the_bear_his_dinner"
+     }
     }
    ],
    "choices": [
@@ -142,6 +156,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Shove off! Mountains, gentlemen!"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Warfington will be at St. Louis by now. Somebody is opening those boxes.",
+     "when": {
+      "flag": "keelboat_ready"
+     }
     }
    ],
    "end": true

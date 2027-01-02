@@ -61,6 +61,20 @@
      "when": {
       "flag": "word_kept"
      }
+    },
+    {
+     "speaker": "Clark",
+     "text": "The one man who has walked that road told them that he was hungry on it all the way. He's the one I believe.",
+     "when": {
+      "flag": "asked_the_road"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "There's nobody come out to watch us go. I looked.",
+     "when": {
+      "flag": "fought_the_shoshone"
+     }
     }
    ],
    "choices": [
@@ -184,6 +198,27 @@
     {
      "speaker": "York",
      "text": "She's in front."
+    },
+    {
+     "speaker": "Clark",
+     "text": "McNeal has told every man here how he stood with a foot on each side of the Missouri. It was narrower this morning than it was last night.",
+     "when": {
+      "flag": "drank_missouri"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "You've never said what you saw, from the top of that pass. I can count them for myself now.",
+     "when": {
+      "flag": "saw_the_rest"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That old man from the huts came out to see us go. He said that he hadn't expected to be this old.",
+     "when": {
+      "flag": "old_man_came"
+     }
     }
    ],
    "end": true

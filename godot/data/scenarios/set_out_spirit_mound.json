@@ -24,6 +24,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "That's the last of the kettles aboard, Captain. It's the Teton next. Upriver?"
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's some still lying down from that hill, sir. It was the heat that did it. Nobody's blaming the little men.",
+     "when": {
+      "flag": "mound_forced"
+     }
     }
    ],
    "choices": [
@@ -53,6 +60,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Shove off! Handsomely, now!"
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Nobody came down to the bank, sir. I'd put it down to four horses.",
+     "when": {
+      "flag": "yankton_horses"
+     }
     }
    ],
    "end": true

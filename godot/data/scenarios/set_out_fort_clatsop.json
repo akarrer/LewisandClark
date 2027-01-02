@@ -68,6 +68,20 @@
      "when": {
       "flag": "saddles_buried"
      }
+    },
+    {
+     "speaker": "York",
+     "text": "She had the sergeant read her that list. Then she had him read one line of it again.",
+     "when": {
+      "flag": "everyone_on_the_list"
+     }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "She's tight, sir, that canoe. Whatever you gave for her.",
+     "when": {
+      "flag": "canoe_bought"
+     }
     }
    ],
    "choices": [
@@ -140,6 +154,20 @@
      "text": "We had best go with the tide, sir. Nobody here is going to wave.",
      "when": {
       "flag": "fought_the_clatsop"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "I have your papers in the tin box. I could find them in the dark. They still smell of whale.",
+     "when": {
+      "flag": "lewis_writes"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There's room in the boat where the tobacco was, sir. That was a good Christmas.",
+     "when": {
+      "flag": "gave_christmas"
      }
     }
    ],

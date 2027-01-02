@@ -35,7 +35,8 @@
     {
      "speaker": "Lewis",
      "text": "Whatever else you lose, don't lose him."
-    }
+    },
+        {"speaker": "Cpl. Warfington", "text": "She's sound, sir. Not a plank sprung. I'd thought that the ice had her.", "when": {"flag": "boats_free"}}
    ],
    "choices": [
     {
@@ -91,7 +92,8 @@
     {
      "speaker": "Clark",
      "text": "Last chance for a letter until we're home again. Or somebody else is."
-    }
+    },
+        {"speaker": "Clark", "text": "I've put in about the sled horses, and that we went after them. It reads better than it was.", "when": {"flag": "went_after_horses"}}
    ],
    "choices": [
     {

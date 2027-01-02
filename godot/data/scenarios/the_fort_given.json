@@ -41,6 +41,13 @@
     {
      "speaker": "Clark",
      "text": "He has come to say goodbye. Or to see what we are leaving. I would, in his place."
+    },
+    {
+     "speaker": "Clark",
+     "text": "There's a man over those mountains who told us to think about him, when we were at the ocean. I have been.",
+     "when": {
+      "flag": "no_horses_kept"
+     }
     }
    ],
    "choices": [
@@ -66,6 +73,20 @@
      "text": "Four of my people slept here. They told me that they had to mend it first.",
      "when": {
       "flag": "guests_slept"
+     }
+    },
+    {
+     "speaker": "Coboway",
+     "text": "I know this gate. I know the outside of it. At sunset, mostly.",
+     "when": {
+      "flag": "gates_shut"
+     }
+    },
+    {
+     "speaker": "Coboway",
+     "text": "You wrote down how many houses. Ten. I have told people that it is written.",
+     "when": {
+      "flag": "asked_about_the_dead"
      }
     }
    ],

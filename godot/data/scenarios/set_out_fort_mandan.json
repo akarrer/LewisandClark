@@ -49,6 +49,13 @@
      "when": {
       "flag": "fought_on_the_ice"
      }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "She was down here before the cook was, sir. She's been packed since the ice went.",
+     "when": {
+      "flag": "sacagawea_with_us"
+     }
     }
    ],
    "choices": [
@@ -90,6 +97,13 @@
      "text": "That old woman came down to look at the boy. She counted his toes, and then she looked at mine.",
      "when": {
       "flag": "midwife"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "The boy slept through the gun, sir. He's got the best seat in the boat.",
+     "when": {
+      "flag": "jean_baptiste"
      }
     }
    ],

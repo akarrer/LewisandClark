@@ -77,6 +77,20 @@
     {
      "speaker": "York",
      "text": "And a dram, Captain?"
+    },
+    {
+     "speaker": "York",
+     "text": "There's hump for dinner. That's from when we kept quiet, and did what Sheheke's young men did.",
+     "when": {
+      "flag": "hunted_their_way"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "There's no hump for dinner. They don't come down to the timber any more, not since our guns.",
+     "when": {
+      "flag": "spoiled_the_hunt"
+     }
     }
    ],
    "choices": [

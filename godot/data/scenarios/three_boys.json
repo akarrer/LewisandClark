@@ -46,6 +46,13 @@
     {
      "speaker": "Drouillard",
      "text": "There are three boys in it. They have gone flat. They think we have not seen them."
+    },
+    {
+     "speaker": "Clark",
+     "text": "I walked every foot of that. Everybody did. I could tell you how many feet.",
+     "when": {
+      "flag": "over_on_foot"
+     }
     }
    ],
    "choices": [

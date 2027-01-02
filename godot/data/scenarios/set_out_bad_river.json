@@ -45,6 +45,20 @@
      "when": {
       "flag": "teton_fought"
      }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They looked well, sir, drawn up on that bank. I don't think it was us that anybody was afraid of, but they looked well.",
+     "when": {
+      "flag": "teton_parade"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "I keep thinking, sir. The first thing we ever said to them was, where's our horse.",
+     "when": {
+      "flag": "horse_asked"
+     }
     }
    ],
    "choices": [
@@ -80,6 +94,27 @@
      "text": "Shannon's in the boat, sir. I look every time, since.",
      "when": {
       "flag": "shannon_ahead"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "There was one of those Omaha women on the bank, sewing. She held up the needle.",
+     "when": {
+      "flag": "omaha_given"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "What do I put in the book for the two under the sail, sir? I've left a line.",
+     "when": {
+      "flag": "omaha_hidden"
+     }
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "Cruzatte asked me did I think that the chief would do it, sir. Send those women home. I said you had asked him.",
+     "when": {
+      "flag": "asked_for_omaha"
      }
     }
    ],

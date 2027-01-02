@@ -68,6 +68,20 @@
      "when": {
       "flag": "horses_loose"
      }
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "We burned them out, the way he showed us. I never did so little with an axe, and had so much boat.",
+     "when": {
+      "flag": "asked_for_trees"
+     }
+    },
+    {
+     "speaker": "York",
+     "text": "That woman let me have a bag of the roots. She went through it first, and took one out, and looked at me.",
+     "when": {
+      "flag": "learned_camas"
+     }
     }
    ],
    "choices": [
@@ -168,6 +182,20 @@
     {
      "speaker": "York",
      "text": "Nobody's rowing. Captain, nobody's rowing!"
+    },
+    {
+     "speaker": "Clark",
+     "text": "Twisted Hair has brought his fish spear. He says that he can do both.",
+     "when": {
+      "flag": "twisted_hair_comes"
+     }
+    },
+    {
+     "speaker": "Clark",
+     "text": "Pryor is still looking at the place where he put those saddles. Don't look back at it, Sergeant. Somebody will see you.",
+     "when": {
+      "flag": "saddles_wet"
+     }
     }
    ],
    "end": true

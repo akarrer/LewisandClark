@@ -197,6 +197,13 @@
     {
      "speaker": "Broken Arm",
      "text": "Finish your boats."
+    },
+    {
+     "speaker": "Broken Arm",
+     "text": "Twisted Hair says that you talked about peace, while I was away at the war. I would like to have been asked about it first. But it is not a stupid thing to say.",
+     "when": {
+      "flag": "spoke_for_peace"
+     }
     }
    ],
    "end": true
