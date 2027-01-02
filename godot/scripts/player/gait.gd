@@ -92,6 +92,43 @@ const STEP_TIME := 0.24
 var _bob := Vector3.ZERO
 var _bob_v := Vector3.ZERO
 var _hips_was := Vector3.INF
+## A fiddle against his chest, and its bow, which goes to and fro while he plays.
+var fiddle: Node3D
+var bow: Node3D
+var playing := false
+var _stroke := 0.0
+var _drawn := 0.3
+
+
+func _hold_fiddle(sk: Skeleton3D, delta: float) -> void:
+	## Low on the chest, as country fiddlers hold it, with the neck out to his left.
+	var chest := sk.get_bone_global_pose(CHEST)
+	var neck := Vector3(0.80, -0.02, 0.60).normalized()
+	var top := Vector3(-0.30, 0.86, 0.42)
+	top = (top - neck * top.dot(neck)).normalized()
+	var held := Transform3D(Basis(neck.cross(top), neck, top), Vector3(0.03, 0.055, 0.155))
+	fiddle.transform = held
+	# Long strokes and short ones, and a nod of the bow across the strings.
+	if playing:
+		_stroke += delta * (9.5 + 4.0 * sin(_stroke * 0.13))
+	_drawn = lerpf(_drawn, 0.27 + 0.13 * sin(_stroke) + 0.04 * sin(_stroke * 0.31) if playing else 0.40, 1.0 - exp(-delta * 22.0))
+	var across := neck.cross(top)      # toward his right hand
+	if across.x > 0.0:
+		across = -across
+	across = (across + top * (0.16 + 0.07 * sin(_stroke * 0.47))).normalized()
+	var string := held * Vector3(0, 0.205, 0.052)
+	var frog := string + across * _drawn
+	bow.transform = Transform3D(Basis(across.cross(neck).normalized(), -across, neck), frog)
+	for h in [[ARM_L, held * Vector3(0, 0.475, 0.004), neck, top, 1.0], [ARM_R, frog, -across, -top, -1.0]]:
+		var along: Vector3 = (chest.basis * (h[2] as Vector3)).normalized()
+		var palm: Vector3 = (chest.basis * (h[3] as Vector3)).normalized()
+		palm = (palm - along * palm.dot(along)).normalized()
+		var x := palm * float(h[4])
+		var basis := Basis(x, along.cross(x), along)
+		var hand := Transform3D(basis, chest * (h[1] as Vector3) - palm * 0.03 - basis.y * 0.085)
+		_reach(sk, int(h[0]), hand, Vector3(0.7 if int(h[0]) == ARM_L else -0.9, -1.0, -0.15))
+
+
 var _swing := Vector3.ZERO
 var _bent := 0.0
 
@@ -109,7 +146,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	_let_swing(sk, delta)
 	if rifle:
 		_sling(sk)
-	if grip > 0.0 and rifle:
+	if fiddle:
+		_hold_fiddle(sk, delta)
+	elif grip > 0.0 and rifle:
 		_hold_rifle(sk)
 	elif at_belt > 0.0:
 		_hand_to_belt(sk)

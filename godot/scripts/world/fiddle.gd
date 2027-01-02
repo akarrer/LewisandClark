@@ -50,7 +50,7 @@ func leave_off() -> void:
 
 
 func has_an_evening(hour: float) -> bool:
-	return hour >= EVENING[0] and hour < EVENING[1] and main.sky.storm < 0.25 and main.has_node("Camp") \
+	return hour >= EVENING[0] and hour < EVENING[1] and (main.terrain.region.has_feature("fort") or main.sky.storm < 0.25 and main.has_node("Camp")) \
 			and str(main.the_corps.man("cruzatte").get("status", "")) == "present" and main.scenario == null
 
 
@@ -59,6 +59,11 @@ func _process(delta: float) -> void:
 		_scene.volume_db = move_toward(_scene.volume_db, QUIET, delta * 14.0)
 		if _scene.volume_db <= QUIET:
 			_scene.stop()
+	if main.has_node("Camp"):
+		var him: CorpsFigure = main.get_node("Camp").fiddler
+		him.visible = has_an_evening(main.state.minute_of_day / 60.0) or _fire.playing
+		if him.gait:
+			him.gait.playing = _fire.playing and _fire.volume_db > -20.0
 	var at_it: bool = tune == "" and not _scene.playing and has_an_evening(main.state.minute_of_day / 60.0)
 	if not at_it:
 		if _fire.playing:

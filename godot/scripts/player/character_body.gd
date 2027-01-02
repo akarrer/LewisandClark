@@ -443,6 +443,42 @@ func _add_rifle(skeleton: Skeleton3D) -> void:
 	gait.rifle_at = RIFLE_SLUNG
 
 
+func give_fiddle() -> void:
+	## For Cruzatte. It is spruce and maple, and has been in the river.
+	var attach := BoneAttachment3D.new()
+	attach.bone_name = "DEF-spine.003"
+	hands.get_parent().add_child(attach)
+	var maple := Color(0.42, 0.20, 0.09)
+	var spruce := Color(0.62, 0.36, 0.15)
+	var dark := Color(0.07, 0.06, 0.05)
+	var box := Node3D.new()
+	for b in [[0.088, 0.085, 1.16], [0.177, 0.060, 1.0], [0.268, 0.071, 1.0]]:   # lower bout, waist, upper bout
+		for side in 2:
+			var r := Props.cylinder(float(b[1]), 0.030 if side == 0 else 0.006, maple if side == 0 else spruce, Vector3(0, float(b[0]), 0.0 if side == 0 else 0.018))
+			(r.mesh as CylinderMesh).radial_segments = 28
+			r.rotation_degrees.x = 90.0
+			r.scale = Vector3(1.0, 1.0, float(b[2]))
+			box.add_child(r)
+	box.add_child(Props.box(Vector3(0.024, 0.27, 0.018), maple, Vector3(0, 0.45, 0.012)))
+	box.add_child(Props.box(Vector3(0.026, 0.30, 0.006), dark, Vector3(0, 0.42, 0.027)))
+	box.add_child(Props.box(Vector3(0.030, 0.10, 0.006), dark, Vector3(0, 0.055, 0.027)))
+	box.add_child(Props.box(Vector3(0.040, 0.005, 0.028), spruce.lightened(0.3), Vector3(0, 0.175, 0.034)))
+	box.add_child(Props.box(Vector3(0.022, 0.07, 0.022), maple.darkened(0.3), Vector3(0, 0.615, 0.004)))
+	for i in 4:
+		box.add_child(Props.box(Vector3(0.0012, 0.50, 0.0012), Color(0.85, 0.80, 0.66), Vector3(-0.009 + i * 0.006, 0.33, 0.042)))
+	for side in [-1.0, 1.0]:
+		box.add_child(Props.box(Vector3(0.004, 0.045, 0.001), dark, Vector3(side * 0.034, 0.165, 0.0215)))
+	attach.add_child(box)
+	var stick := Node3D.new()
+	stick.add_child(Props.cylinder(0.0042, 0.70, Color(0.25, 0.12, 0.06), Vector3(0, 0.31, 0.022)))
+	stick.add_child(Props.box(Vector3(0.007, 0.64, 0.0015), Color(0.90, 0.88, 0.80), Vector3(0, 0.32, 0.0)))
+	stick.add_child(Props.box(Vector3(0.010, 0.040, 0.022), dark, Vector3(0, 0.0, 0.011)))
+	attach.add_child(stick)
+	gait.fiddle = box
+	gait.bow = stick
+	hands.open = 0.25
+
+
 ## Places on the chest bone. Slung: across the back, lock outward, muzzle over
 ## the right shoulder. Ready: across the body, butt by the right hip, muzzle up
 ## and to the left, where both hands can reach it (Gait puts them there).

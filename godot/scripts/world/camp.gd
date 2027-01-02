@@ -32,6 +32,7 @@ var _moths: GPUParticles3D
 var _flames: GPUParticles3D
 var _rng := RandomNumberGenerator.new()
 var _men: Array[Dictionary] = []
+var fiddler: CorpsFigure
 
 
 static func pitch(terrain: Terrain) -> Camp:
@@ -104,6 +105,16 @@ func _post_men(terrain: Terrain) -> void:
 		man.rotation.y = atan2(face.x - man.position.x, face.z - man.position.z)
 		add_child(man)
 		_men.append({"node": man, "anim": str(w["anim"])})
+	# Cruzatte comes to the fire when the work is done, and brings it with him.
+	fiddler = CorpsFigure.new()
+	fiddler.name = "cruzatte"
+	fiddler.setup("cruzatte", "Pvt. Cruzatte", Color(0.34, 0.22, 0.18), true)
+	fiddler.unarmed = true
+	fiddler.position = Vector3(2.35, 0.0, -1.45)
+	fiddler.rotation.y = atan2(2.35, -1.45)   # the model looks back along its own z
+	fiddler.visible = false
+	add_child(fiddler)
+	_men.append({"node": fiddler, "anim": "Idle"})
 
 
 func _stacked_arms() -> Node3D:
@@ -275,6 +286,7 @@ func _build_fire() -> void:
 func _ready() -> void:
 	# Their animations can only start once they are in the tree, and each man
 	# starts at his own point in the cycle so they are not in time with each other.
+	fiddler.give_fiddle()
 	for m in _men:
 		var man: CorpsFigure = m["node"]
 		var clip := str(m["anim"])
