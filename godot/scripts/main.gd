@@ -239,6 +239,7 @@ func _add_summer() -> void:
 		var butterflies := Butterflies.new()
 		butterflies.build(terrain)
 		butterflies.follow = leader.camera
+		butterflies.weather = sky
 		add_child(butterflies)
 	var motes := Motes.new()
 	motes.build(terrain)

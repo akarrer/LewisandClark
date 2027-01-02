@@ -444,7 +444,7 @@ func update(hour: float, delta: float) -> void:
 	cloud_cover = lerpf(lerpf(cover_today, cover_today * 0.7, night), 1.0, storm)
 
 	sun.light_color = light_col.lerp(Color(0.6, 0.65, 0.75), storm * 0.6)
-	sun.light_energy = p[4] * (1.0 - storm * 0.7) + _flash * 1.8
+	sun.light_energy = p[4] * (1.0 - storm * 0.55) + _flash * 1.8
 	sun.shadow_opacity = 1.0 - storm * 0.6
 	# The highlight the night light lays on the river is the moon's road, and it
 	# should be as bright as the moon: a sliver of a crescent laid a white slab
@@ -501,13 +501,14 @@ func update(hour: float, delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("sky_horizon", horizon.lerp(zenith, 0.3))
 	RenderingServer.global_shader_parameter_set("sky_zenith", zenith)  # the river's reflections, looking up
 	# A storm drains the colour out of the land and flattens it.
-	env.tonemap_exposure = 1.05 - storm * 0.18
+	# It is gloom, not night: faces can still be read across a council.
+	env.tonemap_exposure = 1.05 + storm * 0.95 * (1.0 - night)
 	# Moonlight drains colour (scotopic vision), so warm grass doesn't glow olive at night.
 	env.adjustment_saturation = lerpf(lerpf(1.08, 0.72, storm), 0.5, night)
 	# With the sun on the horizon nothing falls on the ground but the sky, and a
 	# pink sky over black ground is not what anybody sees at that hour.
 	var low := smoothstep(3.9, 4.8, hour) * (1.0 - smoothstep(6.0, 7.2, hour)) + smoothstep(18.9, 19.6, hour) * (1.0 - smoothstep(20.1, 21.0, hour))
-	env.ambient_light_energy = (p[5] + 1.5 * low + 0.2 * night) * (1.0 - storm * 0.35)
+	env.ambient_light_energy = (p[5] + 1.5 * low + 0.2 * night) * (1.0 - storm * 0.1)
 	# A night sky lights nothing, so some of the light then is a plain blue of its
 	# own: enough to tell who is speaking.
 	env.ambient_light_color = Color(0.36, 0.43, 0.62)

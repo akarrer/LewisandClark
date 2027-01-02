@@ -16,9 +16,22 @@ static func pages(world: Dictionary) -> Array[Dictionary]:
 		for part in page["tell"]:
 			if asks.met(part.get("when", {}), world):
 				told.append(str(part["text"]))
-		out.append({"title": str(page["title"]), "date": str(page["date"]), "told": told})
+		for some in _leaves(told):
+			out.append({"title": str(page["title"]), "date": str(page["date"]), "told": some})
 	out.append({"title": "The Corps", "date": "", "told": account(world)})
 	return out
+
+
+static func _leaves(told: Array[String]) -> Array:
+	## What a page can hold at a size that can be read; the rest goes overleaf,
+	## shared out so that no leaf has one line on it.
+	var lines := 0
+	for text in told:
+		lines += 1 + ceili(text.length() / 105.0)
+	if lines <= 14 or told.size() < 4:
+		return [told]
+	var half := ceili(told.size() / 2.0)
+	return [told.slice(0, half), told.slice(half)]
 
 
 static func account(world: Dictionary) -> Array[String]:
