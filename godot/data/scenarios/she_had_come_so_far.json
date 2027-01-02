@@ -98,6 +98,13 @@
     {
      "speaker": "York",
      "text": "She had her things packed already, Captain. She had his packed."
+    },
+    {
+     "speaker": "York",
+     "text": "She's got that cloth on, too. The bit you found her at Christmas.",
+     "when": {
+      "flag": "gave_sacagawea_cloth"
+     }
     }
    ],
    "end": true

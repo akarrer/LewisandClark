@@ -26,6 +26,13 @@
      "text": "We go home, Captain. I take her home."
     },
     {
+     "speaker": "Clark",
+     "text": "He may, too. I agreed to that at the fort. He goes home when he likes.",
+     "when": {
+      "flag": "charbonneau_indulged"
+     }
+    },
+    {
      "speaker": "Lewis",
      "text": "She has a child four months old. And she is the only one of us who can ask the Shoshone for a horse."
     }
@@ -88,6 +95,13 @@
     {
      "speaker": "York",
      "text": "Kept it down, Captain. First thing in two days. I'll sit with the boy."
+    },
+    {
+     "speaker": "York",
+     "text": "She says you sent her the good meat, the day the boy was born. I didn't know she knew who it was.",
+     "when": {
+      "flag": "kind_to_sacagawea"
+     }
     },
     {
      "speaker": "Lewis",

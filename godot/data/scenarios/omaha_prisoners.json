@@ -3,7 +3,13 @@
  "title": "The women by the third lodge",
  "note": "Clark saw the Omaha prisoners on 26 September 1804, women and boys taken in a raid earlier that month in which the journals count forty lodges burnt and seventy-five men killed. He wrote down forty-eight taken. Cruzatte, whose mother was Omaha, could speak with them, and the next night they told him that the Teton meant to stop the boats.",
  "errand": {
-  "people": [{"outfit": "yankton_woman", "name": "Omaha", "count": 4}],
+  "people": [
+   {
+    "outfit": "yankton_woman",
+    "name": "Omaha",
+    "count": 4
+   }
+  ],
   "at": "village_edge",
   "label": "Speak with the Omaha women",
   "offset": [
@@ -172,6 +178,13 @@
         },
         "add": 0.15,
         "why": "he thinks well of you"
+       },
+       {
+        "when": {
+         "flag": "cruzatte_sat"
+        },
+        "add": 0.1,
+        "why": "Cruzatte has learned whose people they are"
        }
       ]
      },

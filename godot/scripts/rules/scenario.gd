@@ -159,8 +159,10 @@ func node() -> Dictionary:
 	return def["nodes"].get(node_id, {})
 
 
-func lines() -> Array:
-	return node().get("lines", [])
+func lines(world: Dictionary) -> Array:
+	## What is said here. A line may have a "when": people remember what the
+	## Corps did before they came.
+	return node().get("lines", []).filter(func(l): return met(l.get("when", {}), world))
 
 
 func waits_for() -> String:

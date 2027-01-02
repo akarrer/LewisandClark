@@ -23,6 +23,13 @@
     {
      "speaker": "Jusseaume",
      "text": "I have seen this. The rattle of the snake, broken small, in water. It has never failed."
+    },
+    {
+     "speaker": "Jusseaume",
+     "text": "She asks if it is the captain who sat with the women at Christmas. I said that it was. She says, good.",
+     "when": {
+      "flag": "sat_with_sacagawea"
+     }
     }
    ],
    "choices": [

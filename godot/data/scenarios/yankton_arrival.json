@@ -90,6 +90,20 @@
     {
      "speaker": "Dorion",
      "text": "I have lived with them twenty years, messieurs. They are poor in everything but manners. They will hear you tomorrow."
+    },
+    {
+     "speaker": "Dorion",
+     "text": "They have heard that two of the Oto slept on your boat, and did not choose to. They will hear you all the same.",
+     "when": {
+      "flag": "oto_hostages"
+     }
+    },
+    {
+     "speaker": "Dorion",
+     "text": "They have heard about the bluff. They have asked me which of you it was.",
+     "when": {
+      "flag": "blood_at_council_bluff"
+     }
     }
    ],
    "choices": [

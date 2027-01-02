@@ -109,6 +109,13 @@
         },
         "add": 0.1,
         "why": "he is counting on guns"
+       },
+       {
+        "when": {
+         "flag": "lied_to_cameahwait"
+        },
+        "add": -0.2,
+        "why": "he has found out what the note said"
        }
       ]
      },
@@ -134,6 +141,13 @@
         },
         "add": 0.1,
         "why": "they have eaten"
+       },
+       {
+        "when": {
+         "flag": "lied_to_cameahwait"
+        },
+        "add": -0.2,
+        "why": "he has found out what the note said"
        }
       ]
      },

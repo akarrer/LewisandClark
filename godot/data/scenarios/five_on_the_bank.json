@@ -47,6 +47,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Those five have been walking level with us since noon. They're coming down to the point."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They've seen the two Yankton lads aboard, sir. They've stopped waving.",
+     "when": {
+      "flag": "yankton_hostages"
+     }
     }
    ],
    "choices": [

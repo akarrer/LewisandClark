@@ -405,3 +405,51 @@ func test_the_days_do_not_go_by_while_something_is_to_come() -> void:
 	t.check(Scenario.still_to_come(w2), "the eclipse is this evening")
 	s2.minute_of_day = 17 * 60
 	t.check(not Scenario.still_to_come(w2), "and he may leave it")
+
+
+func test_people_remember_what_the_corps_did():
+	var w := _world()
+	var s := Scenario.load_scenario("new_year_dance")
+	s.node_id = "there"
+	var plain := s.lines(w).size()
+	w["state"].flags["promised_mandan_trade"] = true
+	t.eq(s.lines(w).size(), plain + 1, "the promise is spoken of")
+	t.check(str(s.lines(w)[0]["text"]).contains("Black Cat"), "and first")
+
+
+func test_what_is_remembered_can_have_happened():
+	## A flag that a line or a page of the Epilogue asks for is one that some
+	## choice sets; and nobody is left with nothing to say.
+	var made := {}
+	for id in Scenario.all_ids():
+		_flags_made(Scenario.load_scenario(id).def, made)
+	var asked := 0
+	for id in Scenario.all_ids():
+		var def := Scenario.load_scenario(id).def
+		for nid in def["nodes"]:
+			var lines: Array = def["nodes"][nid].get("lines", [])
+			for l in lines:
+				if l.has("when"):
+					asked += 1
+					t.check(made.has(str(l["when"].get("flag", ""))), "%s: nothing sets %s" % [id, l["when"]])
+			t.check(lines.is_empty() or lines.any(func(l): return not l.has("when")), "%s.%s always has something said" % [id, nid])
+	for page in JSON.parse_string(FileAccess.get_file_as_string(Epilogue.DATA))["pages"]:
+		for part in page["tell"]:
+			var when: Dictionary = part.get("when", {})
+			for f in [when.get("flag", "")] + when.get("all_flags", []):
+				if str(f) != "":
+					asked += 1
+					t.check(made.has(str(f)) or str(f) in ["list_sent"], "Epilogue: nothing sets %s" % f)
+	t.check(asked > 20, "%d things are remembered" % asked)
+
+
+func _flags_made(o: Variant, made: Dictionary) -> void:
+	if o is Array:
+		for v in o:
+			_flags_made(v, made)
+	elif o is Dictionary:
+		for e in o.get("effects", []):
+			if e is Dictionary and e.has("flag"):
+				made[str(e["flag"])] = true
+		for v in o.values():
+			_flags_made(v, made)

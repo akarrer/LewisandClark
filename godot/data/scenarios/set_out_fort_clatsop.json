@@ -33,6 +33,13 @@
     {
      "speaker": "York",
      "text": "Don't say it so loud."
+    },
+    {
+     "speaker": "York",
+     "text": "Everybody's got dry moccasins. I thought I'd look at that while it lasts.",
+     "when": {
+      "flag": "moccasins_made"
+     }
     }
    ],
    "choices": [

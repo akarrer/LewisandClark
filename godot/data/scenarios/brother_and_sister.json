@@ -196,6 +196,13 @@
     {
      "speaker": "Cameahwait",
      "text": "You have brought me one person. I did not think that anyone could bring me one person."
+    },
+    {
+     "speaker": "Cameahwait",
+     "text": "I have kept the note that you gave me. I would like one of your people to tell me what it says.",
+     "when": {
+      "flag": "lied_to_cameahwait"
+     }
     }
    ],
    "end": true

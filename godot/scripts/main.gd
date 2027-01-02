@@ -1010,7 +1010,7 @@ func _advance_scenario() -> void:
 
 
 func _speak_node() -> void:
-	scenario_prompt.play(scenario.lines(), func():
+	scenario_prompt.play(scenario.lines(_world()), func():
 		if scenario.done:
 			_scenario_over()
 			return

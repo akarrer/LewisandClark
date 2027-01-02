@@ -37,6 +37,13 @@
     {
      "speaker": "Sgt. Gass",
      "text": "There's nothing to drink it in, sir, and nothing to drink. We thought we'd shout it."
+    },
+    {
+     "speaker": "Sgt. Gass",
+     "text": "We had the last of it at the falls, sir, on the Fourth. We've been talking about it since.",
+     "when": {
+      "flag": "whiskey_gone"
+     }
     }
    ],
    "choices": [

@@ -38,3 +38,13 @@ Each hard Deed lowers what the men's morale settles at, to a floor; being well t
 ## Writing a hostile choice
 
 Say what it gains and what it risks in the `note`. Let someone in the Corps object, in a few words. Show what is left afterwards. Put it last in the list, so it is never the default.
+
+## What is remembered
+
+Standing and Word carry how a Nation feels. Particular things are remembered by the people who were there:
+
+- A line in a Scenario may have a `when`, like a choice. "Black Cat says that you have promised us traders" is only said if they were promised.
+- A Skill Check's `mods` can name the flag, and the reason is shown with the odds: a chief who has found out what a false note said is harder to ask again.
+- The pages of the Epilogue do the same.
+
+Keep to speakers who are already in the scene, and leave every node something to say when nothing is remembered. `tests/test_scenarios.gd` checks that each flag asked for is one that some choice sets.

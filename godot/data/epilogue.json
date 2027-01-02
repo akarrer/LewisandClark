@@ -83,6 +83,18 @@
      }
     },
     {
+     "when": {
+      "flag": "toby_will_run"
+     },
+     "text": "Old Toby had run off along the bank in the autumn, at the first bad water, without his pay. He had taken two of their horses on the way by."
+    },
+    {
+     "when": {
+      "flag": "paid_toby"
+     },
+     "text": "Old Toby had gone home over the mountains in the autumn, paid, and on a good horse."
+    },
+    {
      "text": "Three young men took them over the Bitterroots in six days, over the top of the snow, and never once looked for the trail.",
      "when": {
       "standing_at_least": [
@@ -108,6 +120,18 @@
      "when": {
       "flag": "york_cut_his_name"
      }
+    },
+    {
+     "when": {
+      "flag": "respected_the_lodge"
+     },
+     "text": "Lewis went by the great lodge above the falls. It stood as they had left it."
+    },
+    {
+     "when": {
+      "flag": "robbed_the_lodge"
+     },
+     "text": "Lewis went by the great lodge above the falls. It still wanted two poles."
     },
     {
      "text": "Most of Clark's horses were gone one morning. He thought that it was the Crow. He never saw them, which is how he knew."
@@ -158,6 +182,12 @@
      "text": "At the Mandan towns Colter asked for leave to go back up the river, and was the first to do it. Charbonneau was paid five hundred dollars and some cents. Sacagawea was paid nothing. Clark offered to bring up the boy."
     },
     {
+     "when": {
+      "flag": "promised_mandan_trade"
+     },
+     "text": "Black Cat asked after the traders he had been promised. He had counted the whole of two winters."
+    },
+    {
      "text": "Sheheke came with them, to see the President. It was three years before he could be got home."
     },
     {
@@ -177,6 +207,21 @@
        0
       ]
      }
+    },
+    {
+     "when": {
+      "flag": "omaha_freed"
+     },
+     "text": "At the Omaha town a woman with a boy came down to the bank, and called to Cruzatte by his mother's name."
+    },
+    {
+     "when": {
+      "flag": "omaha_names",
+      "no_flags": [
+       "omaha_freed"
+      ]
+     },
+     "text": "At the Omaha town Cruzatte read out the names he had been given in the Teton camp. Some of them were answered for."
     },
     {
      "text": "They stopped at Floyd's bluff. The grave had been opened, and they filled it in again.",
@@ -203,6 +248,27 @@
      }
     },
     {
+     "when": {
+      "all_flags": [
+       "list_sent",
+       "everyone_on_the_list"
+      ]
+     },
+     "text": "York was on it, and Sacagawea, in the same hand as the rest."
+    },
+    {
+     "when": {
+      "flag": "wrote_to_mother"
+     },
+     "text": "Lewis's mother had had one letter, from Fort Mandan. It was a year and a half old."
+    },
+    {
+     "when": {
+      "flag": "sold_the_coat"
+     },
+     "text": "There was a dinner, and a ball. Lewis's laced coat was on the Columbia, and he went without."
+    },
+    {
      "text": "The men had double pay, and three hundred and twenty acres each. The captains had sixteen hundred."
     }
    ]
@@ -222,6 +288,12 @@
     },
     {
      "text": "Sacagawea died on the Missouri six years later, at about twenty-five. Clark did bring up the boy."
+    },
+    {
+     "when": {
+      "flag": "she_saw_the_sea"
+     },
+     "text": "She had seen the great water, and the fish as big as a house. She had had to ask."
     },
     {
      "text": "Lewis was dead in three years, by his own hand as most believe, with the book not written."

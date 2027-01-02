@@ -32,6 +32,13 @@
      "text": "He won't drink it, Captain. He says he's the doctor."
     },
     {
+     "speaker": "York",
+     "text": "He gave her the spring water at the falls, when she was bad. I'd go back for some, if it was nearer.",
+     "when": {
+      "flag": "sulphur_water"
+     }
+    },
+    {
      "speaker": "Lewis",
      "text": "I am the doctor. Give me the pills."
     }

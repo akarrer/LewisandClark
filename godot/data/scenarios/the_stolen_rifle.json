@@ -37,6 +37,13 @@
      "text": "I was eating with them. I turned my back for so long as it takes to catch a horse."
     },
     {
+     "speaker": "Drouillard",
+     "text": "You sold them one. Now everybody has seen one.",
+     "when": {
+      "flag": "sold_a_rifle"
+     }
+    },
+    {
      "speaker": "Clark",
      "text": "How far ahead is he?"
     },
@@ -98,6 +105,13 @@
         },
         "add": 0.1,
         "why": "you fed his people"
+       },
+       {
+        "when": {
+         "flag": "lied_to_cameahwait"
+        },
+        "add": -0.2,
+        "why": "he has found out what the note said"
        }
       ]
      },

@@ -50,6 +50,13 @@
     {
      "speaker": "Sgt. Ordway",
      "text": "Seventy in the boats, sir, with the men told off. If it came to it."
+    },
+    {
+     "speaker": "Sgt. Ordway",
+     "text": "They know about Calumet Bluff, sir. There's not one of them has come without his bow.",
+     "when": {
+      "flag": "blood_at_calumet_bluff"
+     }
     }
    ],
    "choices": [

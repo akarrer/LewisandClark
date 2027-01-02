@@ -82,6 +82,20 @@
    "lines": [
     {
      "speaker": "Sheheke",
+     "text": "Black Cat asked you a question, and you told him that you did not know. He has told everybody. We had not heard one of you say it before.",
+     "when": {
+      "flag": "honest_with_black_cat"
+     }
+    },
+    {
+     "speaker": "Sheheke",
+     "text": "Black Cat says that you have promised us traders. He is counting. He has promised me that he will stop when they come.",
+     "when": {
+      "flag": "promised_mandan_trade"
+     }
+    },
+    {
+     "speaker": "Sheheke",
      "text": "Is that the box that cries? Let it cry."
     },
     {
