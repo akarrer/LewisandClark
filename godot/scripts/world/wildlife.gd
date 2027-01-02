@@ -131,11 +131,102 @@ func _add(animal: Node3D, p: Vector3, size: float) -> void:
 	animal.scale = Vector3.ONE * size * _rng.randf_range(0.9, 1.08)
 	p.y = terrain.height_at(p.x, p.z)
 	animal.position = p
+	_stand_in(animal)
 	add_child(animal)
 	_animals.append({
 		"node": animal, "home": p, "pos": p, "heading": _rng.randf() * TAU,
 		"phase": _rng.randf() * 100.0, "speed": _rng.randf_range(0.08, 0.2), "flee": 0.0,
 	})
+
+
+## An animal is some twenty pieces, so that it can walk and graze. Past this it is
+## drawn as one, the same shape and colours, standing with its head down; but
+## whoever looks through the spyglass sees the animal itself.
+const WHOLE := 100.0
+static var _baked := {}
+var _near_parts: Array[GeometryInstance3D] = []
+var _glass_up := false
+
+
+func _stand_in(animal: Node3D) -> void:
+	var neck: Node3D = animal.get_node_or_null("Neck")
+	if neck:
+		neck.rotation.x = deg_to_rad(44.0)
+	var parts: Array[MeshInstance3D] = []
+	var key := ""
+	for c in animal.find_children("*", "MeshInstance3D", true, false):
+		var m := c as MeshInstance3D
+		if m.mesh == null or m.mesh.get_surface_count() != 1 or not m.visible:
+			continue
+		parts.append(m)
+		var colour := (m.material_override as StandardMaterial3D).albedo_color if m.material_override is StandardMaterial3D else Color.BLACK
+		key += "%s%s%s" % [_within(m, animal), colour, m.mesh.get_aabb()]
+	if not _baked.has(key):
+		var v := PackedVector3Array()
+		var nrm := PackedVector3Array()
+		var col := PackedColorArray()
+		var idx := PackedInt32Array()
+		for m in parts:
+			var t := _within(m, animal)
+			var turn := t.basis.inverse().transposed()
+			var from := m.mesh.surface_get_arrays(0)
+			var colour := (m.material_override as StandardMaterial3D).albedo_color.srgb_to_linear() if m.material_override is StandardMaterial3D else Color.BLACK
+			var first := v.size()
+			for p in from[Mesh.ARRAY_VERTEX]:
+				v.append(t * p)
+				col.append(colour)
+			for w in from[Mesh.ARRAY_NORMAL]:
+				nrm.append((turn * w).normalized())
+			if from[Mesh.ARRAY_INDEX] == null:
+				for i in v.size() - first:
+					idx.append(first + i)
+			else:
+				for i in from[Mesh.ARRAY_INDEX]:
+					idx.append(first + i)
+		var all := []
+		all.resize(Mesh.ARRAY_MAX)
+		all[Mesh.ARRAY_VERTEX] = v
+		all[Mesh.ARRAY_NORMAL] = nrm
+		all[Mesh.ARRAY_COLOR] = col
+		all[Mesh.ARRAY_INDEX] = idx
+		var one := ArrayMesh.new()
+		one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.9
+		one.surface_set_material(0, mat)
+		_baked[key] = one
+	var far := MeshInstance3D.new()
+	far.name = "Far"
+	far.mesh = _baked[key]
+	far.visibility_range_begin = WHOLE
+	far.visibility_range_end = 900.0
+	for m in parts:
+		m.set_meta("end", m.visibility_range_end)
+		m.visibility_range_end = WHOLE
+		_near_parts.append(m)
+	animal.add_child(far)
+	if neck:
+		neck.rotation.x = 0.0
+
+
+static func _within(m: Node3D, top: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n := m
+	while n != top:
+		t = n.transform * t
+		n = n.get_parent() as Node3D
+	return t
+
+
+func _raise_glass(up: bool) -> void:
+	_glass_up = up
+	for m in _near_parts:
+		m.visibility_range_end = float(m.get_meta("end")) if up else WHOLE
+	for a in _animals:
+		var far: Node3D = (a["node"] as Node3D).get_node_or_null("Far")
+		if far:
+			far.visible = not up
 
 
 ## Game time, not the wall clock: under Movie Maker (and any slow frame) the
@@ -160,6 +251,8 @@ func _process(delta: float) -> void:
 	var leader := watch.global_position if watch else Vector3.INF
 	_turn += 1
 	var glass := watch is Leader and (watch as Leader).glass_amount > 0.05
+	if glass != _glass_up:
+		_raise_glass(glass)
 	var frame := delta
 	for k in _animals.size():
 		var a := _animals[k]

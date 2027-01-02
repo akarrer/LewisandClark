@@ -32,7 +32,7 @@ func begin(main: Node) -> void:
 					clear = false
 					break
 			ways += int(clear)
-		if ways < 2:   # through the gate of a fort is way enough
+		if ways < (1 if terrain.region.has_feature("fort") else 2):   # straight in at the gate of a fort is way enough
 			bad += 1
 			print("ring-check: %s can be come at from %d sides of 16, at (%d, %d)" % [id, ways, ring.x, ring.z])
 	print("ring-check: %s, %d rings, %d hard to reach" % [terrain.region.id, main._offers.size(), bad])

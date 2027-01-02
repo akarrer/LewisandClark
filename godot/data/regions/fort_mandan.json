@@ -6,7 +6,7 @@
   "facing": 20,
   "arrive": "1804-12-07",
   "hearth": {"at": [-0.5, -7.0], "log": [-1.9, -0.5], "fiddler": [1.5, -1.5]},
-  "rings": {"rest": [0.6, -4.4]},
+  "rings": {"rest": [0.2, -4.0]},
   "arrival": "The huts are roofed and the men are in them. The river closed in the night, and this morning a man walked over it. The Mandan say the herds are coming in off the prairie for the timber.",
   "leg": {
     "to": "great_falls",
