@@ -2,6 +2,15 @@
   "id": "council_bluff",
   "name": "Council Bluff",
   "note": "The reach the Corps reached on 30 July 1804, where the council with the Otoe and Missouria was held on 3 August. See docs/adr/0014-showcase-region-first.md: a Region is a heightmap plus this file.",
+  "look": {
+    "note": "High summer on the lower river: deep tallgrass, thick timber, damp white air.",
+    "gold": [0.68, 0.64, 0.28],
+    "green": [0.3, 0.5, 0.17],
+    "low": [0.2, 0.43, 0.14],
+    "species": 0.7,
+    "grass": 1.25,
+    "air": {"horizon": [0.8, 0.84, 0.86], "haze": 1.5}
+  },
   "terrain": "res://data/terrain/council_bluff",
   "points": [
     {

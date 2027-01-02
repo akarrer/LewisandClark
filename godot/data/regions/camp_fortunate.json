@@ -2,6 +2,19 @@
   "id": "camp_fortunate",
   "name": "Camp Fortunate",
   "note": "11 to 30 August 1805. The forks of the Jefferson, the dividing ridge, and the Lemhi Shoshone village, which stood thirty miles off on the other side of it and is brought in to a walk (docs/research/shoshone-august-1805.md).",
+  "look": {
+    "note": "August at seven thousand feet: sage, bunchgrass, dust, bald brown hills and a hard blue sky.",
+    "gold": [0.8, 0.71, 0.5],
+    "green": [0.66, 0.63, 0.46],
+    "low": [0.42, 0.54, 0.27],
+    "species": 0.1,
+    "grass": 0.6,
+    "cover": 0.42,
+    "soil": [0.66, 0.54, 0.4, 0.85],
+    "snow_from": 0.95,
+    "bald_hills": true,
+    "air": {"zenith": [0.06, 0.22, 0.64], "horizon": [0.66, 0.77, 0.9], "sun": [1.0, 0.96, 0.88], "haze": 0.45}
+  },
   "terrain": "res://data/terrain/camp_fortunate",
   "facing": 20,
   "arrive": "1805-08-11",
@@ -260,6 +273,7 @@
     "note": "No wood but willow and brush along the water. From one hill Clark could count three trees.",
     "seed": 1804,
     "stands": {
+      "scrub": {"tries": 15000, "note": "Big sagebrush over everything dry.", "variants": ["proc_sage_0", "proc_sage_1", "proc_sage_2"]},
       "cottonwoods": {
         "canopy": 70,
         "tries": 160,

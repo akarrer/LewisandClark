@@ -3,9 +3,6 @@ render_mode cull_disabled;
 // Prairie grass blades: tawny-to-green by patch and bottomland, dark at the root,
 // sun-bleached tips, bending in rolling gusts that travel across the prairie.
 
-uniform vec3 gold : source_color = vec3(0.72, 0.62, 0.30);
-uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
-uniform vec3 bottom_green : source_color = vec3(0.30, 0.46, 0.20);
 uniform float damp = 0.0;            // a wet coast: nothing cures
 uniform vec3 root : source_color = vec3(0.30, 0.30, 0.16);
 uniform float floodplain_y = 1.2;
@@ -43,8 +40,8 @@ void vertex() {
 	float r = INSTANCE_CUSTOM.x;
 	float patch = INSTANCE_CUSTOM.z;
 	float bottom = 1.0 - smoothstep(floodplain_y + 1.0, floodplain_y + 3.5, INSTANCE_CUSTOM.y);
-	vec3 base = mix(gold, green, clamp(patch * 0.8 + (r - 0.5) * 0.6, 0.0, 1.0));
-	base = mix(base, bottom_green, bottom * 0.6);
+	vec3 base = mix(grass_gold, grass_green, clamp(patch * 0.8 + (r - 0.5) * 0.6, 0.0, 1.0));
+	base = mix(base, grass_low, bottom * 0.6);
 	// Species patchwork, sampled at the clump's root so a clump is one kind of grass.
 	base = prairie_species(origin.xz, base, 1.0 - bottom);
 	base = mix(base, vec3(0.085, 0.155, 0.045), damp * 0.8);

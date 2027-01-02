@@ -8,6 +8,7 @@ render_mode cull_back;
 // rather than a polygon's straight side. COLOR.a is 1 on the crown, 0 on trunk.
 
 global uniform float night_amount;
+global uniform vec4 leaf_turn;
 #include "res://scripts/world/cloud_shadow.gdshaderinc"
 #include "res://scripts/world/snow.gdshaderinc"
 
@@ -33,6 +34,7 @@ float ft_noise(vec3 x) {
 void vertex() {
 	v_obj = VERTEX * 6.0 + MODEL_MATRIX[3].xyz * 0.01;   // per-tree offset into the noise
 	v_tint = pow(COLOR.rgb, vec3(2.2));   // the tints are authored as sRGB
+	v_tint = mix(v_tint, leaf_turn.rgb, step(1.0 - leaf_turn.a, ft_hash(floor(MODEL_MATRIX[3].xyz))) * COLOR.a * 0.9);
 }
 
 void fragment() {

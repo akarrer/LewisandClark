@@ -2,6 +2,13 @@
   "id": "fort_clatsop",
   "name": "Fort Clatsop",
   "note": "7 December 1805 to 23 March 1806. The fort stood on the Netul, seven miles from the ocean by Clark's road, and the salt works and the whale were further down the coast. Here the sea is a walk through the woods (docs/research/fort-clatsop-winter.md).",
+  "look": {
+    "note": "A winter of rain: black-green woods, fern to the knee, grey sand and a white sky.",
+    "species": 0.1,
+    "grass": 1.0,
+    "soil": [0.5, 0.49, 0.46, 0.75],
+    "air": {"zenith": [0.56, 0.62, 0.66], "horizon": [0.8, 0.83, 0.84], "sun": [0.95, 0.98, 1.0], "haze": 2.4, "colour": 0.86}
+  },
   "terrain": "res://data/terrain/fort_clatsop",
   "facing": 80,
   "arrive": "1805-12-07",
@@ -272,6 +279,7 @@
     "note": "Spruce and hemlock to the back of the dunes.",
     "seed": 1804,
     "stands": {
+      "scrub": {"tries": 9000, "note": "Sword fern.", "variants": ["proc_fern_0", "proc_fern_1", "proc_fern_2"]},
       "cottonwoods": {
         "canopy": 0,
         "tries": 20,

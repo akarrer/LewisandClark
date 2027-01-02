@@ -64,6 +64,7 @@ func frozen() -> bool:
 
 func build() -> void:
 	define_points()
+	wear()
 	var mesh := _build_mesh()
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
@@ -528,11 +529,13 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 			c = c.lerp(Color(0.62, 0.50, 0.33, 0.0), clampf(slope * 3.0, 0.0, 1.0))
 			var tall := float(region.data.get("mountains", 0.0)) if region != null else 0.0
 			if tall > 0.0:
+				var snow_from := float(look().get("snow_from", 0.66))
 				# Pines up the flanks, then rock, then last winter's snow.
 				var up := v.y / tall + noise.get_noise_2d(v.x * 6.0, v.z * 6.0) * 0.12
-				c = c.lerp(Color(0.17, 0.23, 0.17, 0.0), smoothstep(0.20, 0.38, up))
-				c = c.lerp(Color(0.43, 0.40, 0.38, 0.0), smoothstep(0.50, 0.62, up))
-				c = c.lerp(Color(0.90, 0.92, 0.95, 0.0), smoothstep(0.66, 0.78, up))
+				if not look().has("bald_hills"):
+					c = c.lerp(Color(0.17, 0.23, 0.17, 0.0), smoothstep(0.20, 0.38, up))
+				c = c.lerp(Color(0.43, 0.40, 0.38, 0.0), smoothstep(snow_from - 0.16, snow_from - 0.04, up))
+				c = c.lerp(Color(0.90, 0.92, 0.95, 0.0), smoothstep(snow_from, snow_from + 0.12, up))
 			st.set_color(c)
 			st.set_normal(nor)
 			st.add_vertex(v)
@@ -555,6 +558,32 @@ func _build_distant_hills(mat: Material) -> MeshInstance3D:
 func _build_water() -> MeshInstance3D:
 	## See water.gd: a ring grid centred on the camera, not a plane over the map.
 	return Water.build(self)
+
+
+func look() -> Dictionary:
+	## What makes this country look like itself and no other (the Region's "look").
+	return region.data.get("look", {}) if region != null else {}
+
+
+const LOOK := {"gold": [0.72, 0.62, 0.30], "green": [0.40, 0.52, 0.22], "low": [0.30, 0.46, 0.20], "species": 1.0, "cover": 1.0,
+	"soil": [0.0, 0.0, 0.0, 0.0], "leaves": [0.0, 0.0, 0.0, 0.0]}
+
+
+func wear() -> void:
+	## Dress the grass, the bare ground and the leaves as the Region's look says.
+	var l := LOOK.merged(look(), true)
+	for k in ["gold", "green", "low"]:
+		RenderingServer.global_shader_parameter_set("grass_" + k, _linear(l[k]))
+	RenderingServer.global_shader_parameter_set("grass_species", float(l["species"]))
+	RenderingServer.global_shader_parameter_set("grass_cover", float(l["cover"]))
+	for k in ["soil", "leaves"]:
+		var c := _linear(l[k])
+		RenderingServer.global_shader_parameter_set("soil" if k == "soil" else "leaf_turn", Vector4(c.x, c.y, c.z, float(l[k][3])))
+
+
+static func _linear(c: Array) -> Vector3:
+	var lin := Color(float(c[0]), float(c[1]), float(c[2])).srgb_to_linear()
+	return Vector3(lin.r, lin.g, lin.b)
 
 
 func damp() -> float:

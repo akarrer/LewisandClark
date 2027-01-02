@@ -26,18 +26,18 @@ const PROFILES := {
 	# The kit's twisted tree stands on a trunk nearly as thick as it is tall,
 	# flared like an elephant's foot; a bottomland cottonwood carries a long,
 	# clean bole. ``bole`` draws the bark in toward the axis at the ground.
-	"cottonwood": {"sway": 0.35, "flutter": 1.0, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.14, "bole": 0.6},
+	"cottonwood": {"sway": 0.35, "flutter": 1.0, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.14, "bole": 0.6, "turns": 1.0},
 	# Bur oak: dark, grey, corky bark (the kit's runs orange, and up on the open
 	# hills read as lollipop sticks).
 	# Bur oak leaves are a darker, glossier green than the cottonwoods'.
 	"grove": {"sway": 0.18, "flutter": 0.6, "translucency": 0.28, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12,
-		"bark_tint": Color(0.95, 0.92, 0.88), "bark_grey": 0.8},
+		"bark_tint": Color(0.95, 0.92, 0.88), "bark_grey": 0.8, "turns": 1.0},
 	# Ponderosa and its neighbours: long, dull green needles and orange bark.
 	"pine": {"sway": 0.12, "flutter": 0.25, "translucency": 0.15, "tint": Color(0.80, 0.90, 0.78), "variation": 0.14,
 		"bark_tint": Color(1.05, 0.98, 0.90), "bark_grey": 0.5},
 	"bush": {"sway": 0.08, "flutter": 0.6, "translucency": 0.35, "tint": Color(1.0, 1.0, 0.95), "variation": 0.16},
 	# Cottonwood leaves tremble on their flat stalks at the least air.
-	"sapling": {"sway": 0.22, "flutter": 1.6, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12},
+	"sapling": {"sway": 0.22, "flutter": 1.6, "translucency": 0.45, "tint": Color(1.0, 1.0, 0.95), "variation": 0.12, "turns": 1.0},
 	# The kit's grass models are spring green. On the uplands in August the prairie
 	# has cured to straw; only the swales and the river bottom hold their colour.
 	# ``repaint`` draws a clump in the prairie field's own green-to-straw, by how
@@ -46,7 +46,7 @@ const PROFILES := {
 	"grass": {"sway": 0.14, "flutter": 0.3, "translucency": 0.4, "tint": Color(1, 1, 1),
 		"repaint": true, "variation": 0.2},
 	"flowers": {"sway": 0.10, "flutter": 0.3, "translucency": 0.3, "tint": Color(1, 1, 1), "variation": 0.1},
-	"willow": {"sway": 0.18, "flutter": 1.3, "translucency": 0.45, "tint": Color(1.0, 0.98, 0.84), "variation": 0.12},
+	"willow": {"sway": 0.18, "flutter": 1.3, "translucency": 0.45, "tint": Color(1.0, 0.98, 0.84), "variation": 0.12, "turns": 1.0},
 	"driftwood": {"sway": 0.0, "flutter": 0.0, "translucency": 0.0, "tint": Color(1, 1, 1), "variation": 0.08, "bark_tint": Color(1.95, 2.15, 1.75)},  # sun-bleached silver; the bark texture runs purple
 	"rock": {},
 	# The wooded ravines that cut the loess bluffs: shaded, damper, and green well
@@ -83,6 +83,7 @@ const STANDS := {
 	"rocks": ["tries", "variants"],
 	"grass_clumps": ["tries", "variants"],
 	"flowers": ["tries", "variants"],
+	"scrub": ["tries", "variants"],
 }
 const WILDFLOWER_FIELDS := ["kind", "variants", "seed", "freq", "threshold", "tries", "smin", "smax", "low"]
 
@@ -133,6 +134,9 @@ func build(t: Terrain) -> void:
 		var f: Dictionary = _stands["flowers"]
 		_scatter("flowers", f["variants"], int(f["tries"]), 0.35, 0.6, _flower_ok, 70.0)
 	_scatter_wildflowers()
+	if _stands.has("scrub"):
+		var s: Dictionary = _stands["scrub"]
+		_scatter("understory" if str(s["variants"][0]).contains("fern") else "bush", s["variants"], int(s["tries"]), 0.7, 1.25, _open_ok, 150.0, 0.2)
 	_flush()
 
 
@@ -166,6 +170,7 @@ func _with_wind(mesh: Mesh, profile: Dictionary) -> Mesh:
 		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
 		sm.set_shader_parameter("tint", profile.get("bark_tint", Color(1.25, 1.18, 1.1)) if bark else (m.albedo_color * profile["tint"]))
 		sm.set_shader_parameter("sway", profile["sway"])
+		sm.set_shader_parameter("turns", 0.0 if bark else float(profile.get("turns", 0.0)))
 		sm.set_shader_parameter("plant_height", height)
 		# Low plants give way to the camera (the shader decides what is low,
 		# from the height each instance stands); bark never does.
@@ -305,6 +310,12 @@ func _bush_ok(p: Vector3) -> bool:
 		return p.y > 2.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) and rng.randf() < 0.45
 	var d := _dist_to_river(p)
 	return d > 10.0 and (d < 90.0 or _in_draw(p)) and rng.randf() < 0.6 and not _near_point(p, 10.0)
+
+
+func _open_ok(p: Vector3) -> bool:
+	## Out on the dry ground, in drifts, and off the bars and the paths.
+	return _dist_to_river(p) > 20.0 and not terrain.is_bar(p.x, p.z) and not _near_point(p, 9.0) \
+			and terrain.normal_at(p.x, p.z).y > 0.8 and _groves.get_noise_2d(p.x * 2.0 + 90.0, p.z * 2.0) > -0.28
 
 
 func _rock_ok(p: Vector3) -> bool:
@@ -814,6 +825,20 @@ const SHRUBS := {
 		"leaf": {"w": 64, "h": 96, "n": 14, "shape": "round", "angle": [35.0, 75.0], "len": [10.0, 13.0],
 			"half": [5.0, 6.5], "silver": 0.25, "pale": Color(0.55, 0.60, 0.52),
 			"dark": Color(0.32, 0.42, 0.28), "light": Color(0.38, 0.47, 0.33)}},
+	# Big sagebrush: a twisted grey bush, every leaf of it silver.
+	"sage": {"seed": 8500, "wands": [20, 28], "tall": [0.5, 1.15], "root": 0.30, "splay": [0.3, 0.95],
+		"bow": [0.1, 0.5], "stem": 0.022, "from": 0.35, "sprays": [26.0, 34.0], "size": [0.20, 0.32],
+		"lean": [0.1, 0.7], "spread": 0.7, "bark": Color(0.40, 0.35, 0.30),
+		"leaf": {"w": 64, "h": 96, "n": 16, "shape": "lance", "angle": [15.0, 40.0], "len": [16.0, 24.0],
+			"half": [2.6, 3.8], "silver": 0.5, "pale": Color(0.70, 0.73, 0.66),
+			"dark": Color(0.48, 0.53, 0.45), "light": Color(0.60, 0.65, 0.56)}},
+	# Sword fern: a green fountain of fronds on the floor of the coast woods.
+	"fern": {"seed": 9100, "wands": [14, 20], "tall": [0.55, 0.95], "root": 0.10, "splay": [0.5, 1.0],
+		"bow": [0.5, 1.1], "stem": 0.007, "from": 0.10, "sprays": [13.0, 17.0], "size": [0.34, 0.46],
+		"lean": [0.9, 1.5], "spread": 0.2, "bark": Color(0.30, 0.30, 0.14),
+		"leaf": {"w": 96, "h": 128, "n": 22, "shape": "lance", "pairs": true, "angle": [62.0, 74.0], "len": [34.0, 44.0],
+			"half": [3.6, 4.6], "silver": 0.1, "pale": Color(0.34, 0.48, 0.22),
+			"dark": Color(0.13, 0.28, 0.11), "light": Color(0.22, 0.40, 0.15)}},
 	# A cottonwood seedling on the bar: one to three straight whips, grey-green
 	# bark, big glossy leaves shaped like a spade.
 	"sapling": {"seed": 7400, "wands": [1, 3], "tall": [2.0, 4.0], "root": 0.12, "splay": [0.0, 0.08],

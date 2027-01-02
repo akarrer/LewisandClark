@@ -50,6 +50,13 @@ const KEYS := [
 ]
 
 
+var air := {}   # the Region's "look"."air"
+
+
+static func _c(a: Array) -> Color:
+	return Color(float(a[0]), float(a[1]), float(a[2]))
+
+
 func build() -> void:
 	sun.name = "Sun"
 	sun.shadow_enabled = true
@@ -435,6 +442,14 @@ func update(hour: float, delta: float) -> void:
 	var horizon: Color = p[1]
 	var glow: Color = p[2]
 	var light_col: Color = p[3]
+	# The air of the place: a dry blue in the mountains, white haze on the prairie.
+	var by_day := smoothstep(0.36, 0.8, p[5])
+	if air.has("zenith"):
+		zenith = zenith.lerp(_c(air["zenith"]), by_day * 0.75)
+	if air.has("horizon"):
+		horizon = horizon.lerp(_c(air["horizon"]), by_day * 0.75)
+	if air.has("sun"):
+		light_col = light_col * Color.WHITE.lerp(_c(air["sun"]), by_day)
 	var grey := Color(0.36, 0.38, 0.42)
 	zenith = zenith.lerp(grey * 0.8 * (0.3 + 0.7 * p[5]), storm * 0.85)
 	horizon = horizon.lerp(grey * (0.3 + 0.7 * p[5]), storm * 0.85)
@@ -504,7 +519,7 @@ func update(hour: float, delta: float) -> void:
 	# It is gloom, not night: faces can still be read across a council.
 	env.tonemap_exposure = 1.05 + storm * 0.95 * (1.0 - night)
 	# Moonlight drains colour (scotopic vision), so warm grass doesn't glow olive at night.
-	env.adjustment_saturation = lerpf(lerpf(1.08, 0.72, storm), 0.5, night)
+	env.adjustment_saturation = lerpf(lerpf(1.08 * float(air.get("colour", 1.0)), 0.72, storm), 0.5, night)
 	# With the sun on the horizon nothing falls on the ground but the sky, and a
 	# pink sky over black ground is not what anybody sees at that hour.
 	var low := smoothstep(3.9, 4.8, hour) * (1.0 - smoothstep(6.0, 7.2, hour)) + smoothstep(18.9, 19.6, hour) * (1.0 - smoothstep(20.1, 21.0, hour))
@@ -522,7 +537,7 @@ func update(hour: float, delta: float) -> void:
 	# Air you can see across the plains: hills two kilometres off sit half in the
 	# sky's colour. Thinner, and the far country stood as sharp and green as the
 	# near, flattening every vista into one plane.
-	env.fog_density = 0.0010 + storm * 0.006
+	env.fog_density = 0.0010 * float(air.get("haze", 1.0)) + storm * 0.006
 	# Morning haze pooling in the bottomland.
 	haze = clampf(1.0 - absf(hour - 6.8) / 2.2, 0.0, 1.0)
 	# Mist on the river itself: the water is warmer than the air over it at first

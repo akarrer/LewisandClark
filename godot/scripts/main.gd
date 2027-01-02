@@ -92,6 +92,7 @@ func _ready() -> void:
 	CorpsFigure.winter = snow > 0.4
 	sky.name = "Sky"
 	add_child(sky)
+	sky.air = terrain.look().get("air", {})
 	sky.build()
 	add_child(hud)
 

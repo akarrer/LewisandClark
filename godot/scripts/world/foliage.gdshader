@@ -24,11 +24,14 @@ uniform float give_way = 0.0;       // 1 on leaves: pressed flat as the camera b
 // gives straw (it only goes lime), so grass is repainted from the texture's
 // light and dark between the prairie field's own green and gold.
 uniform float repaint = 0.0;
-uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
-uniform vec3 straw : source_color = vec3(0.72, 0.62, 0.30);
+global uniform vec3 grass_gold;
+global uniform vec3 grass_green;
+uniform float turns = 0.0;         // 1 on leaves that colour in the fall
+global uniform vec4 leaf_turn;     // the colour, and how many have
 global uniform float wind_strength;     // darken toward the ground (fake occlusion)
 
 varying float v_cure;
+varying float v_turned;
 varying float v_height;
 varying vec3 v_tint;
 varying vec3 v_local;
@@ -74,6 +77,7 @@ void vertex() {
 	float g = hash(origin.zx + 7.7);
 	v_tint = vec3(1.0 + (r - 0.5) * variation * 2.0, 1.0 + (g - 0.5) * variation * 1.5, 1.0 - (r - 0.5) * variation);
 	v_cure = COLOR.r;
+	v_turned = turns * smoothstep(1.0 - leaf_turn.a, 1.15 - leaf_turn.a, hash(origin.xz * 0.37) + h * 0.1);
 	v_height = h;
 	v_local = VERTEX;
 }
@@ -98,8 +102,9 @@ void fragment() {
 	vec3 c = tex.rgb * tint.rgb * v_tint;
 	if (repaint > 0.5) {
 		float shade = clamp(dot(tex.rgb, vec3(0.3, 0.59, 0.11)) / 0.42, 0.45, 1.5);
-		c = mix(green, straw, v_cure) * shade * v_tint;
+		c = mix(grass_green, grass_gold, v_cure) * shade * v_tint;
 	}
+	if (bark < 0.5) c = mix(c, leaf_turn.rgb * clamp(dot(tex.rgb, vec3(0.3, 0.59, 0.11)) / 0.16, 0.5, 1.5) * v_tint, v_turned * 0.9);
 	c *= mix(base_shade, 1.08, smoothstep(0.0, 0.6, v_height));
 	float leafless = 1.0;
 	if (snow > 0.001) {

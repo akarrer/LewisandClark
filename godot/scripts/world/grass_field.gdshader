@@ -12,6 +12,7 @@ uniform float spacing = 0.5;
 uniform float clump_scale = 1.0;
 uniform int rows = 200;
 uniform float river_clear = 48.0;
+global uniform float grass_cover;
 uniform float max_dist = 46.0;
 uniform float min_dist = 0.0;   // the far field leaves the middle to the near field
 uniform vec2 camp = vec2(-1000.0);  // trampled ground around the camp
@@ -104,6 +105,7 @@ void process() {
 			// Nor on a cut bank's raw face (see Terrain._color_at).
 			* (1.0 - smoothstep(0.1, 0.2, slope) * (1.0 - smoothstep(river_clear - 4.0, river_clear + 4.0, river)));
 	// Thin patches are short, sparse grass rather than bare ground.
+	keep *= step(hash(c + 31.0), grass_cover * 1.1);
 	float s = keep * mix(0.6, 1.2, hash(c + 5.1)) * mix(0.8, 1.2, patch) * clump_scale;
 	// The path: bare down the middle, then grass beaten short either side of it,
 	// and shorter as it nears the camp, rather than a hard edge anywhere.

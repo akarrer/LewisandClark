@@ -2,6 +2,15 @@
   "id": "spirit_mound",
   "name": "Spirit Mound",
   "note": "24 to 31 August 1804, between the mouth of the White Stone (Vermillion) River and the Calumet Bluff. Two places some forty miles apart by water are brought onto one map: the mound the captains walked to on the 25th, and the camp where the Yankton council sat on the 30th and 31st. The real council was on the south shore, under the bluff; here it is on the near shore, because the Leader cannot cross the river, and the bluff stands over the water behind it.",
+  "look": {
+    "note": "Late August: the big bluestem has turned, a russet sea to the waist, and no timber in it.",
+    "gold": [0.82, 0.58, 0.28],
+    "green": [0.66, 0.42, 0.22],
+    "low": [0.52, 0.5, 0.22],
+    "species": 1.7,
+    "grass": 1.45,
+    "air": {"zenith": [0.34, 0.52, 0.8], "horizon": [0.93, 0.87, 0.76], "sun": [1.0, 0.95, 0.84], "haze": 1.7}
+  },
   "terrain": "res://data/terrain/spirit_mound",
   "arrive": "1804-08-24",
   "arrival": "Came to under the larboard shore, near the mouth of the White Stone River. Sergeant Floyd lies four days behind us. To the north a single hill stands up out of the plain.",

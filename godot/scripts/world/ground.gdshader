@@ -7,8 +7,6 @@ shader_type spatial;
 
 uniform float mottle = 0.22;
 // Keep in step with grass_blades.gdshader and grass_field.gdshader.
-uniform vec3 gold : source_color = vec3(0.72, 0.62, 0.30);
-uniform vec3 green : source_color = vec3(0.40, 0.52, 0.22);
 uniform vec3 thatch : source_color = vec3(0.30, 0.28, 0.15);
 uniform float grass_radius = 60.0;   // where the 3D grass ends (GrassFar: 216 rows x 0.6 m / 2 - 2)
 uniform vec2 camp = vec2(-1000.0);   // ground worn bare around the fire
@@ -249,7 +247,7 @@ void fragment() {
 
 	// Prairie: blend the baked tint toward the grass the blades would show here.
 	float patch = grass_patch(p);
-	vec3 blades = mix(gold, green, patch * 0.8);
+	vec3 blades = mix(grass_gold, grass_green, patch * 0.8);
 	// The floodplain sits low (~y 1-3); above it the prairie proper.
 	blades = prairie_species(p, blades, smoothstep(2.0, 5.0, hgt));
 	blades = mix(blades, vec3(0.085, 0.155, 0.045), wet_coast * 0.8);
@@ -283,6 +281,9 @@ void fragment() {
 	float near = 1.0 - smoothstep(6.0, 22.0, dist);
 	float litter = fbm(p * 6.5);
 	grassy *= 1.0 + (litter - 0.5) * 0.45 * near;
+	// Bunchgrass country: the soil shows between the tufts.
+	float tufted = clamp(grass_cover * 1.5 - 0.25 + (fbm(p * 1.7) - 0.5) * 1.3, 0.0, 1.0);
+	grassy = mix(soil.rgb * (0.85 + fbm(p * 3.1) * 0.3), grassy, mix(tufted, 1.0, step(0.999, grass_cover)));
 	c = mix(c, grassy, prairie);
 
 	// Bare loess (bluff faces, cutbanks): soft strata by height, and tufts of
@@ -296,7 +297,8 @@ void fragment() {
 	// On prairie the colour here is already the grass's; a cut bank there shows
 	// the loess under it, pale buff, with the darker sod lip along its top edge.
 	vec3 loess_base = mix(c, pow(vec3(0.62, 0.53, 0.39), vec3(2.2)) * (0.9 + fbm(p * 1.3) * 0.2), prairie);
-	vec3 loess = loess_base * (0.9 + strata * 0.14);
+	float soiled = soil.a * (1.0 - smoothstep(0.35, 0.6, min(c.r, c.b)) * (1.0 - prairie));   // never over snow
+	vec3 loess = mix(loess_base, soil.rgb * (0.8 + fbm(p * 1.3) * 0.4), soiled) * mix(0.9 + strata * 0.14, 0.72 + strata * 0.5, soiled);
 	float clinging = smoothstep(0.5, 0.72, fbm(p * 0.9));
 	loess = mix(loess, mix(thatch, blades, 0.6), clinging * 0.7);
 	c = mix(c, loess, bare);
@@ -337,7 +339,7 @@ void fragment() {
 	// Missouri sand is grey-buff, not beach gold, and at noon a pale sheet of it
 	// was the brightest thing on the screen.
 	// Buff, though: grey-white read as snow under a blue sky.
-	vec3 sandy = c * vec3(0.95, 0.92, 0.85) * (0.87 + ripple * 0.14);
+	vec3 sandy = mix(c, soil.rgb * 1.2, soil.a * 0.7) * vec3(0.95, 0.92, 0.85) * (0.87 + ripple * 0.14);
 	float wet = 1.0 - smoothstep(-0.2, 0.9, hgt + (vnoise(p * 0.5) - 0.5) * 0.4);
 	sandy = mix(sandy, sandy * vec3(0.60, 0.56, 0.50), wet * 0.85);  // wet sand goes brown, not grey
 	// The swash: the last hand's breadth above the water is soaked through,
@@ -416,7 +418,7 @@ void fragment() {
 	float worn = 1.0 - smoothstep(camp_radius * 0.5, camp_radius, distance(p, camp) + (vnoise(p * 0.6) - 0.5) * 2.0);
 	worn = max(worn, on_path);
 	// Loess, which is pale: the dust these bluffs are made of is tan, not peat.
-	vec3 earth = pow(vec3(0.52, 0.44, 0.33), vec3(2.2)) * (0.85 + fbm(p * 2.2) * 0.3);
+	vec3 earth = mix(pow(vec3(0.52, 0.44, 0.33), vec3(2.2)), soil.rgb, soil.a * 0.8) * (0.85 + fbm(p * 2.2) * 0.3);
 	// Two ruts where the feet fall, and dust and small stones between them.
 	float rut = 1.0 - smoothstep(0.0, half_w * 0.35, abs(to_path - half_w * 0.5));
 	earth *= 1.0 - rut * 0.16;
